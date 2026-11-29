@@ -1,15 +1,18 @@
 # Sinbad and the Giant Bird: art record
 
-Store story (stem `sinbad-and-the-roc`, `"version": 1`, added 2026-11-29), ages 8-10 in `book-plan.md` (the owner's band); `book.json` says **9-10** because the store's age chips are ≤5, 6-8
-and 9-12 and a range must fit exactly one (`StoreFilterTests`, Slice 394 Decision 1), so 8-10 is refused. **Open for the owner:** 9-10 (the
-9-12 chip) or 6-8. Author
+Store story (stem `sinbad-and-the-roc`, `"version": 1`, added 2026-11-29), ages **9-12** in `book.json` (the owner's answer, 2026-11-29: "9-12"; it fits the store's 9-12 chip exactly, `StoreFilterTests`,
+Slice 394 Decision 1; the first draft's 9-10 and book-plan's 8-10 are history). Author
 "Traditional", credit "Retold traditional tale · free to share". `storyBy`: `"traditional"`, `retold: true` (a tale of *One Thousand and One
 Nights*, no known author). Retold from Richard F. Burton's 1885 English translation, the Second Voyage of Sindbad the Seaman; the source text,
 where it came from and why it is public domain everywhere are in `docs/books/sinbad-and-the-roc/original.md`.
 
-**Status (2026-11-29): first draft, book-plan state `planned` → `transcribed`.** English text and picture plan only; no translations, no
-`titles.json` (both wait for the owner's approval of the English), no pictures, character sheets or audio. Every page, the cover and the back
-cover need a new picture.
+**Status (2026-11-29): English approved by the owner (`text-approved`); translated into all 14 languages** (`translations/<lang>.json`,
+`titles.json`, fa/ar speaker-first line entries written by `speaker-first-lines`). No pictures or character sheets yet. Every page, the cover
+and the back cover need a new picture.
+
+Names per language (kept the same in every piece of that language): Sinbad is Sindbad (de, sv, da, nb), Simbad (es, pt), Sinbad (fr, nl, fi),
+Синдбад, سندباد, シンドバッド, 辛巴达; Hasan is Hasán (es), Hassan (pt), Хасан, حسن, ハサン, 哈桑, Hasan elsewhere. The Roc is Roch (de), Roc
+(fr, es, nl), Roca (pt), Rok (sv, da, fi), Rokk (nb), птица Рух, الرُّخّ, رُخ, ロック鳥, 大鹏鸟.
 
 **18 pages** (one action each, `dino-storytelling` skill; `StoreStoryTests.MaxPages` is 18).
 
@@ -66,7 +69,10 @@ No two characters share a roster id. The narrator is left to the app's narrator 
 
 ### Decisions (user, 2026-11-29)
 
-- page: https://claude.ai/artifact/FMZNjyZWwSgJiCeXJDn3MT (Gemini voices for audio-cast.json; narrator: Hali / Vindemiatrix / Leda; Sinbad: Fenrir / Puck / Achird; Hasan: Sadaltager / Orus / Umbriel). Answers: not yet.
+- page: https://claude.ai/artifact/FMZNjyZWwSgJiCeXJDn3MT (Gemini voices for audio-cast.json; narrator: Hali / Vindemiatrix / Leda; Sinbad: Fenrir / Puck / Achird; Hasan: Sadaltager / Orus / Umbriel).
+- Picked on that page: **narrator Hali, Sinbad Achird, Hasan Sadaltager** (Gemini voices; `audio-cast.json` is written by the audio agent, not here).
+- **Text approved:** "the text is ok" (the English as it stands; book-plan state `text-approved`).
+- **Age band 9-12** ("9-12"); `book.json` `ageMin` 9, `ageMax` 12.
 
 ## Style
 

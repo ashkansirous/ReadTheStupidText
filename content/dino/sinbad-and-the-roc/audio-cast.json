@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "narrator": {
+    "voice": "Hali",
+    "style": "warm, gentle, expressive storyteller voice for young children"
+  },
+  "characters": {
+    "Sinbad": {
+      "voice": "Achird",
+      "style": "a friendly, warm, cheerful grown man's voice, a brave sailor on an adventure, for young children",
+      "direction": "cheerful, brave and curious"
+    },
+    "Hasan": {
+      "voice": "Sadaltager",
+      "style": "a warm, gentle, older man's voice, a kind merchant, for young children",
+      "direction": "kind, a little surprised and warm"
+    }
+  },
+  "audioPacks": {
+    "en": {
+      "version": 1,
+      "hash": "8078f93a68cc0dcfd9f82852d6bac4e2f1bb367ba531c053c72e01a6e14dd38d",
+      "bytes": 2549793,
+      "listenSeconds": 438
+    }
+  }
+}
