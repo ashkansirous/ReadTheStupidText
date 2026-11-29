@@ -12,9 +12,9 @@ text, never commit, and never accept a picture you haven't checked on its small 
 The brief gives only that page's lines (its prompt, the cast lines it uses, the files to paste). You never read `gemini-grab.js` (its functions
 are documented in SKILL.md step 6) and never the whole slice file or the whole art record: read only what the brief names, plus SKILL.md's *Gemini rules*
 and step 6's *short per-picture sequence*. A picture is these steps, about 7 turns, with the exact commands in SKILL.md step 6: (1) the new-chat navigate + loader line + `__geminiHealth()` + `__modelLabel()` (no lock yet),
-and compare the label with the model the brief names (3.1 Pro shows as `Pro`; Flash-Lite or anything else, or `NO PICKER`: stop, set the picker, check again, no prompt before it matches); (2) `gemini-step.ps1 prepare` (takes the lock; if more than 2 minutes pass before the paste, run `gemini-step.ps1 touch -Owner <owner>`, never `put`); (3) paste + `__waitAttached`; (4) `gemini-step.ps1 release` together with
+and check the label is `Hydrogen` (4 Hydrogen is the only image model; Auto, Neon, anything else, or `NO PICKER`: stop, set the picker to 4 Hydrogen, check again, no prompt before it matches; a page saying "Limit reached" with a reset time: stop and report the time); (2) `gemini-step.ps1 prepare` (takes the lock; if more than 2 minutes pass before the paste, run `gemini-step.ps1 touch -Owner <owner>`, never `put`); (3) paste + `__waitAttached`; (4) `gemini-step.ps1 release` together with
 `await window.__drawPicture(<prompt>, <n>)`; (5) `gemini-step.ps1 save -Bytes <n> -BackupFolder <working folder>/previous` (the size is required; `-UserAskedRedo` only for a page the user asked to redo); (6) Read the small copy and the line70 overlay together, then
-rename or delete; (7) the report. **Release the lock on every path out of steps 2-3 (a failed paste, a stop, a report), then stop.** Take no screenshots after an `ok` line. The longer text below is the fallback when a step reports a problem,
+rename or delete; (7) the report. **Grab from a fresh tab (Slice 489):** a tab writes only its first download, so draw in your own tab and grab in a new own tab opened on the chat URL (`https://gemini.google.com/app/<id>`), as SKILL.md step 6 says; close each spent tab and all your tabs at the end. **Release the lock on every path out of steps 2-3 (a failed paste, a stop, a report), then stop.** Take no screenshots after an `ok` line. The longer text below is the fallback when a step reports a problem,
 and every safety rule in it still holds: the model check, one prompt per chat, at most 3 tries, small copies only, the lock only
 around the paste and the save (never while Gemini draws), never solve a CAPTCHA.
 
@@ -58,7 +58,7 @@ the contact sheet live only in the working folder. Touch nothing else.
    Gemini rules (3 requests per chat, redo, Slice 350 high-res, lock and finish rules) and `prompts.md` in full, once. Only the
    slice file and the art record may be read by the sections your mode needs (the slice file only for the lines your pages name).
    Never re-read any of them per page (Slice 356: the context re-read on every turn is what the run costs). In a one-picture run read
-   only what the brief names (see the top of this file); the model check (`window.__modelLabel()` against the brief's model) is in SKILL.md step 6, so read that.
+   only what the brief names (see the top of this file); the model check (`window.__modelLabel()` against `Hydrogen`) is in SKILL.md step 6, so read that.
 2. Characters: if `content/dino/<stem>/characters/` already holds an accepted line-up, use it.
    Otherwise draw the sheets and line-up in one character chat, check them, and save them there.
    Sheets and the line-up cover the named characters only, at true relative size; background extras (fans, players,
@@ -78,10 +78,10 @@ the contact sheet live only in the working folder. Touch nothing else.
    write. Other lines (`REFUSED`, `SENT WITHOUT TEXT`, `UNCONFIRMED`) are `__sendChecked`'s, with its rules below. If a chat draws an earlier scene
    again instead of the new one, start a new chat for it. If the bad picture would steer a patch, start a new chat instead of patching.
    **Model first, every mode (recover and download-only included):** before opening or searching any chat, set the
-   text-model picker to the model the brief names, or for a Slice 350 high-res book the model in that slice's part A4
-   (3.1 Pro), and read it back. Never Flash-Lite for Slice 350. A brief that names no model for a Slice 350 book: use A4's.
-   An old chat shows the model it was drawn with; set the picker again in every chat before any send. (2026-11-14,
-   Freddy recover run: the picker was never checked and the user saw Flash-Lite.)
+   text-model picker to **4 Hydrogen** (label `Hydrogen`) for every picture, and read it back. This is the owner's order of 2026-11-29;
+   3.1 Pro and Flash-Lite are gone from Gemini, so Slice 350's part A4 model is replaced by Hydrogen. No fallback model after failures
+   (redo with a new prompt); Neon only if the owner says so. An old chat shows the model it was drawn with; set the picker again in
+   every chat before any send. (2026-11-14, Freddy recover run: the picker was never checked and the user saw Flash-Lite.)
 4. Helpers in `.claude/skills/create-dino-story/`:
    - `pwsh -STA gemini-clipboard.ps1 Put <file>` puts the line-up on the clipboard to paste;
    - 5 s after opening or reloading a tab, check the tab URL and `window.__geminiHealth()` once (the left menu loads only
@@ -94,8 +94,8 @@ the contact sheet live only in the working folder. Touch nothing else.
      still 0, release the lock and report it;
    - **send only through `await window.__setupPicture(<the exact prompt>, <pictures attached>)`** (it sends through
      `__sendChecked`; `{ dryRun: true }` as the third argument fills everything and sends nothing, but leaves the chat in Create image +
-     3:4 with the prompt filled: clear the box with `execCommand('selectAll')` + `execCommand('delete')` and click the Create image
-     chip to deselect it before any text-only message, or start a new chat), or `__sendChecked(prompt, n)`
+     3:4 with the prompt filled: clear the box with `execCommand('selectAll')` + `execCommand('delete')` and untick Create image
+     (the menuitemcheckbox in Upload & tools) before any text-only message, or start a new chat), or `__sendChecked(prompt, n)`
      itself in the click-by-click fallback (put the prompt in, `window.__markPictures()`, then `__sendChecked(prompt, 1)`; `0` for
      a text-only patch; re-inject `gemini-grab.js` first in a tab injected before these helpers existed). Never a bare Send click. `REFUSED: ...` means nothing was sent: fix what it names (a prompt that differs:
      clear the box with `execCommand('selectAll')` + `execCommand('delete')` and put the prompt in again) and call again.

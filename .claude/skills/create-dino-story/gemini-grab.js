@@ -5,8 +5,8 @@
 // poll `window.__clipResult` for "WxH" and run `pwsh -STA gemini-clipboard.ps1 Save <file>`.
 // Slice 356 adds `__attachmentCount()` (confirms the line-up paste) and `await __setupPicture(prompt, pictures[, {dryRun}])`
 // (Create image, 3:4, the prompt and Send in one call).
-// Slice 350 tooling: `await __drawPicture(prompt, pictures)` does attachment wait + __setupPicture + __waitForPicture + __grab in one call and
-// returns one line; `await __recoverChat()` downloads every picture of the open chat about 20 s apart. This whole file stores itself in
+// Slice 350 tooling: `await __drawPicture(prompt, pictures)` does attachment wait + __setupPicture + __waitForPicture in one call (no grab: Slice 489) and
+// returns one line with the chat URL; grab with `__grab(1)` in a fresh own tab opened on that URL; `await __recoverChat()` downloads every picture of the open chat about 20 s apart. This whole file stores itself in
 // localStorage ('grabsrc' + 'grabver') on its first injection per browser profile; later tabs and new chats re-inject with the one-line loader
 // in SKILL.md (step 6), never by pasting this file again.
 (function grabMain() {
@@ -136,8 +136,8 @@ if (!window.__grabReady) {
   const MIN_RECOVER_GAP_MS = 20000;
   // Sizes out of a __grab answer ("image/jpeg 123,image/png 456"). An error answer ("no such picture: 0 on the page", "no blob") has none.
   const blobSizes = text => [...String(text).matchAll(/image\/[\w.+-]+ (\d+)/g)].map(m => Number(m[1]));
-  // The model check: the label of the mode picker button (aria-label "Open mode picker, currently Pro" gives "Pro"; 3.1 Pro shows as "Pro").
-  // Returns 'NO PICKER' when the button is missing. Compare it with the model the brief names before any prompt.
+  // The model check: the label of the mode picker button (aria-label "Open mode picker, currently Hydrogen" gives "Hydrogen"; the image model is 4 Hydrogen).
+  // Returns 'NO PICKER' when the button is missing. It must be 'Hydrogen' before any prompt (__setupPicture refuses otherwise).
   window.__modelLabel = () => {
     const label = [...document.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || '')
       .map(l => /^Open mode picker, currently (.+)$/.exec(l)).find(Boolean);
@@ -155,32 +155,50 @@ if (!window.__grabReady) {
   // before reporting UNKNOWN (live check 2026-11-13: the first dry run on a cold page returned MISSING: composer area).
   const composerAreaReady = () => waitFor(() => composer().area, 3000);
   const composerArea = () => composer().area || document;
+  // New UI (2026-11-29, Hydrogen): "Create image" is a [role=menuitemcheckbox] in the "Upload & tools" menu and the "Aspect ratio"
+  // button (toolbar, shown only while Create image is on) opens [role=menuitemradio] items such as "3:4". The old chip
+  // ("Deselect Images") and <toolbox-drawer-item> are kept as a fallback.
+  const labelOf = e => squash(e.getAttribute('aria-label') || e.textContent || '');
+  const findByLabel = (selector, text) => [...document.querySelectorAll(selector)].find(e => labelOf(e).startsWith(text));
+  const aspectButton = () => findByLabel('button', 'Aspect ratio');
   const createImageChip = () => composerArea().querySelector('button[aria-label="Deselect Images"]');
-  const aspectButton = () => [...composerArea().querySelectorAll('button')]
-    .find(b => /^Aspect ratio/.test(b.getAttribute('aria-label') || b.innerText.trim()));
-  const ratioIs34 = () => /3:4/.test(aspectButton()?.getAttribute('aria-label') || '');
-  // A chip already showing may be stale (kept from an earlier chat or another tool), so it is never trusted: it is deselected
-  // first, then Create image is picked through the menu in this call and counts as on only once the chip shows after that click.
+  // The on-state is the menu item's own aria-checked when the item is on the page; the chip/Aspect ratio button is only the second signal (menu closed).
+  const createImageOn = () => {
+    const checked = createImageItem()?.getAttribute?.('aria-checked');
+    if (checked === 'true') return true;
+    if (checked === 'false') return false;
+    return !!(createImageChip() || aspectButton());
+  };
+  const ratioIs34 = () => /3:4/.test(aspectButton() ? labelOf(aspectButton()) : '');
+  const openToolsMenu = () => findByLabel('button', 'Upload & tools')?.click();
+  const createImageItem = () => findByLabel('[role="menuitemcheckbox"]', 'Create image')
+    || [...document.querySelectorAll('toolbox-drawer-item')].find(e => squash(e.innerText) === 'Create image');
+  // The Upload & tools button is a toggle, so the menu is opened only when the Create image item is not already on the page.
+  // The item's own aria-checked decides: 'true' is left alone, otherwise the item itself is clicked and must read 'true' (or,
+  // once the menu closes, the Aspect ratio button must show).
   const chooseCreateImage = async () => {
-    if (createImageChip()) {
-      createImageChip().click();
-      if (!(await waitFor(() => !createImageChip(), 2000))) return false;
-    }
-    composerArea().querySelector('button[aria-label="Upload & tools"]')?.click();
-    const item = await waitFor(() => [...document.querySelectorAll('toolbox-drawer-item')]
-      .find(e => squash(e.innerText) === 'Create image'));
-    if (!item) return false;
-    (item.querySelector('button') || item).click();
-    return !!(await waitFor(createImageChip));
+    if (!createImageItem()) openToolsMenu();
+    const item = await waitFor(createImageItem);
+    if (!item) return createImageOn();
+    if (item.getAttribute('aria-checked') !== 'true') item.click();
+    const on = item.getAttribute('aria-checked') === 'true' || !!(await waitFor(createImageOn));
+    closeToolsMenu();
+    return on;
+  };
+  // The menu stays open after a choice: Escape closes it so the ratio, fill and Send clicks never meet the popup.
+  const closeToolsMenu = () => {
+    const key = { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true };
+    if (typeof KeyboardEvent === 'undefined') return;
+    for (const target of [document.activeElement, document.body, document]) target?.dispatchEvent?.(new KeyboardEvent('keydown', key));
   };
   // Right before sending: both modes still on (a composer re-render after the prompt fill can reset them).
-  const modesStillOn = () => !!createImageChip() && ratioIs34();
+  const modesStillOn = () => createImageOn() && ratioIs34();
   const chooseRatio34 = async () => {
     if (ratioIs34()) return true;
-    const opener = aspectButton();
+    const opener = await waitFor(aspectButton);
     if (!opener) return false;
     opener.click();
-    const option = await waitFor(() => document.querySelector('[role="menuitemradio"][aria-label="3:4"]'));
+    const option = await waitFor(() => findByLabel('[role="menuitemradio"]', '3:4'));
     if (!option) return false;
     option.click();
     return !!(await waitFor(ratioIs34));
@@ -205,11 +223,15 @@ if (!window.__grabReady) {
   // `REFUSED`/`SENT WITHOUT TEXT`/`UNCONFIRMED` is __sendChecked's own answer, so follow its rules. Paste the line-up first
   // and wait for its thumbnail; `pictures` is how many are attached (0 for none). options.dryRun: do everything except
   // Send and mark nothing, returning 'dry-run ok: ...' (a check without drawing a picture); it leaves the chat in Create image + 3:4
-  // with the prompt filled (clear the box with selectAll + delete and click the Create image chip to deselect it before any
-  // text-only message).
+  // with the prompt filled (clear the box with selectAll + delete and untick Create image in Upload & tools, the menuitemcheckbox, before any
+  // text-only message). Refused (nothing sent) unless __geminiHealth() is OK and __modelLabel() is Hydrogen.
   window.__setupPicture = async (prompt, pictures, options) => {
     const dryRun = !!(options && options.dryRun);
     if (!Number.isInteger(pictures) || pictures < 0) return 'REFUSED: say how many pictures are attached (0 or more)';
+    const health = await window.__geminiHealth();
+    if (health !== 'OK') return `REFUSED: page health is ${health}, need OK (nothing sent)`;
+    const label = window.__modelLabel();
+    if (label !== 'Hydrogen') return `REFUSED: model is ${label}, need Hydrogen (nothing sent)`;
     if (!(await chooseCreateImage())) return 'MISSING: Create image (Upload & tools menu or its item)';
     if (!(await chooseRatio34())) return 'MISSING: Aspect ratio 3:4';
     if (!(await fillPrompt(prompt))) return 'MISSING: prompt box did not take the whole prompt';
@@ -266,9 +288,9 @@ if (!window.__grabReady) {
   const downloadButtons = () => [...document.querySelectorAll('button')]
     .filter(b => (b.getAttribute('aria-label') || '') === 'Download full size image');
   // One call per picture: wait for the pasted attachment(s), __setupPicture (Create image, 3:4, prompt, checked Send),
-  // __waitForPicture until the picture exists, then __grab(1). Sends exactly what __setupPicture sends; nothing new.
-  // Returns one line: '<setup line> | READY <n> | grabbed <type size> | bytes=<n>' (pass bytes to `gemini-step.ps1 save`), or the
-  // first problem (a __setupPicture answer, 'WAITING <n>: not drawn within ...', 'grabbed no blob'). Never send again into the same chat.
+  // __waitForPicture until the picture exists, then stop. Sends exactly what __setupPicture sends; nothing new.
+  // Returns one line: '<setup line> | READY <n> | chat=<url> ...' (grab in a fresh own tab on that URL), or the
+  // first problem (a __setupPicture answer, 'WAITING <n>: not drawn within ...'). Never send again into the same chat.
   // The send mark is keyed to the chat (its URL path), so a new chat is not refused; a second send in the same chat still is.
   const chatKey = () => `chat:${(window.location && window.location.pathname) || ''}`;
   window.__drawPicture = async (prompt, pictures, options) => {
@@ -285,9 +307,12 @@ if (!window.__grabReady) {
     while (!state.startsWith('READY') && Date.now() - start < maxMs) state = await window.__waitForPicture(Math.min(40000, maxMs - (Date.now() - start)));
     window.__drawSent = chatKey(); // the chat's own URL by now, so a later new chat at the old path is not refused
     if (!state.startsWith('READY')) return `${sent} | ${state}: not drawn within ${maxMs / 1000} s (read the chat; never send the prompt again in this chat)`;
-    const grabbed = await window.__grab(1);
-    const bytes = blobSizes(grabbed).join(','); // only a real blob list ("image/jpeg 123"); an error string gives none
-    return bytes ? `${sent} | ${state} | grabbed ${grabbed} | bytes=${bytes}` : `${sent} | ${state} | grabbed: ${grabbed} (call __grab(1) once more)`;
+    // No grab here (Slice 489): a tab writes only its first download, so bytes grabbed in the drawing tab are never confirmed.
+    // Grab in a fresh own tab opened on this chat URL (`__grab(1)` there gives the bytes for `gemini-step.ps1 save`).
+    const chatUrl = () => { const href = (window.location && (window.location.href || window.location.pathname)) || ''; return /\/app\/[^/?#]+/.test(href) ? href : ''; };
+    const href = (await waitFor(chatUrl, 5000)) || '';
+    if (!href) return `${sent} | ${state} | NO CHAT URL (the tab is still on /app: read the chat URL from the tab, then grab in a fresh tab on it; never send again)`;
+    return `${sent} | ${state} | chat=${href} (grab in a fresh tab on this URL)`;
   };
   // Recovery, one call per chat: loads the chat's older pictures (scrolls up until the count stops growing), then downloads every
   // "Download full size image" button, oldest first, `gapMs` (default 20000) apart, waiting inside the script. Returns

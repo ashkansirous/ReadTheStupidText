@@ -11,7 +11,7 @@
 #       unless <owner> still holds the lock (a stale takeover means: release, start again from prepare).
 #   pwsh gemini-step.ps1 release -Owner <owner>
 #   pwsh gemini-step.ps1 save -Owner <owner> -Path <out folder>/cand-<page>.jpg -Bytes <n>[,<n>]
-#       -Bytes is REQUIRED (positive; the sizes `__drawPicture`/`__grab` printed). Lock Take, gemini-take-download.ps1 -Untouched (only a
+#       -Bytes is REQUIRED (positive; the sizes `__grab(1)` printed in the fresh tab). Lock Take, gemini-take-download.ps1 -Untouched (only a
 #       download of exactly that size from the last 120 s; file moved byte for byte, 896x1200 small copy made beside it), lock Release,
 #       line70.ps1 on it; prints ONE line: SAVED <path> <WxH> <bytes> | small <path> | line70 <overlay png>
 #       Both save and collect take -UserAskedRedo (only when the user named that page; an accepted page is refused without it) and

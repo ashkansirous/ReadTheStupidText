@@ -106,18 +106,28 @@ test('__drawPicture refuses when the chat already has a sent message or a pictur
   assert.match(await noMessages.window.__drawPicture(PROMPT, 1), /^REFUSED: this chat already has/);
 });
 
-test('__drawPicture returns an error answer from __grab as an error, never as bytes', async () => {
+test('__drawPicture stops after the picture exists: it never grabs and never claims bytes (Slice 489, grab in a fresh tab)', async () => {
   const { window } = drawPage({ earlier: false });
+  window.location = { href: 'https://gemini.google.com/app/abc', pathname: '/app/abc' };
   window.__waitAttached = async () => 1;
   window.__setupPicture = async () => 'ok: create-image';
   window.__waitForPicture = async () => 'READY 1';
-  window.__grab = async () => 'no such picture: 0 on the page';
+  window.__grab = async () => { throw new Error('__drawPicture must not grab'); };
   const result = await window.__drawPicture(PROMPT, 1);
   assert.doesNotMatch(result, /bytes=/);
-  assert.match(result, /grabbed: no such picture: 0/);
-  window.__drawSent = false;
-  window.__grab = async () => 'image/jpeg 1234,image/png 99';
-  assert.match(await window.__drawPicture(PROMPT, 1), /bytes=1234,99$/);
+  assert.match(result, /\| READY 1 \| chat=https:\/\/gemini\.google\.com\/app\/abc/);
+});
+
+test('__setupPicture refuses, touching nothing, unless the page is healthy and the model is Hydrogen', async () => {
+  const { window } = drawPage({ earlier: false });
+  window.__geminiHealth = () => 'HUNG: no prompt box';
+  window.__modelLabel = () => 'Hydrogen';
+  assert.match(await window.__setupPicture(PROMPT, 0), /^REFUSED: page health is HUNG/);
+  window.__geminiHealth = () => 'OK';
+  window.__modelLabel = () => 'Auto';
+  assert.match(await window.__setupPicture(PROMPT, 0, { dryRun: true }), /^REFUSED: model is Auto, need Hydrogen/);
+  window.__modelLabel = () => 'NO PICKER';
+  assert.match(await window.__setupPicture(PROMPT, 0), /^REFUSED: model is NO PICKER/);
 });
 
 test('__drawPicture sends only once per chat even when called again', async () => {
@@ -142,7 +152,18 @@ test('__drawPicture refuses a second send in the same chat but not in a new chat
   await window.__drawPicture(PROMPT, 1);
   assert.match(await window.__drawPicture(PROMPT, 1), /^REFUSED/);
   window.location = { pathname: '/app' };
-  assert.match(await window.__drawPicture(PROMPT, 1), /bytes=5$/);
+  assert.match(await window.__drawPicture(PROMPT, 1), /\| READY 1 \| NO CHAT URL/);
+});
+
+test('__drawPicture answers NO CHAT URL, never chat=, when the tab is still on /app (Slice 489)', async () => {
+  const { window } = drawPage({ earlier: false });
+  window.location = { href: 'https://gemini.google.com/app', pathname: '/app' };
+  window.__waitAttached = async () => 1;
+  window.__setupPicture = async () => 'ok: create-image';
+  window.__waitForPicture = async () => 'READY 1';
+  const result = await window.__drawPicture(PROMPT, 1);
+  assert.match(result, /\| READY 1 \| NO CHAT URL/);
+  assert.doesNotMatch(result, /chat=/);
 });
 
 test('__drawPicture: a URL that updates after the send still refuses that chat and lets a new chat at the old path through', async () => {
@@ -155,7 +176,7 @@ test('__drawPicture: a URL that updates after the send still refuses that chat a
   await window.__drawPicture(PROMPT, 1);
   assert.match(await window.__drawPicture(PROMPT, 1), /^REFUSED/);
   window.location = { pathname: '/app' };
-  assert.match(await window.__drawPicture(PROMPT, 1), /bytes=5$/);
+  assert.match(await window.__drawPicture(PROMPT, 1), /\| READY 1 \| chat=/);
 });
 
 test('__recoverChat never waits less than 20 s between downloads and answers one size per picture', async () => {
@@ -172,8 +193,8 @@ test('__recoverChat never waits less than 20 s between downloads and answers one
 });
 
 test('__modelLabel reads the mode picker button', () => {
-  const { window } = drawPage({ downloadButtons: [{ getAttribute: () => 'Open mode picker, currently Pro' }] });
-  assert.equal(window.__modelLabel(), 'Pro');
+  const { window } = drawPage({ downloadButtons: [{ getAttribute: () => 'Open mode picker, currently Hydrogen' }] });
+  assert.equal(window.__modelLabel(), 'Hydrogen');
   assert.equal(drawPage().window.__modelLabel(), 'NO PICKER');
 });
 
