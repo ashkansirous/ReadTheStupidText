@@ -46,6 +46,7 @@ Open slices only. Finished slices (448 rows) are in [slices-done](docs/plan/note
 | 476 | Dino: fix the Farsi (fa) premade-audio pack alignment (text_mismatch) | planned | | | [476-dino-farsi-pack-text-mismatch.md](docs/plan/slices/476-dino-farsi-pack-text-mismatch.md) |
 | 477 | Dino: a book keeps reading through a long lock, on battery, on every phone | planned | | | [477-dino-long-locked-read.md](docs/plan/slices/477-dino-long-locked-read.md) |
 | 479 | Dino: adding Dino Reader on Sonos opens the Dino app and finishes the link | planned | | | [479-dino-sonos-link-opens-app.md](docs/plan/slices/479-dino-sonos-link-opens-app.md) |
+| 480 | Dino: record the landscape trailer again, alone on the machine, and make every video recording run alone | planned | | | [480-dino-rerecord-landscape-trailer-alone.md](docs/plan/slices/480-dino-rerecord-landscape-trailer-alone.md) |
 
 ### Shared
 
