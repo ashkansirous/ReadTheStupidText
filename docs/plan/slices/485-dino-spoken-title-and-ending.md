@@ -3,9 +3,11 @@
 
 *Planned 2026-11-29 from parents' requests, settled with the owner in RefineScope; not started.*
 
-**Touches:** `tools/dino/premade-audio/` (title and ending clips), `content/dino/*/audio/**` (new clips per book and language), `content/dino/*/book.json` (version bump per book), `src/Dino/DinoReader.Core/StoryEndingLine.cs` (new, the ending sentence per language), `src/Dino/DinoReader.App/StoryVoicing.cs`, `src/Dino/DinoReader.App/ReadingSession.cs`, `src/Dino/DinoReader.App/ReadingPage.xaml.cs`, `tests/Dino/DinoReader.Tests/`.
+**Touches:** `tools/dino/premade-audio/` (title and ending clips), `content/dino/*/audio/**` (new clips per book and language), `content/dino/*/book.json` (version bump per book), `src/Dino/DinoReader.Core/StoryEndingLine.cs` (new, the ending sentence per language), `src/Dino/DinoReader.App/StoryVoicing.cs`, `src/Dino/DinoReader.App/ReadingSession.cs`, `src/Dino/DinoReader.App/ReadingPage.xaml.cs`, `tests/Dino/DinoReader.Tests/`, `src/Dino/DinoReader.App/AudioPackStore.cs`, `src/Dino/DinoReader.App/StoryTranslator.cs` (read only), `tools/dino/DinoReader.BookBuilder/` (`AudioPacks.cs`, `AudioCoverage.cs`, `ListenTrack*.cs`), `content/dino/*/audio-cast.json`.
 
-**Starts after:** none.
+**Starts after:** open PR #1477 (Farsi and Arabic speaker-first text; plan-not-needed: 491) merges: it changes `StoryVoicing.cs` and the Pigs fa/ar text, so Pigs' clips are rendered only after it.
+
+**Code facts (premise check from origin/main 82038463, 2026-11-29):** the clip manifest is index-keyed, one entry per spoken sentence (`tools/dino/premade-audio/clip_manifest.py:1-8`); the app finds clips with `Pack.Find(index, text)` (`AudioPackStore.cs:221`, from `StoryVoicing.cs:141`), and `check-audio` compares entries position by position. So the title and ending clips need their own manifest section (a manifest version bump read by the pack reader, `AudioPacks.cs` and `check-audio`), not extra sentence entries. Scale: 16 books x 15 languages = 240 manifests, 480 new clips, narrator voice "Hali" on `gemini-3.8-flash-tts` (`adapter_gemini.py:13`), rendered on this PC with `generate.py --batch` (the normal route is capped at 100 requests a day), then `build-listen-all <book>` per book; `dino-store.yml` builds the packs on merge.
 
 ## Why
 
