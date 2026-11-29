@@ -15,6 +15,7 @@ Opening a book should read it straight away. Today `OnAppearing` (`ReadingPage.x
 
 1. "when we open any book, it should auto play. it should not wait for the user to click play."
 2. Accepted in RefineScope: no setting to turn auto-play off.
+3. Owner, 2026-11-29, Claude Design canvas (note `noscreen`): this slice has no new screen; the book opens and reads by itself and the reading page looks as today.
 
 ## Work
 
@@ -26,11 +27,11 @@ Opening a book should read it straight away. Today `OnAppearing` (`ReadingPage.x
 
 ## Design
 
-No screen change expected; if the Play button's look while auto-starting changes, it follows the owner's Claude Design mock.
+No screen change (canvas note `noscreen`): "482 auto-play: the book opens and reads by itself; the reading page looks as today (the Play button simply shows Pause)." Mock: `docs/design/dino-reader/2026-11-29-music-nonstop-recording/project/canvas.json`.
 
 ## Verification
 
-- S21 and iPhone: open a free book, reading starts without a tap; open the book sheet and close it, no second start; lock and unlock, reading carries on as today.
+- S21 and iPhone: open a free book, reading starts without a tap and the button shows Pause; open the book sheet and close it, no second start; lock and unlock, reading carries on as today.
 
 #### Not yet verified
 

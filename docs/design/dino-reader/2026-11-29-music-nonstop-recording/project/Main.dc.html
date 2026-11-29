@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recording, only Stop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;family=Andika:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}button{font:inherit;margin:0}</style>
+</helmet>
+<div style="width:405px;display:flex;flex-direction:column;gap:12px;font-family:'Fredoka',system-ui,sans-serif;color:#2b2540">
+<div style="width:405px;height:864px;box-sizing:border-box;border-radius:55px;overflow:hidden;background:#FFF6E6;border:6px solid #2b2540;display:flex;flex-direction:column;position:relative">
+<div style="height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 40px;font-size:15px;font-weight:600;position:relative"><span>9:41</span><div style="position:absolute;left:50%;top:11px;margin-left:-63px;width:126px;height:37px;border-radius:19px;background:#000"></div><span>100%</span></div>
+
+<div style="display:flex;align-items:center;gap:6px;padding:2px 12px 6px 4px;flex-shrink:0"><button type="button" aria-label="Back" aria-hidden="true" tabindex="-1" style="width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0;visibility:hidden"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2b2540" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button><div style="flex:1;display:flex;flex-direction:column"><span style="font-size:18px;font-weight:600;line-height:1.2">The Three Little Pigs</span><span style="font-size:12.5px;color:#5a5470">Line 4 of 44</span></div><button type="button" aria-hidden="true" tabindex="-1" style="height:44px;padding:0 20px;border-radius:22px;border:0;background:#5B57E8;color:#ffffff;font-size:15px;font-weight:600;visibility:hidden">Done</button></div>
+
+<div style="flex:1;min-height:0;margin:4px 14px 0;position:relative;border-radius:18px;overflow:hidden;background:#F0E0C0">
+<img src="/_blob/33f2be4bab563b20160e70123d969465" alt="" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block">
+<div style="position:absolute;left:8px;right:8px;bottom:8px;padding:12px 14px 14px;background:rgba(255,255,255,.96);border-radius:16px;box-shadow:0 0 0 3px #E5484D,0 4px 12px rgba(43,37,64,.16);display:flex;flex-direction:column;gap:4px">
+<span style="font-size:13.5px;font-weight:600;color:#5B57E8">The Wolf says:</span>
+<span style="font-family:'Andika',sans-serif;font-size:22px;line-height:1.45">“Little pig, little pig, let me come in!”</span>
+</div>
+</div>
+
+<div style="display:flex;align-items:flex-start;justify-content:center;gap:30px;padding:14px 0 34px;flex-shrink:0">
+<div aria-hidden="true" style="width:64px;height:76px;visibility:hidden"></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:5px"><button type="button" aria-label="Stop recording" style="width:76px;height:76px;border-radius:38px;border:0;background:#E5484D;box-shadow:0 0 0 8px rgba(229,72,77,.18);display:flex;align-items:center;justify-content:center;padding:0"><span style="width:26px;height:26px;border-radius:6px;background:#ffffff;display:block"></span></button><span style="font-size:13px;font-weight:600;color:#B9363A">0:04</span></div>
+<div aria-hidden="true" style="width:64px;height:76px;visibility:hidden"></div>
+</div>
+<div style="position:absolute;bottom:8px;left:50%;margin-left:-67px;width:134px;height:5px;border-radius:3px;background:#2b2540"></div>
+</div>
+<div style="font-size:12.5px;color:#5a5470;line-height:1.5">While recording, only Stop shows: no Skip, no Next, no Back, no Done (their spaces are kept, so nothing jumps). Tap Stop to finish the take; then Next appears (RC3). The red ring and the running time say it is recording.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":405,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
