@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding Listen with music and non-stop options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;family=Andika:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}button{font:inherit;margin:0}
+@keyframes nsGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,122,89,.55)}50%{box-shadow:0 0 0 10px rgba(255,122,89,0)}}
+@keyframes nsSweep{0%{transform:translateX(-120%)}60%,100%{transform:translateX(320%)}}
+@keyframes nsSpin{to{transform:rotate(360deg)}}
+.ns-icon{animation:nsGlow 2.2s ease-out infinite}
+.ns-icon svg{animation:nsSpin 6s linear infinite}
+.ns-sweep{animation:nsSweep 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.ns-icon,.ns-icon svg,.ns-sweep{animation:none}}</style>
+</helmet>
+<div style="width:405px;display:flex;flex-direction:column;gap:12px;font-family:'Fredoka',system-ui,sans-serif;color:#2b2540">
+<div style="width:405px;height:864px;box-sizing:border-box;border-radius:55px;overflow:hidden;background:#FFF6E6;border:6px solid #2b2540;display:flex;flex-direction:column;position:relative">
+<div style="height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 40px;font-size:15px;font-weight:600;position:relative"><span>9:41</span><div style="position:absolute;left:50%;top:11px;margin-left:-63px;width:126px;height:37px;border-radius:19px;background:#000"></div><span>100%</span></div>
+
+<div style="padding:4px 20px 0;flex-shrink:0;display:flex;flex-direction:column;gap:6px">
+<div role="progressbar" aria-label="Step 4 of 5" style="display:flex;gap:5px"><div style="flex:1;height:5px;border-radius:3px;background:#5B57E8"></div><div style="flex:1;height:5px;border-radius:3px;background:#5B57E8"></div><div style="flex:1;height:5px;border-radius:3px;background:#5B57E8"></div><div style="flex:1;height:5px;border-radius:3px;background:#5B57E8"></div><div style="flex:1;height:5px;border-radius:3px;background:#e6e0d4"></div></div>
+<span style="font-size:12.5px;font-weight:600;color:#5a5470">Step 4 of 5 · Listen</span>
+</div>
+<div style="padding:8px 20px 6px;flex-shrink:0"><div style="font-size:21px;font-weight:600;line-height:1.2">Listen to Dino read</div><div style="font-size:14px;color:#5a5470;line-height:1.4;margin-top:3px">Every character has its own voice, and Dino reads with feeling.</div></div>
+
+<div style="flex:1;min-height:0;margin:4px 14px 0;position:relative;border-radius:18px;overflow:hidden;background:#F0E8D8">
+<img src="/_blob/d46f1babf04897db6330567beec498ab" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block">
+<div style="position:absolute;left:8px;right:8px;bottom:8px;padding:10px 14px;background:rgba(255,255,255,.95);border-radius:16px;box-shadow:0 4px 12px rgba(43,37,64,.16);font-family:'Andika',sans-serif;font-size:18px;line-height:1.55"><span style="background:#FFE27A;border-radius:8px;box-shadow:0 0 0 4px #FFE27A">“Uh-oh! He’s going to come down the chimney!” said Pop.</span> “Don’t worry,” said Pim.</div>
+</div>
+
+<div style="margin:10px 14px 0;background:#ffffff;border-radius:18px;padding:4px 14px 12px;display:flex;flex-direction:column;flex-shrink:0">
+<div style="min-height:52px;display:flex;align-items:center;gap:12px">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B57E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5.5l11-2V16"></path><circle cx="6.5" cy="18" r="2.5"></circle><circle cx="17.5" cy="16" r="2.5"></circle></svg>
+<span style="flex:1;font-size:15px;font-weight:600">Soft music while Dino reads</span>
+<button type="button" role="switch" aria-checked="{{ onText }}" aria-label="Soft music while Dino reads" onClick="{{ toggle }}" style="width:52px;height:32px;border-radius:16px;border:0;background:{{ trackBg }};padding:3px;display:flex;justify-content:{{ knobSide }};cursor:pointer"><span style="width:26px;height:26px;border-radius:13px;background:#ffffff;box-shadow:0 1px 3px rgba(43,37,64,.3);display:block"></span></button>
+</div>
+<div style="position:relative;overflow:hidden;margin-top:4px;padding:12px 14px;border-radius:16px;background:#FFF0C2;display:flex;align-items:center;gap:12px">
+<span class="ns-sweep" aria-hidden="true" style="position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0));pointer-events:none"></span>
+<span class="ns-icon" aria-hidden="true" style="width:42px;height:42px;border-radius:21px;background:#FF7A59;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3"></path><path d="M4 11V9a3 3 0 0 1 3-3h13"></path><path d="M7 21l-3-3 3-3"></path><path d="M20 13v2a3 3 0 0 1-3 3H4"></path></svg></span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px;position:relative"><span style="font-size:16px;font-weight:700;color:#6B4200">Dino can keep reading</span><span style="font-size:13px;line-height:1.4;color:#6B4200">Book after book, or the same one again, with the music never stopping. Turn it on any time in Settings.</span></span>
+</div>
+</div>
+
+<div style="display:flex;align-items:center;gap:12px;padding:12px 20px 36px;flex-shrink:0">
+<button type="button" aria-label="Pause" style="width:60px;height:60px;border-radius:30px;border:0;background:#5B57E8;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#ffffff"><rect x="6" y="5" width="4" height="14" rx="1.5"></rect><rect x="14" y="5" width="4" height="14" rx="1.5"></rect></svg></button>
+<button type="button" disabled style="flex:1;height:56px;border-radius:28px;border:0;background:#FF7A59;box-shadow:0 5px 0 #E2583A;color:#ffffff;font-size:17px;font-weight:600;opacity:.45">Continue</button>
+</div>
+<div style="position:absolute;bottom:8px;left:50%;margin-left:-67px;width:134px;height:5px;border-radius:3px;background:#2b2540"></div>
+</div>
+<div style="font-size:12.5px;color:#5a5470;line-height:1.5">Step 4 as today, with one small card above Continue: the music switch (on by default; turning it on or off is heard right away under this page) and, under it, a bright card that tells about non-stop reading: a coral loop badge that slowly turns and glows, and a soft light sweep across the card (both off with reduce motion). It is not a choice here, since the demo is one page and no book ends; it points to Settings (MU3). The switch writes the same setting as MU2. Continue still wakes when the page ends.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":405,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const on = st.on ?? true;
+    return {
+      onText: on ? 'true' : 'false',
+      toggle: () => this.setState({ on: !on }),
+      trackBg: on ? '#5B57E8' : '#d9d2c4',
+      knobSide: on ? 'flex-end' : 'flex-start'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1067,6 +1067,36 @@ Implement: the selected files
 
 Refresh: `Artifact read` each `project/` file again with `out_dir` set to this folder, then re-run `design-to-plan`.
 
+## Music, non-stop reading and recording — `2026-11-29-music-nonstop-recording/project/` ("Dino Reader 2026-11-29 Music, Non-stop Reading and Recording")
+
+- **Source:** claude.ai Design canvas <https://claude.ai/artifact/NdMhiydpWuewGWXeTX7ueh>, version 1795979438-9075.
+- **Copied:** 2026-11-29, verbatim by the main thread (`Artifact read` of each `project/` file, saved straight to this
+  folder). `support.js` only renders the canvas and is not copied; open the files in a text editor.
+- **Covers:** Slices 481, 484, 486, 487 and 488 (each slice's `## Design` section). Slices 482 and 485 have no screen
+  (canvas note `noscreen`); 483's listening page is made by the `voice-pick` agent.
+- **The mock trumps the plan** (owner, 2026-11-29). The canvas comment threads (2026-11-29) hold owner decisions made after
+  the first drawing; the boards already show them: per-track tick boxes (MU2), "Repeat the same" turns the list into a
+  single "Track to repeat" choice (MU2), no Done on the ending step (RC3), and onboarding shows only the music switch plus
+  a non-stop info card, not a choice (ON1). The canvas note `onb` ("the two options ... What is picked here") predates
+  that change and is superseded by ON1's caption.
+- **Pictures in the mock are stand-ins** (`/_blob/...` uploads of starter-book pages and the cover); not copied. Track
+  names in MU2 are placeholders until Slice 483's picks.
+
+| # | Board (file) | Feeds |
+|---|---|---|
+| — | `canvas.json` note `rec`: record buttons per state (Skip + Record / Record again + Next / Stop only) | 481, 486 |
+| — | `canvas.json` note `noscreen`: 482 and 485 are sound-only, 483 is the voice-pick page | 482, 483, 485 |
+| RC1 | `Main.dc.html`: recording, only Stop shows (Back, Done, Skip, Next hidden, spaces kept) | 481 |
+| RC2 | `RecordTitle.dc.html`: the book's name step before page 1, not recorded: Skip + Record | 486 |
+| RC3 | `RecordEnding.dc.html`: the ending step, recorded: "Recorded · m:ss" tag, Record again + Finish, no Done | 486 |
+| MU1 | `Settings.dc.html`: Settings with a "Listening" group (Background music, Non-stop reading) | 484, 487 |
+| MU2 | `Music.dc.html`: Background music page (switch, loudness, when a track ends, playlist / track to repeat) | 484 |
+| MU3 | `NonStop.dc.html`: Non-stop reading page (Off / Same book again / Next book on the shelf, wait 1-5 s) | 487 |
+| MU4 | `Wait.dc.html`: back cover while waiting for the next book (next-book card, countdown, music line) | 487 |
+| ON1 | `Onboarding.dc.html`: onboarding Listen with the music switch and the non-stop info card | 488 |
+
+Refresh: `Artifact read` each `project/` file again with `out_dir` set to this folder, then update the slices' Design sections.
+
 ## 2026-11-13 mocks (Slices 362, 363, 359, 357, 358, 360)
 
 Two mocks from 2026-11-13: onboarding redone as one guided path of six steps, and the screens for states that had no
