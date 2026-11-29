@@ -13,6 +13,8 @@ two actions, the pig's act and the wolf's answer, so one picture could not show 
 pages with one action each (Slice 123). Gentle-story rules (nobody gets hurt) are in `create-dino-story`
 and Decision 130. Read them first: they beat the classic tale.
 
+**Retelling a classic** (Book plan, `book-plan.md`, state `transcribed`): first save the old source text to `docs/books/<stem>/original.md` with where it came from and why it is public domain in every country. Retell from that text only, never from a film or a modern picture book, and use no trademarked character names. The owner reads the original and your version side by side.
+
 ## 1. One action per page
 
 - **A page is one moment a picture can show.** Test each page: can you describe its picture in one

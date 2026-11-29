@@ -17,6 +17,13 @@ Read [`plan.md`](plan.md) before starting work — it indexes the open slices (s
 live in `docs/plan/notes/slices-done.md`. Tick a slice's work items off in its own slice file; `plan.md` rows change only
 in the `update-docs` index pass. The numbered **Decisions** live in `docs/plan/decisions.md` (1-99 archived in `docs/plan/notes/decisions-001-099.md`; "Decision NN" anywhere in these files refers to it); each slice's full record is under `docs/plan/slices/`. Every slice file carries one `**Product:** RTST | Dino | Shared` line under its title, and its status row goes in the matching `plan.md` table (`### Read The Stupid Text`, `### Dino Reader`, `### Shared`). (Slice 366: docs/plan/slices/366-plan-split-by-product.md)
 
+**Books are not in `plan.md`.** Making a Dino book (text, translations, pictures, shipping) is planned only in
+[`book-plan.md`](book-plan.md), by state (`planned` → `transcribed` → `text-approved` → `translated` → `illustrating` /
+`illustration-paused` → `waiting-for-final-approval` → shipped and removed). A book never gets a `plan.md` slice, and
+`run-wave`, `run-all-waves`, `implement-slice`, `plan-cleanup`, `parallel-check` and `update-docs` never read or edit
+`book-plan.md`; only the `create-dino-story` coordinator does (owner, 2026-11-29). Code a book needs (a builder or app
+change) is still a normal `plan.md` slice.
+
 ## Where the rules live
 
 - `src/Rtst/ReadTheStupidText.App/CLAUDE.md` — RTST Windows tray, read paths, Release build.

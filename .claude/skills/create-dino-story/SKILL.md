@@ -1,6 +1,6 @@
 ---
 name: create-dino-story
-description: Make or illustrate a Dino Reader book - gentle story text for ages 3-9, cast descriptions, a cover and one picture per page drawn by driving the Gemini web app in the user's Chrome, a quality check of every picture on its small copy, then build, test, upload and set up its sale product in every store. Use when the user says "make a Dino story", "illustrate <story>", "add pictures to <story>", "add a story to the store", or works on Slices 119-121.
+description: Make or illustrate a Dino Reader book - gentle story text for ages 3-9, cast descriptions, a cover and one picture per page drawn by driving the Gemini web app in the user's Chrome, a quality check of every picture on its small copy, then build, test, upload and set up its sale product in every store. Use when the user says "make a Dino story", "illustrate <story>", "add pictures to <story>", "add a story to the store", "next book", "approve <book>", or anything in `book-plan.md`.
 ---
 
 # Create or illustrate a Dino Reader story
@@ -12,11 +12,31 @@ the classic tale and Gemini's output (Decision 130, Slice 119):
    threats of any of it; no fire or hot water near a character; no "licks his lips". Conflicts end
    gently: cold bubbly water, a fright that turns into a laugh, a sorry, running home, a new friend.
 2. **No picture is accepted without the check on its small copy** (step 5). Nobody, the coordinator included, ever opens a whole original at full size (Slice 375): look at `<name>.small.jpg` (896x1200), and open a full-size crop only for one named fault. A rejected picture is never kept: candidates are saved only to be checked, and rejected ones are deleted.
-3. **A picture the user accepted is theirs: never redraw it or save over it unless the user names that page.** When the user accepts a page ("OK", "accepted", "that one is fine"), write it in the same turn in `art.md`'s `## Accepted by the user` list (page, file name, size in bytes, date) and in the slice file. Every redraw brief lists those pages as do-not-touch, and a new rule (new character sheets, a new crowd) changes only pages not on the list unless the user says otherwise. Before any picture is saved over an existing file in `high-res/`, `pictures/` or the book folder, copy the old file to `<working folder>/previous/<name>` first. `gemini-take-download.ps1` enforces both (Slice 447): it refuses (exit 1, file untouched) a target listed in the nearest `art.md`'s `## Accepted by the user` table unless called with `-UserAskedRedo` (use it only when the user named that page), and copies any picture it replaces to the working folder's `previous/` first (always pass `-BackupFolder <working folder>/previous`; a target inside a book folder, one with an `art.md` above it, is refused with exit 1 and nothing touched when it is missing, and a `cand-*` target without it backs up to `previous/` beside it; never inside `content/` or `high-res/`). The list may be a table or bullets (any picture file name in the section counts, heading matched by prefix); a section with entries but no readable file name refuses every save, so fix the list. `gemini-step.ps1 save`/`collect` take the same `-UserAskedRedo` and `-BackupFolder`. A count of "missing" pages is read from that list and the folder, never from the last review. The list holds only the user's own words: a coordinator's "done and accepted" status line is not an acceptance until the user says so. Two more round rules from the same book: check each page against its plan line the moment it is saved and redraw it before starting the next, and compare every new place sheet with the book's other place sheets (same seats, walls, lights) before accepting it. (2026-11-14, Good Enough: a round I scheduled redrew nine pages the user had accepted and saved over them with no copy; the user's 2 missing pages became 10 until the scratch copies were found.)
+3. **A picture the user accepted is theirs: never redraw it or save over it unless the user names that page.** When the user accepts a page ("OK", "accepted", "that one is fine"), write it in the same turn in `art.md`'s `## Accepted by the user` list (page, file name, size in bytes, date). Every redraw brief lists those pages as do-not-touch, and a new rule (new character sheets, a new crowd) changes only pages not on the list unless the user says otherwise. Before any picture is saved over an existing file in `high-res/`, `pictures/` or the book folder, copy the old file to `<working folder>/previous/<name>` first. `gemini-take-download.ps1` enforces both (Slice 447): it refuses (exit 1, file untouched) a target listed in the nearest `art.md`'s `## Accepted by the user` table unless called with `-UserAskedRedo` (use it only when the user named that page), and copies any picture it replaces to the working folder's `previous/` first (always pass `-BackupFolder <working folder>/previous`; a target inside a book folder, one with an `art.md` above it, is refused with exit 1 and nothing touched when it is missing, and a `cand-*` target without it backs up to `previous/` beside it; never inside `content/` or `high-res/`). The list may be a table or bullets (any picture file name in the section counts, heading matched by prefix); a section with entries but no readable file name refuses every save, so fix the list. `gemini-step.ps1 save`/`collect` take the same `-UserAskedRedo` and `-BackupFolder`. A count of "missing" pages is read from that list and the folder, never from the last review. The list holds only the user's own words: a coordinator's "done and accepted" status line is not an acceptance until the user says so. Two more round rules from the same book: check each page against its plan line the moment it is saved and redraw it before starting the next, and compare every new place sheet with the book's other place sheets (same seats, walls, lights) before accepting it. (2026-11-14, Good Enough: a round I scheduled redrew nine pages the user had accepted and saved over them with no copy; the user's 2 missing pages became 10 until the scratch copies were found.)
    **Recover before you redraw.** Every picture Gemini made stays in the user's Gemini chat history. Before redrawing a page that is missing or was lost, open the book's earlier chats (the sidebar list at `https://gemini.google.com/app`), download the pictures that page already had, and check them on their small copies; redraw only a page whose every earlier picture failed the review. (The user, 2026-11-14: "no need to regenerate them. you should only regenerate the ones that was failing a review".)
 
 Every book is one folder, `content/dino/<stem>/` (Slice 157): `story.md`, `book.json`, `pictures/`, `cover.jpg`, `cover-thumb.jpg`, `translations/`, `art.md` and `characters/`.
 Per-book prompts, cast and check results live in `content/dino/<stem>/art.md`.
+
+## 0. The book plan (`book-plan.md`)
+
+Books are planned in **`book-plan.md`** at the repo root, never in `plan.md` (owner, 2026-11-29: "The books are not
+something we build"). Read it first; it holds the states, the queue and the rules, and it wins over this skill on
+order and states. In short:
+
+- `planned` → `transcribed` → `text-approved` → `translated` → `illustrating` (or `illustration-paused`) →
+  `waiting-for-final-approval` → shipped, and the row is removed.
+- **`transcribed`:** the writer writes `docs/books/<stem>/original.md` (the source text, where it came from, why it
+  is public domain everywhere) and the revised `story.md`; the text reviewer passes it; then the coordinator
+  publishes one private page with the original and the revised text side by side (Artifact tool), and sends the
+  link together with the voice-pick page. Every correction round stays `transcribed`.
+- **`text-approved`** only on the owner's own words. Then the writer translates (step 1). All 14 pass → `translated`.
+- **One book in `illustrating`** at a time, the highest `translated` row. A high-priority book pauses it
+  (`illustration-paused`): running page groups finish, no new group starts, and the paused book resumes first when
+  the priority book is drawn.
+- **`waiting-for-final-approval`** when the full review passed and `check-audio` prints no gap. The owner's
+  approval starts step 7 and 7b; the docs change that ships the book also removes its row.
+- Every state change: a small docs PR to `main` editing only that book's row (state, branch / PR, date).
 
 ## Who does what
 
@@ -47,7 +67,7 @@ context free of screenshots, pictures and 14 translation files.
    it; at most 3 reloads to look for a model or menu item that isn't there, then report it missing; never reduce the number of illustrators without asking the user. It ends with `contact-sheet.jpg`, every picture on one sheet.
    **One book is drawn by 2 illustrators at once whenever the machine has room** (the user, 2026-11-01: pages
    hardly depend on each other; each chat only needs the line-up and its page descriptions). The cap of two
-   counts across the machine, so with two books in flight they share it (1 + 1). Three phases:
+   counts across the machine, and only one book is ever in `illustrating` (`book-plan.md`), so both slots go to that book. Three phases:
    - **Setup, one illustrator (`setup` mode, SKILL.md step 3's character chat, step 2 in the agent file):** the character sheets and line-up, plus one **place sheet** per
      setting used on several pages (kitchen, garden, bedroom...), drawn in the same chat right after the line-up, saved as
      `characters/place-<slug>.jpg` and listed in `art.md` with the pages that use each. Place sheets keep the
@@ -419,4 +439,4 @@ done, until the book is in the live store **and** its product exists in every st
 ## 8. Check in the app
 
 Emulator, both orientations: the cover and every page show their picture, no character hidden under
-the text panel, the cast voices still match. Then the user checks it on their phone before the next book.
+the text panel, the cast voices still match. Then the book moves to `waiting-for-final-approval` in `book-plan.md`; the owner checks it and ships it with their approval (section 0).
