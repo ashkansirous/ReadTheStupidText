@@ -47,6 +47,14 @@ Open slices only. Finished slices (448 rows) are in [slices-done](docs/plan/note
 | 477 | Dino: a book keeps reading through a long lock, on battery, on every phone | planned | | | [477-dino-long-locked-read.md](docs/plan/slices/477-dino-long-locked-read.md) |
 | 479 | Dino: adding Dino Reader on Sonos opens the Dino app and finishes the link | planned | | | [479-dino-sonos-link-opens-app.md](docs/plan/slices/479-dino-sonos-link-opens-app.md) |
 | 480 | Dino: record the landscape trailer again, alone on the machine, and make every video recording run alone | planned | | | [480-dino-rerecord-landscape-trailer-alone.md](docs/plan/slices/480-dino-rerecord-landscape-trailer-alone.md) |
+| 481 | Dino: Next while recording stops, keeps the take and turns the page; Skip hides while recording | planned | | | [481-dino-next-while-recording-keeps-take.md](docs/plan/slices/481-dino-next-while-recording-keeps-take.md) |
+| 482 | Dino: every book starts reading by itself when opened | planned | | | [482-dino-book-auto-plays-on-open.md](docs/plan/slices/482-dino-book-auto-plays-on-open.md) |
+| 483 | Dino: pick the background music (20 free tracks, the owner keeps 10, order and loudness), hosted as a music pack | planned (starts with the owner's listening pick) | | | [483-dino-music-track-pick.md](docs/plan/slices/483-dino-music-track-pick.md) |
+| 484 | Dino: background music while a book plays, with parents' settings | planned (starts after 483) | | | [484-dino-background-music.md](docs/plan/slices/484-dino-background-music.md) |
+| 485 | Dino: the narrator says the book's name at the start and "And that was the story of ..." at the end | planned | | | [485-dino-spoken-title-and-ending.md](docs/plan/slices/485-dino-spoken-title-and-ending.md) |
+| 486 | Dino: families record the title and the ending line too | planned (starts after 481, 485) | | | [486-dino-family-records-title-and-ending.md](docs/plan/slices/486-dino-family-records-title-and-ending.md) |
+| 487 | Dino: non-stop reading (same book again or next on the shelf), with the music carrying on | planned (starts after 482, 484) | | | [487-dino-continuous-reading.md](docs/plan/slices/487-dino-continuous-reading.md) |
+| 488 | Dino: the onboarding's listening page offers the music and non-stop reading options | planned (starts after 484, 487) | | | [488-dino-onboarding-music-and-continuous-options.md](docs/plan/slices/488-dino-onboarding-music-and-continuous-options.md) |
 
 ### Shared
 
