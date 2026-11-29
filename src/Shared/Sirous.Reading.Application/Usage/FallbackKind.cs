@@ -133,6 +133,9 @@ public static class FallbackReason
     /// <summary>Dino Reader: a translated read was skipped and the story was read as written.</summary>
     public const string TranslationSkipped = "translation_skipped";
 
+    /// <summary>Slice 491: a Persian or Arabic dialogue line has no whole-line entry in the book's table (or an empty one), so the page shows it with the join's own colon and marks.</summary>
+    public const string WrittenLineMissing = "written_line_missing";
+
     /// <summary>A translation pack could not be downloaded.</summary>
     public const string TranslationPackFailed = "translation_pack_failed";
 
@@ -371,7 +374,7 @@ public static class FallbackReason
         NoPack, PackFailed, TextMismatch, ClipMissing, Partial,
         NeuralNotReady, NeuralUnavailable, StreamUnavailable, EngineBuildFailed, SegmentsUnsupported, PhoneCannotSpeak, NoVoice, SilentRetake, SilentSibling, SilentGaveUp, QuietRetake, QuietSibling, QuietGaveUp,
         VoiceNotInRoster, RecordingUnplayable, PhoneLanguageMissing,
-        TranslationTimeout, TranslationPackMissing, TranslationError, StreamPlanFailed, StreamPartial, TranslationModelMissing, TranslationSkipped, TranslationPackFailed,
+        TranslationTimeout, TranslationPackMissing, TranslationError, StreamPlanFailed, StreamPartial, TranslationModelMissing, TranslationSkipped, WrittenLineMissing, TranslationPackFailed,
         PackSyncFailed, StorytellerFailed, RecastFailed, CatalogueFailed,
         OcrBuiltinNoPack, OcrBuiltinFailed, OcrPlatformFallback, OcrPackFailed, ScannerStartFailed,
         PdfImportFailed, StoreUnreachable, UpdateCheckFailed, ConfigCached, ConfigDefault, UiLanguageUnsupported,

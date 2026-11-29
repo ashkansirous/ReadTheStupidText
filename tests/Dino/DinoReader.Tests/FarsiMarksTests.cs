@@ -34,9 +34,11 @@ public partial class FarsiMarksTests
     private static string UndoReplacements(string text, MarksFile file) =>
         file.Spoken.Aggregate(text, (current, s) => current.Replace(s.Text, s.Replaces));
 
+    // The pieces of a table: its whole-line entries (Slice 491) are shown text only, with no spoken twin.
     private static Dictionary<string, string> Load(string suffix) =>
         JsonSerializer.Deserialize<Dictionary<string, string>>(
-            File.ReadAllText(Path.Combine(StarterBuilder.TranslationsFolder(PigsStem), suffix)))!;
+            File.ReadAllText(Path.Combine(StarterBuilder.TranslationsFolder(PigsStem), suffix)))!
+            .Where(p => !WrittenLines.IsLineKey(p.Key)).ToDictionary(p => p.Key, p => p.Value);
 
     [Fact]
     public void The_shown_pigs_text_carries_no_marks_but_the_one_tanwin()
@@ -137,7 +139,8 @@ public partial class FarsiMarksTests
         var spoken = Load("fa.speak.json");
 
         Assert.Equal(spoken, shipped.Translations![BundledTranslations.SpeakKey("fa")]);
-        Assert.Equal(shown, shipped.Translations["fa"]);
+        Assert.Equal(shown, shipped.Translations["fa"].Where(p => !WrittenLines.IsLineKey(p.Key)).ToDictionary(p => p.Key, p => p.Value));
+        Assert.Contains(shipped.Translations["fa"].Keys, WrittenLines.IsLineKey); // Slice 491: the book's whole speaker-first lines ride with its pieces
         foreach ((string piece, string plain) in shown)
         {
             Assert.Equal(plain, BundledTranslations.Lookup(shipped, "fa", piece));

@@ -129,6 +129,7 @@ internal static class BookCommands
         problems.AddRange(CheckStoreTitles());
         problems.AddRange(await CheckHighResAsync());
         problems.AddRange(await CheckStartersAsync());
+        problems.AddRange(SpeakerFirstLines.CheckBooks(Books.All, strict: true, SpeakerFirstLines.Baseline()));
         problems.ForEach(p => Console.Error.WriteLine(p));
         Console.WriteLine(problems.Count == 0 ? $"All {Books.All.Count} books are current." : $"{problems.Count} problem(s).");
         return problems.Count == 0 ? 0 : 1;
