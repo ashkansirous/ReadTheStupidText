@@ -28,6 +28,9 @@ const string Usage = """
       stage-listen <stem> --lang <code>[,<code>...] [--clips <folder>] [--out <folder>]   CI (Slice 409): copy the committed, pulled track of each language into artifacts/store/<id>/ for the upload; no ffmpeg
       join-audio [<stem>...]             rewrite the Persian and Arabic audio manifests to the speaker-first join the app builds as it translates (Slice 280), from the clips already there (no recording, no
                                            translation); fails and writes nothing for a manifest if any piece the app reads would have no clip. Run build-audio for each book and language afterwards to raise the pack's version
+      speaker-first-lines [<stem>...]    write, in each book's fa.json and ar.json, one whole speaker-first entry for every dialogue line (Slice 491: «X گفت: «...»», the key is the line's source pieces joined with " ‖ "), from the piece entries and the
+                                           join; piece entries stay untouched (no clip text changes). Lists lines the join leaves quote first for a human (exit 1). Run it after writing or changing a Persian or Arabic table
+      check-speaker-first [<stem>...]    fail a Persian or Arabic table (every book by default) with a dialogue line stored quote first, missing its whole-line entry or whose entry does not match its pieces; `check` holds every book to this except those listed in SpeakerFirstBaseline.txt (unconverted; the list may only shrink)
       check-audio [<stem>...] [--live] [--verdict <file>]   fail unless every book has a complete audio pack in every language the app offers (Slice 272, 277): a pack exists, every sentence the app reads has its clip, no clip
                                            is for text that is gone, every clip file is there and not empty; needs the manifests pulled from Git LFS. --live checks what the live store serves instead (downloads
                                            its packs; read only). --verdict writes a JSON verdict per book (stem, id, complete, gaps) for the publish job, which uploads only complete books
@@ -70,6 +73,10 @@ try
             return SentenceDump.Run(stems.FirstOrDefault(), language, outPath);
         case "join-audio":
             return JoinAudio.Run(stems);
+        case "speaker-first-lines":
+            return SpeakerFirstLines.Run(stems);
+        case "check-speaker-first":
+            return SpeakerFirstLines.CheckRun(stems);
         case "check-audio":
             return AudioAlignment.Run(stems, liveCheck, verdictPath);
         case "build-audio":

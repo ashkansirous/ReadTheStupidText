@@ -54,13 +54,21 @@ and Decision 130. Read them first: they beat the classic tale.
 - **Farsi: who speaks comes first, then the whole quote, fixed when translating.** English splits a line
   around its tag (`"I'm fine," said Pim, "what about it?"`); Farsi never does. The Farsi text says
   «پیم گفت: «من خوبم. حالا چی؟»», never «من خوبم» پیم گفت «حالا چی؟». Same for quote-then-tag
-  (`"No!" said Wolf.` is «گرگ گفت: «نه!»»). Translate each piece as usual (tag, part A, part B);
-  the line is made by joining those existing pieces, tag first, when the translated story is built,
-  and its audio by playing their existing clips in that order. Never re-translate or re-record a
-  piece for this, and never reorder a line while reading (user, 2026-11-06: "apply this to the
-  translation time, not when reading"; "just concat them ... no re-recording"). The app does the
-  join as it translates (`SpeakerFirst.Join`, Slice 280); a new Farsi or Arabic book's manifest is
-  lined up with it by `BookBuilder join-audio`, then `build-audio`.
+  (`"No!" said Wolf.` is «گرگ گفت: «نه!»»). **The line is written whole in the book itself (Slice 491;
+  user, 2026-11-29: "you write it in the text in the app! the printing apps also write it wrong").**
+  Translate each piece as usual (tag, part A, part B: the narrator and the character are different
+  voices, so each keeps its own clip text), then run
+  `dotnet run --project tools/dino/DinoReader.BookBuilder -- speaker-first-lines <stem>`: it adds to
+  `fa.json` and `ar.json` one entry per dialogue line, keyed by the line's source pieces joined with
+  ` ‖ `, whose value is the whole line, tag first with its colon, the quote in « »
+  (`"Yay!" said Pip.` gives the key `Yay! ‖ said Pip.` and the value «پیپ گفت: «آخ جون!»»). A reader of the
+  file, the app's page and a printed book show that text as it is; nothing is reordered or marked
+  at read time. Re-run it after any change to a piece; `check` (and `check-speaker-first`) fail a
+  line whose entry is missing or no longer matches its pieces, and a line the join cannot put tag first
+  (a tag with an action clause, "said Pim, and ran home"; a tag that does not end the quote's sentence;
+  a quote that began earlier): split the English so the tag stands alone, it is listed for you. Never
+  re-record a piece for this: the pieces and their clips stay as they are, and the audio still plays
+  tag then quote (`SpeakerFirst.Join`, Slice 280; `BookBuilder join-audio`, then `build-audio`).
 
 ## 4. Picture plan (one line per page)
 

@@ -47,13 +47,18 @@ public static class StoryTranslation
     /// <summary>
     /// <see cref="TranslateAsync"/> and then the speaker-first join (Slice 280, <see cref="SpeakerFirst.Join"/>): the translated story a Persian or Arabic read plays and shows comes out already in its
     /// reading order, built only from the pieces just translated. Any other language is returned as translated.
+    /// A book that writes a dialogue line whole (<paramref name="writtenLines"/>, the language's table, Slice 491) has that line shown as written (<see cref="WrittenLines"/>): the join still orders the pieces, nothing is marked. A regrouped line a converted table has no entry for is passed, by key, to <paramref name="writtenLineMissed"/> (Core cannot report; the app counts it as a fallback) and keeps the join's own marking.
     /// </summary>
     public static async Task<IReadOnlyList<SplitSegment>> TranslateJoinedAsync(
         IReadOnlyList<SplitSegment> pieces, PieceTranslator translate, string? spokenLanguage, string? storyLanguage, string sourceText, IReadOnlyList<SentenceSpan> sentences,
-        CancellationToken cancellationToken, int maxParallel = DefaultParallelism)
+        CancellationToken cancellationToken, int maxParallel = DefaultParallelism, IReadOnlyDictionary<string, string>? writtenLines = null,
+        Action<string>? writtenLineMissed = null)
     {
         IReadOnlyList<SplitSegment> translated = await TranslateAsync(pieces, translate, cancellationToken, maxParallel);
-        return SpeakerFirst.Join(translated, spokenLanguage, storyLanguage, sourceText, sentences);
+        IReadOnlyList<SplitSegment> joined = SpeakerFirst.Join(translated, spokenLanguage, storyLanguage, sourceText, sentences);
+        return writtenLines is null || !SpeakerFirst.Regroups(spokenLanguage, storyLanguage, translated: true)
+            ? joined
+            : WrittenLines.Apply(pieces, joined, SpeakerFirst.Lines(pieces, spokenLanguage, sourceText, sentences), writtenLines, writtenLineMissed);
     }
 
     // Lets the pieces that were cancelled by the first fault finish, so none of their exceptions goes unobserved.

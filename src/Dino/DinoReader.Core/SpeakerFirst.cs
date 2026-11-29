@@ -61,14 +61,32 @@ public static class SpeakerFirst
         Applies(language) ? Apply(pieces, Plan(pieces, language, sourceText, sentences), markTags: false) : pieces;
 
     /// <summary>The new order of the pieces: every index once, a tag first before the quote it belongs to. Identity when the language does not put the speaker first.</summary>
-    public static IReadOnlyList<Move> Plan(IReadOnlyList<SplitSegment> pieces, string? language, string sourceText, IReadOnlyList<SentenceSpan> sentences)
+    public static IReadOnlyList<Move> Plan(IReadOnlyList<SplitSegment> pieces, string? language, string sourceText, IReadOnlyList<SentenceSpan> sentences) =>
+        Scan(pieces, language, sourceText, sentences, null);
+
+    /// <summary>One quote with its dialogue tag (Slice 491): the source indexes of its tag pieces and quote pieces, and whether the join puts the tag first (<see cref="Regrouped"/>) or leaves the line as written, quote first.</summary>
+    public sealed record DialogueLine(IReadOnlyList<int> Tags, IReadOnlyList<int> Quotes, bool Regrouped)
+    {
+        /// <summary>Every piece of the line in the order the story has them (a regrouped line's pieces lie side by side in the source).</summary>
+        public IReadOnlyList<int> Pieces => [.. Quotes.Concat(Tags).Order()];
+    }
+
+    /// <summary>Every quote that has a tag finishing its sentence, in story order: the lines the book must write whole, speaker first (<see cref="WrittenLines"/>). Empty when the language does not put the speaker first.</summary>
+    public static IReadOnlyList<DialogueLine> Lines(IReadOnlyList<SplitSegment> pieces, string? language, string sourceText, IReadOnlyList<SentenceSpan> sentences)
+    {
+        var lines = new List<DialogueLine>();
+        Scan(pieces, language, sourceText, sentences, lines);
+        return lines;
+    }
+
+    private static List<Move> Scan(IReadOnlyList<SplitSegment> pieces, string? language, string sourceText, IReadOnlyList<SentenceSpan> sentences, List<DialogueLine>? lines)
     {
         var moves = new List<Move>(pieces.Count);
         int i = 0;
         while (i < pieces.Count)
         {
             i = Applies(language) && sentences.Count > 0
-                ? AddGroup(moves, pieces, i, sourceText, sentences)
+                ? AddGroup(moves, pieces, i, sourceText, sentences, lines)
                 : AddPlain(moves, i, i);
         }
 
@@ -86,7 +104,7 @@ public static class SpeakerFirst
     }
 
     // A quote (its pieces, then a plain tag that finishes its sentence) is regrouped; any other piece stays where it is.
-    private static int AddGroup(List<Move> moves, IReadOnlyList<SplitSegment> pieces, int first, string text, IReadOnlyList<SentenceSpan> sentences)
+    private static int AddGroup(List<Move> moves, IReadOnlyList<SplitSegment> pieces, int first, string text, IReadOnlyList<SentenceSpan> sentences, List<DialogueLine>? lines)
     {
         if (pieces[first].Segment.Kind != SegmentKind.Quote)
         {
@@ -97,14 +115,19 @@ public static class SpeakerFirst
         int tagEnd = TagEnd(pieces, quoteEnd, sentences);
         if (tagEnd == quoteEnd || !IsPlainTag(pieces, quoteEnd, tagEnd, text) || QuoteStartsEarlier(pieces, first, quoteEnd, sentences))
         {
+            if (tagEnd > quoteEnd)
+            {
+                lines?.Add(new DialogueLine([.. Enumerable.Range(quoteEnd + 1, tagEnd - quoteEnd)], [.. Enumerable.Range(first, quoteEnd - first + 1)], Regrouped: false));
+            }
+
             return AddPlain(moves, first, quoteEnd);
         }
 
-        return AddRegrouped(moves, pieces, first, quoteEnd, tagEnd, text, sentences);
+        return AddRegrouped(moves, pieces, first, quoteEnd, tagEnd, text, sentences, lines);
     }
 
     // The tags in front, the quotes after them: "A," said Pim, "B," said Pim reads «Pim said, Pim said: A B», every piece kept.
-    private static int AddRegrouped(List<Move> moves, IReadOnlyList<SplitSegment> pieces, int first, int quoteEnd, int tagEnd, string text, IReadOnlyList<SentenceSpan> sentences)
+    private static int AddRegrouped(List<Move> moves, IReadOnlyList<SplitSegment> pieces, int first, int quoteEnd, int tagEnd, string text, IReadOnlyList<SentenceSpan> sentences, List<DialogueLine>? lines)
     {
         int tagSentence = StorySentences.IndexAt(sentences, pieces[quoteEnd + 1].Segment.SourceStart);
         var tags = new List<int>(Enumerable.Range(quoteEnd + 1, tagEnd - quoteEnd));
@@ -127,6 +150,7 @@ public static class SpeakerFirst
 
         moves.AddRange(tags.Select(k => new Move(k, EndsWithColon: k == tags[^1])));
         moves.AddRange(quotes.Select(k => new Move(k)));
+        lines?.Add(new DialogueLine(tags, quotes, Regrouped: true));
         return last + 1;
     }
 

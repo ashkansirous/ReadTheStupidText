@@ -70,7 +70,7 @@ export const FALLBACK_REASONS = [
   "neural_not_ready", "neural_unavailable", "stream_unavailable", "engine_build_failed", "segments_unsupported", "phone_cannot_speak", "no_voice", "silent_retake", "silent_sibling", "silent_gave_up", "quiet_retake", "quiet_sibling", "quiet_gave_up",
   "voice_not_in_roster", "recording_unplayable", "phone_language_missing",
   // part B, translation
-  "translation_timeout", "translation_pack_missing", "translation_error", "stream_plan_failed", "stream_partial", "translation_model_missing", "translation_skipped", "translation_pack_failed",
+  "translation_timeout", "translation_pack_missing", "translation_error", "stream_plan_failed", "stream_partial", "translation_model_missing", "translation_skipped", "written_line_missing", "translation_pack_failed",
   // part C
   "pack_sync_failed", "storyteller_failed", "recast_failed", "catalogue_failed",
   "ocr_builtin_no_pack", "ocr_builtin_failed", "ocr_platform_fallback", "ocr_pack_failed", "scanner_start_failed",
