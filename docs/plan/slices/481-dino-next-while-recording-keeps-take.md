@@ -3,7 +3,9 @@
 
 *Planned 2026-11-29 from parents' reports, settled with the owner in RefineScope; not started. Reworked 2026-11-29 to the owner's Claude Design mock (RC1): the buttons depend on the step's state, and while recording only Stop shows.*
 
-**Touches:** `src/Dino/DinoReader.App/RecordPage.cs`, `src/Dino/DinoReader.App/RecordViews.cs`, `src/Dino/DinoReader.Core/RecordStepRules.cs` (new), `tests/Dino/DinoReader.Tests/`, the Dino record flow scripts under `tools/`.
+**Touches:** `src/Dino/DinoReader.App/RecordPage.cs`, `src/Dino/DinoReader.App/RecordViews.cs`, `src/Dino/DinoReader.Core/RecordStepRules.cs` (new), `tests/Dino/DinoReader.Tests/`, `src/Dino/DinoReader.App/GrownUpHeader.cs` (Back and Done per state: `BackVisible`, `ButtonVisible`), `src/Dino/DinoReader.App/Platforms/Windows/RecordFocus.cs`, `src/Dino/DinoReader.App/Platforms/iOS/RecordingAudio.ios.cs`, `src/Dino/DinoReader.App/Testing/DinoTestCommands.Record.cs`, `tools/desktop-vm/checks/dino-record.ps1`, `.maestro/dino/*record*.yaml`.
+
+**Code facts (premise check from origin/main 82038463, 2026-11-29):** the button row is `RecordViews.Controls` (`RecordViews.cs:270-300`, left/middle/right slots; the `NoSkip` transparent `BoxView` is the keep-the-space pattern); Skip is drawn but disabled at `RecordViews.cs:287`. Back and Done live in `GrownUpHeader` (`RecordPage.cs:158` sets Done). Hiding Back while recording also means `OnBackButtonPressed` (`RecordPage.cs:263`) and the swipe-back (`:582`) ignore input then. The Windows keys are `HandleRecordKey` (`RecordPage.cs:1242`): Esc leaves even while recording today (`:1249`) and must do nothing while recording.
 
 **Starts after:** none.
 
