@@ -187,20 +187,21 @@ Prompt templates: [prompts.md](prompts.md).
   - The art record's character lines are the canonical outfits, written from the accepted line-up,
     not from the first prompt (the pilot asked for a "red cap" but the line-up drew a knitted beanie;
     later prompts must follow the picture).
-- **Image model: default to 3.5 Flash-Lite in the text-model picker** (except Slice 350's high-res run: Flash-Lite and 4 Argon are out there, and the model is the one written in that slice's part A4; a measured default, not a law; usage numbers and the failed Flash attempts are in `content/dino/lion-and-mouse/art.md`). The Images tool has no model menu; the text picker decides what draws. Flash-Lite cost about 0.3% of the 5-hour window per picture against +4% on 3.8 Flash, same 1792x2400 size and quality, and 3.8 Flash refused pictures with a pasted line-up. Set the picker before the first prompt (it persists across chats); keep 3.8 Flash for text-only prompts. If Flash-Lite gets the same picture wrong twice in a row, try 3.1 Pro for that picture and note its cost. Re-measure at each book and record each picture's size in the art record. The limit is compute-based (5-hour window plus a weekly cap, Settings > Usage Limits).
+- **Image model: 4 Hydrogen in the text-model picker, for every picture** (owner, 2026-11-29: "we agreed on Hydrogen before! update the illustration agent to use the new model and the new script from now on!"). On 2026-11-29 Gemini changed its picker to Auto, 4 Hydrogen, 4 Neon and 4 Carbon (locked); 3.1 Pro and 3.5 Flash-Lite are gone. The old high-res model Slice 350 used is gone; Hydrogen replaces it. The Images tool has no model menu; the text picker decides what draws. The picker's label reads `Hydrogen` (`__modelLabel()`). Set the picker before the first prompt (it persists across chats). There is no fallback model: a picture that fails twice in a row is redone with a new prompt, never on another model. Neon only if the owner says so. Record each picture's size in the art record. The limit is compute-based (5-hour window plus a weekly cap, Settings > Usage Limits; a page saying "Limit reached" shows the reset time: stop and report it, never work around it). (Slice 489)
 - **Per picture, one script call** (Slice 356): after the line-up paste is confirmed (`window.__attachmentCount()` equals the
   pictures pasted; the lock is held only from `Put` to that confirmation), `await window.__setupPicture(<prompt>, <pictures>)`
   opens **Upload & tools**, picks *Create image*, sets **Aspect ratio 3:4** (the control reads `Aspect ratio, 3:4` once set), puts the
   prompt in, checks its length and sends through `__sendChecked`. It finds every control by its label, never by position, and returns
   one line (`ok: create-image, 3:4, 1 attachment, prompt 812 chars, sent`). It re-checks Create image and 3:4 right before sending
-  (after the prompt fill), never trusts a Create image chip that was already showing (it deselects it and picks the item again
-  in the same call), and answers `MISSING: composer area` when it can't find the prompt area to count attachments
+  (after the prompt fill), refuses (`REFUSED: model is <label>, need Hydrogen` or `REFUSED: page health is ...`, nothing sent)
+  unless `__geminiHealth()` is `OK` and `__modelLabel()` is `Hydrogen`, reads the Create image state from the menu checkbox's
+  `aria-checked` (it opens Upload & tools only when the item is not already on the page), and answers `MISSING: composer area` when it can't find the prompt area to count attachments
   (`__attachmentCount()` then returns `UNKNOWN`, never 0 or the expected number): screenshot once and go click by click.
   `{ dryRun: true }` sends nothing but leaves the chat in Create image + 3:4 with the prompt filled: clear the box
-  (`selectAll` + `delete`) and deselect the Create image chip before any text-only message, or start a new chat. No screenshot is taken before 3:4 or after an `ok`
+  (`selectAll` + `delete`) and untick Create image (the menuitemcheckbox in Upload & tools) before any text-only message, or start a new chat. No screenshot is taken before 3:4 or after an `ok`
   line; look (screenshot or zoom) only when the line reports a problem. `MISSING: <item>` means a control wasn't found: that one
   picture goes click by click, one `find` ref at a time (the old steps: **+**, Create image, Aspect ratio, 3:4, a zoom to confirm
-  3:4, `__sendChecked`). Pictures come out 896x1200 (1792x2400 on the Pro plan); a misplaced click once gave a 4:3 picture (Billy Goats), which
+  3:4, `__sendChecked`). Pictures come out 896x1200 (1792x2400); a misplaced click once gave a 4:3 picture (Billy Goats), which
   is why the script confirms 3:4 before sending.
 - **No coordinate clicks on a new chat page.** Its suggestion chips sit right under the prompt box, and a
   click on one sends a prompt you didn't write (three stray chats so far: "Script Doctor Refusal", "The Art of
@@ -229,15 +230,15 @@ Prompt templates: [prompts.md](prompts.md).
 
 **Every image prompt (sheets, line-up, cover, pages) ends with the size line:** `Output size: small, 1K
 resolution, 896x1200 pixels (portrait 3:4).` The app needs nothing bigger (the prepare script shrinks to
-896x1200), and the usage cost is set by the model, not the size (Flash-Lite at 1792x2400 costs about 0.3% a picture). Record each
-accepted picture's actual size in the art record. The size line never changed the size (Billy Goats, Lion and the Mouse: always 1792x2400), but it is harmless; 3.5 Flash-Lite makes the same size at a fraction of the usage.
+896x1200), and the usage cost is set by the model, not the size (Hydrogen makes 1792x2400 pictures). Record each
+accepted picture's actual size in the art record. The size line never changed the size (Billy Goats, Lion and the Mouse: always 1792x2400), but it is harmless.
 
 Every page prompt repeats: same characters, the style line, portrait 3:4, no text, **exact count**
 ("exactly three pigs, each appearing once"), every character's outfit, and **"every character stays whole
 in the top 68% of the picture: heads, bodies, legs, feet, paws, tails and anything they hold all end above
 the 68% line. The bottom 32% is calm scene (grass, flowers, floor or water) with no character or any part
 of one in it, never a plain empty strip"**. The prompt asks for 32% free and the check (step 5) passes at
-27% free, the 73% line: 5 points of wiggle room (the user, 2026-11-15). "Faces and action" alone is not enough: 3.1 Pro kept the faces
+27% free, the 73% line: 5 points of wiggle room (the user, 2026-11-15). "Faces and action" alone is not enough: an earlier model kept the faces
 up and still walked the Mouse's body, feet and berry into the bottom strip (Slice 350, 2026-11-13). When
 the phone is upright the words panel covers up to 30% of the picture from the bottom (Slice 122; before
 it, 58%, which is why the Slice 119 pigs pictures used the top 40%).
@@ -305,9 +306,9 @@ Record each pass in the art record table (page, attempt number, why earlier atte
   **Lock owner: `<stem>-<page>` (the cover is `<stem>-cover`), one per picture**, so two agents on one book never share an owner.
   1. Browser batch, no lock yet: open `https://gemini.google.com/app` in the same tab (new chat), then `javascript_tool` with the loader line
      below, then `window.__geminiHealth()` and `window.__modelLabel()`. **Model check:** `__modelLabel()` returns the mode picker's label (the
-     button whose aria-label reads "Open mode picker, currently Pro"; 3.1 Pro shows as `Pro`) and must equal the model the brief names. A
-     different label (Flash-Lite, anything else) or `NO PICKER` = stop, set the picker to the brief's model, check again, and send no prompt
-     before it matches. Health `CAPTCHA` or `HUNG` = stop and report.
+     button whose aria-label reads "Open mode picker, currently Hydrogen") and must be `Hydrogen` (4 Hydrogen, the only image model unless the owner says otherwise). A
+     different label (Auto, Neon, anything else) or `NO PICKER` = stop, set the picker to 4 Hydrogen, check again, and send no prompt
+     before it matches. A page saying "Limit reached" with a reset time = stop and report the time. Health `CAPTCHA` or `HUNG` = stop and report.
   2. `pwsh .claude/skills/create-dino-story/gemini-step.ps1 prepare -Owner <owner> -Picture <line-up>[,<place sheet>]` (usage check, lock
      Take, clipboard; two files go on the clipboard as a file list so one ctrl+v may attach both). From here the lock is HELD: release it
      (`gemini-step.ps1 release -Owner <owner>`) on every path out, including a stop or a failure. The lock goes stale 180 s after Take, so do step 3
@@ -316,9 +317,11 @@ Record each pass in the art record table (page, attempt number, why earlier atte
      box once and paste again, or `gemini-step.ps1 put -Owner <owner> -Picture <second file>` (refused if you no longer hold the lock) and paste the
      second alone; still failing: release and report).
   4. `gemini-step.ps1 release -Owner <owner>` **and** `await window.__drawPicture(<prompt>, <n>)` together: one call that waits for the
-     attachment(s), runs `__setupPicture`, `__waitForPicture` and `__grab(1)` and returns one line ending `bytes=<n>` (only a real blob list gives
-     bytes; any other answer is an error to read); a line with a problem is `__setupPicture`'s or `__sendChecked`'s own answer, with their rules.
+     attachment(s), runs `__setupPicture` and `__waitForPicture` and stops, returning one line ending `READY <n> | chat=<url>` (it never grabs and gives no
+     bytes: the bytes come only from the fresh-tab grab below); a line with a problem is `__setupPicture`'s or `__sendChecked`'s own answer, with their rules.
      `__drawPicture` refuses a chat that already has a sent message or a picture: never send again in a chat that sent.
+     **Fresh-tab grab (Slice 489):** a tab writes only its FIRST download. So the picture is drawn in your own tab T and grabbed ALWAYS in a NEW own tab F (never in the drawing tab): take the `chat=` URL from `__drawPicture`'s line (`https://gemini.google.com/app/<id>`; with `__setupPicture` + `__waitForPicture` read it from the tab context), `tabs_create_mcp`, `navigate` F to it, then one call on F:
+     loader line, wait ~4 s, `await window.__grab(1)` -> `image/jpeg <bytes>`. Close T once its picture is saved (it is spent); F is the next picture's T. Close every tab of yours at the end.
   5. `gemini-step.ps1 save -Owner <owner> -Path <out folder>/cand-<page>.jpg -Bytes <n>` (`-Bytes` is required; it refuses without a positive size):
      lock, untouched save of a download of exactly that size, small copy, `line70`, unlock;
      prints one line `SAVED <path> <WxH> <bytes> | small <path> | line70 <overlay>` (exit 2 = saved, small copy failed: never download again).
@@ -326,15 +329,16 @@ Record each pass in the art record table (page, attempt number, why earlier atte
   The lock covers only steps 2-3 (clipboard Put to the confirmed paste) and step 5 (save); the `__grab` click inside step 4 is outside the lock, which is
   safe because `save` takes only a download of exactly the printed size. A rejected picture is a new chat: start again at step 1 (at most 3 tries).
   **Loader, one line, once per page load and again after every new chat** (the page reload of step 1 drops the script; the file stores itself
-  in the profile's localStorage on its first injection; the version is a hash of the file's source): `localStorage.grabver==='8531151f'?(eval(localStorage.grabsrc),typeof window.__drawPicture):'STALE'`
+  in the profile's localStorage on its first injection; the version is a hash of the file's source): `localStorage.grabver==='f8be35bb'?(eval(localStorage.grabsrc),typeof window.__drawPicture):'STALE'`
   must answer `function`. `STALE` (or an error from `eval`) means the stored copy is missing or old: inject `gemini-grab.js` whole once with
-  `javascript_tool` (it answers `ready 8531151f` and stores itself), then use the loader from then on. `gemini-grab.test.mjs` fails when this hash is not the file's.
+  `javascript_tool` (it answers `ready f8be35bb` and stores itself), then use the loader from then on. `gemini-grab.test.mjs` fails when this hash is not the file's.
   **Three known snags (2026-11-17, Love from Seagull Island):** (a) the loader's `eval` can fail on Gemini with a Trusted Types error; then run
-  `const p=trustedTypes.createPolicy('dg'+Date.now(),{createScript:s=>s}); (0,eval)(p.createScript(localStorage.grabsrc))` instead. (b) `__drawPicture`'s
-  grab can return a small webp preview (about 40-60 KB) that writes no download: call `__grab(1)` again and save with the real jpeg size it prints.
+  `const p=trustedTypes.createPolicy('dg'+Date.now(),{createScript:s=>s}); (0,eval)(p.createScript(localStorage.grabsrc))` instead. (b) a `__grab(1)` in the fresh
+  tab can return a small webp preview (about 40-60 KB) that writes no download: wait a few seconds and call `__grab(1)` again in that same fresh tab F (never in the drawing tab) and save with the real jpeg size it prints.
   (c) `javascript_tool` often times out at 45 s inside `__drawPicture` while the picture is still drawn: poll for the "Download full size image" button,
-  then `__grab(1)`; never send again. (`__drawPicture(prompt, 0)` with no paste refuses with an UNKNOWN attachment count: use `__markPictures`,
-  `__setupPicture(prompt, 0)`, `__waitForPicture`, `__grab(1)`.) After about 6 downloads a tab may stop writing files: a fresh own tab fixes it.
+  then read the chat URL from the drawing tab, open a fresh own tab on it and grab there (`__grab(1)` in F, never in the drawing tab); never send again.
+  (`__drawPicture(prompt, 0)` with no paste refuses with an UNKNOWN attachment count: use `__markPictures`,
+  `__setupPicture(prompt, 0)`, `__waitForPicture`, then read the chat URL, open a fresh own tab on it and `__grab(1)` there.) A tab writes only its first download: after that, always grab in a fresh own tab on the chat URL. `__drawPicture` answering `NO CHAT URL` means the tab is still on `/app`: read the chat URL from the tab, never send again.
   **Recovery per chat** (rule 3, *Recover before you redraw*): open the chat, load, then one call
   `await window.__recoverChat()` (scrolls up to load every picture, then downloads each one oldest first, at least 20 s apart (a smaller `gapMs` is raised to 20 s), waiting inside the
   script; never use `sleep` calls) answers `RECOVER <n> pictures | 1: <size> | 2: <size> ...` (one size per picture, 0 = no blob); then one
@@ -343,7 +347,7 @@ Record each pass in the art record table (page, attempt number, why earlier atte
   in the 2026-11-14 Freddy run (probably its "multiple automatic downloads" block, which a real user click resets; unverified): if
   `collect` reports MISSING for the later ones, allow automatic downloads for gemini.google.com once in Chrome's site settings
   (`chrome://settings/content/automaticDownloads`, a user step) and run the chat again; a chat must not need a new tab per picture.
-- **Save through the download, not the clipboard** (2026-10-26): inject `gemini-grab.js` with
+- **Save through the download, not the clipboard** (2026-10-26; every grab below, and both fallbacks, runs in a fresh own tab on the chat URL, never in the drawing tab): inject `gemini-grab.js` with
   `javascript_tool` (once per page load; again after a reload or new chat), run `await window.__grab(1)` (clicks
   the newest picture's button), then
   `pwsh .claude/skills/create-dino-story/gemini-take-download.ps1 <working folder>/cand-<page>.jpg -Bytes <n> -BackupFolder <working folder>/previous` (add
