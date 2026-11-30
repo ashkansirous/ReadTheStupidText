@@ -6,8 +6,9 @@ namespace DinoReader.Core;
 /// and so the key of its pre-made clip (<c>Segment.Text</c>), stays as translated. A voice without a clip speaks <c>Segment.Text</c> too: no colon lead-in (Slice 284).
 /// <paramref name="Shown"/> (Slice 491) is the page's own text for a piece of a dialogue line the book writes whole, speaker first (<see cref="WrittenLines"/>): the whole line on the first piece of the line,
 /// empty on the others, never marked with a colon or quote marks; null for every other piece. It is display only: the clip is still looked up by <c>Segment.Text</c>.
+/// <paramref name="ActionPart"/> (Slice 491) marks the second half of a dialogue tag whose translation holds an action after the saying (<see cref="SpeakerFirst.ActionMarker"/>): it keeps the tag's source range and is read after the quote.
 /// </summary>
-public sealed record SplitSegment(Segment Segment, int TextStart, bool IntroducesQuote = false, string? Shown = null);
+public sealed record SplitSegment(Segment Segment, int TextStart, bool IntroducesQuote = false, string? Shown = null, bool ActionPart = false);
 
 /// <summary>
 /// Cuts segments at the sentence starts inside them, so the reader has at least one chunk per

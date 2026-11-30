@@ -114,7 +114,9 @@ public static class StoryTranslation
         if (!piece.Segment.Text.Any(char.IsLetter)) return [piece];
         string translated = (await translate(piece.Segment.Text, cancellationToken)).Trim();
         if (translated.Length == 0) return [piece];
-        return SplitSpoken(translated).Select(text => piece with { Segment = piece.Segment with { Text = text } });
+        // A tag's translation with an action part (Slice 491) comes out as its two pieces, the saying and the action, each cut for speech on its own.
+        IEnumerable<SplitSegment> parts = SpeakerFirst.SplitActionPiece(piece with { Segment = piece.Segment with { Text = translated } });
+        return parts.SelectMany(part => SplitSpoken(part.Segment.Text).Select(text => part with { Segment = part.Segment with { Text = text } }));
     }
 
     private static IEnumerable<string> Sentences(string text)
