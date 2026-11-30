@@ -91,10 +91,10 @@
   ],
   "audioPacks": {
     "ar": {
-      "version": 4,
-      "hash": "c701ede565357db9c8f59e623a3c63978b7d9d7f9e43e435e2c21da4b6cdaa5f",
-      "bytes": 2260620,
-      "listenSeconds": 418
+      "version": 5,
+      "hash": "20e4e17fed7dec4243f5c0ac7d628ea25cd399cbc9f2072ab06947602e8fce17",
+      "bytes": 2266077,
+      "listenSeconds": 419
     },
     "da": {
       "version": 1,
@@ -121,10 +121,10 @@
       "listenSeconds": 394
     },
     "fa": {
-      "version": 5,
-      "hash": "77181d4ea671af806f7d5d2b4799f0f24a3bf0158d2ed61a680122887954857a",
-      "bytes": 2132068,
-      "listenSeconds": 401
+      "version": 7,
+      "hash": "b1dfc0aa441cf6040aef031345ed0bf210adc199173758c832ffacbaaff2140e",
+      "bytes": 2127274,
+      "listenSeconds": 400
     },
     "fi": {
       "version": 1,

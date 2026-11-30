@@ -1,0 +1,109 @@
+# Slice 491 device check (kept in the repo): an action-after-quote page (Squirrel line) in fa and ar, text then read aloud.
+# expect-log: HOOK skip-first-run ok
+appId: uk.sirous.dinoreader.dbg
+name: Slice 491 action after quote fa ar
+onFlowComplete:
+  - launchApp:
+      stopApp: false
+      arguments:
+        cmd: set-language
+        lang: en
+---
+- launchApp:
+    arguments:
+      cmd: skip-first-run
+- extendedWaitUntil:
+    visible:
+      id: StoryTile
+    timeout: 60000
+- launchApp:
+    stopApp: false
+    arguments:
+      cmd: import-test-book
+      id: all
+- launchApp:
+    stopApp: false
+    arguments:
+      cmd: set-language
+      lang: fa
+- launchApp:
+    stopApp: false
+    arguments:
+      cmd: open-book
+      id: the-tortoise-and-the-hare
+      page: "4"
+- extendedWaitUntil:
+    visible:
+      id: ReadingSurface
+    timeout: 30000
+# Fails on the stale v16 text (saying part then the action, quote missing between): the quote must sit between "جغد گفت" and "و با چوب‌دستیش".
+- assertVisible:
+    text: ".*جغد گفت: «من داور میشم!» و با چوب‌دستیش.*"
+- takeScreenshot: spkfirst-action-after-fa-p4
+- launchApp:
+    stopApp: false
+    arguments:
+      cmd: set-language
+      lang: ar
+- launchApp:
+    stopApp: false
+    arguments:
+      cmd: open-book
+      id: the-tortoise-and-the-hare
+      page: "4"
+- extendedWaitUntil:
+    visible:
+      id: ReadingSurface
+    timeout: 30000
+- assertVisible:
+    text: ".*قال البوم: «أنا سأكون الحَكَم!» ورسم بعصاه.*"
+- takeScreenshot: spkfirst-action-after-ar-p4
+- launchApp:
+    stopApp: false
+    arguments:
+      cmd: set-language
+      lang: fa
+- launchApp:
+    stopApp: false
+    arguments:
+      cmd: open-book
+      id: the-tortoise-and-the-hare
+      page: "4"
+      play: page
+- extendedWaitUntil:
+    visible:
+      id: ReadingSurface
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Pause|توقف"
+    timeout: 90000
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true
+- takeScreenshot: spkfirst-play-1
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true
+- takeScreenshot: spkfirst-play-2
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true
+- takeScreenshot: spkfirst-play-3
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true
+- takeScreenshot: spkfirst-play-4
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true
+- takeScreenshot: spkfirst-play-5
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true
+- takeScreenshot: spkfirst-play-6

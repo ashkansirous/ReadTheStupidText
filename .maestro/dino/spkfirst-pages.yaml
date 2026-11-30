@@ -52,8 +52,8 @@ onFlowComplete:
     stopApp: false
     arguments:
       cmd: open-book
-      id: the-gingerbread-man
-      page: "5"
+      id: the-tortoise-and-the-hare
+      page: "4"
 - extendedWaitUntil:
     visible:
       id: ReadingSurface
@@ -63,7 +63,7 @@ onFlowComplete:
       id: HoldForShot
     timeout: 5000
     optional: true
-- takeScreenshot: spkfirst-pages-2-fa-gingerbread-p5
+- takeScreenshot: spkfirst-pages-2-fa-tortoise-p4
 - launchApp:
     stopApp: false
     arguments:

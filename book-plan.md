@@ -12,8 +12,8 @@ Each book is one row. It moves through these states, in this order:
 | State | What it means | Who moves it on |
 |---|---|---|
 | `planned` | We agree on what to make: the source tale and how it will be retold. | Coordinator, when it starts the text |
-| `transcribed` | The writer wrote the revised English. The owner has the **original** and the **revised** text side by side to read. The book stays here through every round of corrections. | Owner: "text approved" |
-| `text-approved` | The owner approved the English. Translations start. | Coordinator, when all 14 translations pass |
+| `transcribed` | The writer wrote the revised English and the Farsi; the Farsi voice is rendered. The owner reads the English and the Farsi and listens to the Farsi on one page. The book stays here through every round of corrections. | Owner: "text approved" |
+| `text-approved` | The owner approved the English and the Farsi. The other 13 translations start. | Coordinator, when all 14 translations pass |
 | `translated` | All 15 languages are written. The book waits for the illustration slot. | Coordinator, when the slot is free |
 | `illustrating` | Pictures are being drawn. **Only one book is ever in this state.** | Coordinator, when the full picture review passes |
 | `illustration-paused` | The owner put a high-priority book first. This one waits until that book is drawn. | Coordinator, when the priority book leaves `illustrating` |
@@ -32,10 +32,15 @@ product), and **its row is removed from this file** in the same docs change. Git
   illustrators already running finish the page group they are on, no new group starts for it, and the priority book
   takes the slot. When the priority book reaches `waiting-for-final-approval`, the paused book goes back to
   `illustrating` before any other book.
-- **What the owner reads in `transcribed`.** `docs/books/<stem>/original.md` holds the source text with where it
-  came from and why it is free to use. `content/dino/<stem>/story.md` holds the revised text. The coordinator
-  publishes both side by side on one private page and sends the link, with the voice picks (`voice-pick`) in the
-  same message.
+- **What the owner reads in `transcribed` (owner, 2026-11-30).** `docs/books/<stem>/original.md` keeps the source
+  text with where it came from and why it is free to use. The writer writes the English (`story.md`) and only the
+  Farsi translation, and the coordinator renders only the Farsi voice. The owner gets one private page with, per page,
+  the English text, the Farsi text and the Farsi audio, and the voice picks (`voice-pick`) in the same message. The
+  Farsi uses `docs/books/fa-glossary.md`: plain Farsi words (sailor is «ملوان», not «بحری») and every name with its
+  vowel marks; each book's names are added to it.
+- **What the owner hears and sees later (owner, 2026-11-30).** Once the English and Farsi audio is rendered, the
+  coordinator sends a private listening page with both (nothing waits on it). In `illustrating`, the character
+  sheets, line-up and place sheets go to the owner on a private page, and no page is drawn until the owner OKs them.
 - **Free to use everywhere.** A retold tale must be public domain in every country Dino sells in. Retell from the old
   original text, never from a film or a modern picture book. No trademarked character names or pictures (Beatrix
   Potter's are trademarked). No Winnie-the-Pooh before 2027-01-01.

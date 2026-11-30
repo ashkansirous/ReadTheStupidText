@@ -6,7 +6,7 @@ namespace DinoReader.Core;
 /// story is built: the page, the highlight and the pre-made clips all follow that one order and nothing reorders while reading.
 /// Only the order of the pieces changes: every piece keeps its text, speaker and source range (so its clip), and the tag put in front of its quote is marked
 /// (<see cref="SplitSegment.IntroducesQuote"/>) so the page shows a colon after it. Every quote with a tag that finishes its sentence is regrouped (Slice 491): the whole tag first, then every quote piece in order, whichever sentence the quote began in and whatever the tag says
-/// (an action clause after the speech is read before it too). The source sentence of a piece can then run backwards in that order, so a regrouped line's pieces all take the one sentence that shows the line
+/// (a tag whose translation holds an action part, <see cref="ActionMarker"/>, reads its saying part first and its action part after the quote: the owner's 2026-11-30 rule, the action is not "said"). The source sentence of a piece can then run backwards in that order, so a regrouped line's pieces all take the one sentence that shows the line
 /// (<see cref="HighlightSentences"/>), and the saved manifests and the listening track's pages never go back; the live read keeps its mark forward with <see cref="HighlightMarks"/>.
 /// </summary>
 public static class SpeakerFirst
@@ -16,6 +16,12 @@ public static class SpeakerFirst
 
     /// <summary>Arabic: «قال X:» comes first (Slice 254).</summary>
     public const string Arabic = "ar";
+
+    /// <summary>
+    /// Between the saying part and the action part of a dialogue tag's translation (Slice 491: «Pim said ⟂ and ran home»): a tag with an action is read as two narrator clips, the saying before the quote and the action after it.
+    /// One named constant for the page, the audio, the dump and <c>check</c>.
+    /// </summary>
+    public const string ActionMarker = " ⟂ ";
 
     private static readonly HashSet<string> Languages = [Persian, Arabic];
 
@@ -56,6 +62,58 @@ public static class SpeakerFirst
     /// <summary>The story's own pieces in the order <see cref="Join"/> reads them in <paramref name="language"/> (texts untouched), so the animal sounds count a line the way the read hears it.</summary>
     public static IReadOnlyList<SplitSegment> JoinedSourceOrder(IReadOnlyList<SplitSegment> pieces, string? language, string sourceText, IReadOnlyList<SentenceSpan> sentences) =>
         Applies(language) ? Apply(pieces, Plan(pieces, language, sourceText, sentences), markTags: false) : pieces;
+
+    /// <summary>Whether a table value holds an action part after its saying part (<see cref="ActionMarker"/>).</summary>
+    public static bool HasActionMark(string? value) => value is not null && value.Contains(ActionMarker);
+
+    /// <summary>
+    /// The saying part and the action part of a tag's translation, each trimmed. The action is empty (and the saying is the whole value, marker dropped) when the value has no <see cref="ActionMarker"/>
+    /// or has nothing on one side of it.
+    /// </summary>
+    public static (string Saying, string Action) SplitAction(string value)
+    {
+        if (!HasActionMark(value))
+        {
+            return (value.Trim(), string.Empty);
+        }
+
+        string[] parts = value.Split(ActionMarker).Select(p => p.Trim()).ToArray();
+        string action = string.Join(' ', parts.Skip(1).Where(p => p.Length > 0));
+        return parts[0].Length > 0 && action.Length > 0 ? (parts[0], action) : (string.Join(' ', parts.Where(p => p.Length > 0)), string.Empty);
+    }
+
+    /// <summary>
+    /// A narration piece whose translation holds the marker as its two pieces (the saying, then the action flagged <see cref="SplitSegment.ActionPart"/>), both keeping the tag's source range; any other piece as it is.
+    /// </summary>
+    public static IReadOnlyList<SplitSegment> SplitActionPiece(SplitSegment piece)
+    {
+        if (piece.Segment.Kind != SegmentKind.Narration || !HasActionMark(piece.Segment.Text))
+        {
+            return [piece];
+        }
+
+        (string saying, string action) = SplitAction(piece.Segment.Text);
+        SplitSegment first = piece with { Segment = piece.Segment with { Text = saying } };
+        return action.Length == 0 ? [first] : [first, piece with { Segment = piece.Segment with { Text = action }, ActionPart = true }];
+    }
+
+    /// <summary>
+    /// The translated pieces and the story's own pieces (same count, same order) with every piece whose translation holds the marker cut in two, in step: the source piece is repeated and flagged for the action part,
+    /// so a spoken piece still names the story piece it translates (the sentence dump, <c>join-audio</c>).
+    /// </summary>
+    public static (IReadOnlyList<SplitSegment> Translated, IReadOnlyList<SplitSegment> Source) ExpandActions(IReadOnlyList<SplitSegment> translated, IReadOnlyList<SplitSegment> source)
+    {
+        var outTranslated = new List<SplitSegment>(translated.Count);
+        var outSource = new List<SplitSegment>(source.Count);
+        for (int i = 0; i < translated.Count; i++)
+        {
+            IReadOnlyList<SplitSegment> parts = SplitActionPiece(translated[i]);
+            outTranslated.AddRange(parts);
+            outSource.AddRange(parts.Select(p => p.ActionPart ? source[i] with { ActionPart = true } : source[i]));
+        }
+
+        return (outTranslated, outSource);
+    }
 
     /// <summary>The new order of the pieces: every index once, a tag first before the quote it belongs to. Identity when the language does not put the speaker first.</summary>
     public static IReadOnlyList<Move> Plan(IReadOnlyList<SplitSegment> pieces, string? language, string sourceText, IReadOnlyList<SentenceSpan> sentences) =>
@@ -158,10 +216,20 @@ public static class SpeakerFirst
             last = secondTag;
         }
 
-        moves.AddRange(tags.Select(k => new Move(k, EndsWithColon: k == tags[^1])));
+        (List<int> front, List<int> action) = OrderTags(tags, pieces);
+        moves.AddRange(front.Select(k => new Move(k, EndsWithColon: k == front[^1])));
         moves.AddRange(quotes.Select(k => new Move(k)));
+        moves.AddRange(action.Select(k => new Move(k)));
         lines?.Add(new DialogueLine(tags, quotes, Regrouped: true));
         return last + 1;
+    }
+
+    // A tag with an action reads its saying part first and its action part after the quote (Slice 491, owner 2026-11-30); a tag with none reads whole, first.
+    private static (List<int> Front, List<int> Action) OrderTags(List<int> tags, IReadOnlyList<SplitSegment> pieces)
+    {
+        List<int> saying = tags.Where(k => !pieces[k].ActionPart).ToList();
+        List<int> action = saying.Count > 0 ? tags.Where(k => pieces[k].ActionPart).ToList() : [];
+        return (action.Count > 0 ? saying : tags, action);
     }
 
     // The quote of the same speaker that follows the tag directly, or null.
