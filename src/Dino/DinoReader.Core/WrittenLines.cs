@@ -23,10 +23,17 @@ public static class WrittenLines
     public static bool IsLineKey(string key) => key.Contains(KeySeparator, StringComparison.Ordinal);
 
     /// <summary>The line as the join reads it, written whole: the tags, the last with its stop as a colon, then the quotes in « ».</summary>
-    public static string Compose(IReadOnlyList<string> tags, IReadOnlyList<string> quotes)
+    public static string Compose(IReadOnlyList<string> tags, IReadOnlyList<string> quotes) => Compose(tags, quotes, []);
+
+    /// <summary>
+    /// The same, for a tag with an action (Slice 491): the saying parts first (the last with its colon), the quotes in « », then the action parts after the quote: «مرغ دریایی گفت: «...» و رفت وسط جشن.»
+    /// With no <paramref name="actions"/> it is the line as above.
+    /// </summary>
+    public static string Compose(IReadOnlyList<string> tags, IReadOnlyList<string> quotes, IReadOnlyList<string> actions)
     {
         IEnumerable<string> shownTags = tags.Select((t, i) => i == tags.Count - 1 ? SpeakerFirst.Colon(t) : t);
-        return string.Join(Space, shownTags) + Space + OpeningMark + string.Join(Space, EndedWithStop(quotes)) + ClosingMark;
+        string line = string.Join(Space, shownTags) + Space + OpeningMark + string.Join(Space, EndedWithStop(quotes)) + ClosingMark;
+        return actions.Count == 0 ? line : line + Space + string.Join(Space, actions);
     }
 
     // A quote that closes on a comma (the sentence went on past the tag) closes on a full stop inside « ».
