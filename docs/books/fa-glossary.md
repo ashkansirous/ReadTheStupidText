@@ -4,7 +4,8 @@ The `dino-story-writer` uses this list for every Farsi translation, and adds to 
 2026-11-30: "any name in the story, should be added to the glossary so it would be read correctly").
 
 - **Names** (people, animals, places) are written with their vowel marks, the same way on every page of every book.
-  The voice cannot guess an unmarked name: it misreads «سندباد».
+  The voice cannot guess an unmarked name: it misreads «سندباد». The vowels follow how Farsi speakers say the name,
+  never the English or Arabic spelling (Sinbad is «سَندباد», Sandbād).
 - **Words** are everyday Farsi, never an Arabic or bookish word a child doesn't say. A word the owner corrects goes
   in the words table with the word it replaces.
 
@@ -12,7 +13,7 @@ The `dino-story-writer` uses this list for every Farsi translation, and adds to 
 
 | English | Farsi (as written in the book) | Sounds like | Books |
 |---|---|---|---|
-| Sinbad | سِندباد | Sindbād | sinbad-and-the-roc |
+| Sinbad | سَندباد | Sandbād | sinbad-and-the-roc (owner, 2026-11-30: "sandbaad is how it is read in farsi", not Sindbād) |
 | Hasan | حَسَن | Hasan | sinbad-and-the-roc |
 | Roc (the giant bird) | رُخ | Rokh | sinbad-and-the-roc |
 | Baghdad | بَغداد | Baghdād | sinbad-and-the-roc |
