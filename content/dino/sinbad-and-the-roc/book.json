@@ -1,0 +1,80 @@
+{
+  "kind": "Store",
+  "id": "861b282cbc1a46558f4e669e4dcdd415",
+  "title": "Sinbad and the Giant Bird",
+  "version": 1,
+  "ageMin": 9,
+  "ageMax": 12,
+  "author": "Traditional",
+  "credits": "Retold traditional tale · free to share",
+  "colour": 0,
+  "added": "2026-11-29",
+  "order": 13,
+  "characters": [
+    "Sinbad",
+    "Hasan"
+  ],
+  "cast": [
+    {
+      "name": "Sinbad",
+      "voice": "knight",
+      "gender": "Male",
+      "age": "Adult",
+      "being": "Person",
+      "qualities": [
+        "Bold",
+        "Bright",
+        "Warm"
+      ]
+    },
+    {
+      "name": "Hasan",
+      "voice": "bear",
+      "gender": "Male",
+      "age": "Old",
+      "being": "Person",
+      "qualities": [
+        "Warm",
+        "Soft"
+      ]
+    }
+  ],
+  "notAnimals": [
+    "Sinbad",
+    "Hasan"
+  ],
+  "creditsByLanguage": {
+    "ar": "حكاية شعبية مُعاد سردها · مجانية للمشاركة",
+    "da": "Genfortalt folkeeventyr · frit at dele",
+    "de": "Nacherzähltes Volksmärchen · frei zum Teilen",
+    "es": "Cuento tradicional recontado · libre para compartir",
+    "fa": "قصهٔ سنتی بازگویی‌شده · آزاد برای اشتراک‌گذاری",
+    "fi": "Uudelleen kerrottu kansansatu · vapaasti jaettavissa",
+    "fr": "Conte traditionnel raconté à nouveau · libre de partage",
+    "ja": "昔話の語りなおし · 自由に共有できます",
+    "nb": "Gjenfortalt folkeeventyr · fri til å dele",
+    "nl": "Navertelde volksvertelling · vrij te delen",
+    "pt": "Conto tradicional recontado · livre para compartilhar",
+    "ru": "Пересказ народной сказки · можно свободно делиться",
+    "sv": "Återberättad folksaga · fri att dela",
+    "zh": "传统故事新编 · 可自由分享"
+  },
+  "storyBy": "traditional",
+  "retold": true,
+  "namesByLanguage": {
+    "ar": { "Ashkan Sirous": "أشكان سيروس" },
+    "da": { "Ashkan Sirous": "Ashkan Sirous" },
+    "de": { "Ashkan Sirous": "Ashkan Sirous" },
+    "es": { "Ashkan Sirous": "Ashkan Sirous" },
+    "fa": { "Ashkan Sirous": "اشکان سیروس" },
+    "fi": { "Ashkan Sirous": "Ashkan Sirous" },
+    "fr": { "Ashkan Sirous": "Ashkan Sirous" },
+    "ja": { "Ashkan Sirous": "アシュカン・シルース" },
+    "nb": { "Ashkan Sirous": "Ashkan Sirous" },
+    "nl": { "Ashkan Sirous": "Ashkan Sirous" },
+    "pt": { "Ashkan Sirous": "Ashkan Sirous" },
+    "ru": { "Ashkan Sirous": "Ашкан Сирус" },
+    "sv": { "Ashkan Sirous": "Ashkan Sirous" },
+    "zh": { "Ashkan Sirous": "阿什坎·西鲁斯" }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "narrator": {
+    "voice": "Hali",
+    "style": "warm, gentle, expressive storyteller voice for young children"
+  },
+  "characters": {
+    "Sinbad": {
+      "voice": "Achird",
+      "style": "a friendly, warm, cheerful grown man's voice, a brave sailor on an adventure, for young children",
+      "direction": "cheerful, brave and curious"
+    },
+    "Hasan": {
+      "voice": "Sadaltager",
+      "style": "a warm, gentle, older man's voice, a kind merchant, for young children",
+      "direction": "kind, a little surprised and warm"
+    }
+  },
+  "audioPacks": {
+    "ar": {
+      "version": 1,
+      "hash": "fb0e11d56978821461167d6c41dc1518519eb93b54208500175cd48db3021c40",
+      "bytes": 2793547,
+      "listenSeconds": 484
+    },
+    "da": {
+      "version": 1,
+      "hash": "ec3692e3f11e2a0a14d00159dd6d7795dd046f2a0e82fc7e8137b0d4dd2d6f6b",
+      "bytes": 2351831,
+      "listenSeconds": 401
+    },
+    "de": {
+      "version": 1,
+      "hash": "0962b840bc955aead5c4ea60f11fffdc16f4b38b229e0f372e53342f87a2fe7b",
+      "bytes": 2640239,
+      "listenSeconds": 450
+    },
+    "en": {
+      "version": 1,
+      "hash": "8078f93a68cc0dcfd9f82852d6bac4e2f1bb367ba531c053c72e01a6e14dd38d",
+      "bytes": 2549793,
+      "listenSeconds": 438
+    },
+    "es": {
+      "version": 1,
+      "hash": "dd7262b7dd98ef7febe671b351a8df1886bb170670acb67b3e96fa168b89c86a",
+      "bytes": 2779913,
+      "listenSeconds": 474
+    },
+    "fa": {
+      "version": 1,
+      "hash": "eaa4aef0ca18dd989e3749e22c641d6d739f4f68882c2a93bd78fabe680e3555",
+      "bytes": 2729195,
+      "listenSeconds": 470
+    },
+    "fi": {
+      "version": 1,
+      "hash": "03860dfc37649349cf3dfa96bc4148a8136f761d7684fe94b264b0a8e506c2ab",
+      "bytes": 2754746,
+      "listenSeconds": 470
+    },
+    "fr": {
+      "version": 1,
+      "hash": "c1c2abc6adc62d59b21bc463ced563ec79870d60dcd6fc33165ecba0597f5a9d",
+      "bytes": 2693092,
+      "listenSeconds": 459
+    },
+    "ja": {
+      "version": 1,
+      "hash": "4745ea002bca15e499cd1005f9a2ef44814ec5f7bfe63b7a52df6fb9f97eaaf4",
+      "bytes": 3146293,
+      "listenSeconds": 547
+    },
+    "nb": {
+      "version": 1,
+      "hash": "78fc438af601e9cd418439c0312445db82251157f422af65b7f6dfc1bd92b4eb",
+      "bytes": 2523906,
+      "listenSeconds": 440
+    },
+    "nl": {
+      "version": 1,
+      "hash": "a7cec73953e2550f4ba23b72ace97af0c53025864fd558ccc1c2cb8f4f27026b",
+      "bytes": 2380105,
+      "listenSeconds": 404
+    },
+    "pt": {
+      "version": 1,
+      "hash": "c0146e1fa5f09e77d7c0266e77338a3e505cfe16e32b82c8bdcaee33eb86b753",
+      "bytes": 2843533,
+      "listenSeconds": 486
+    },
+    "ru": {
+      "version": 1,
+      "hash": "3354905434f630a6cd8c69a8fad4d8e03b4cc8fa9397fdcdcb64c3b9766b5f8d",
+      "bytes": 2851975,
+      "listenSeconds": 491
+    },
+    "sv": {
+      "version": 1,
+      "hash": "6fd045e94230f06af18ab61cd03deeefc99c6e552451b10f813bd8d77d5a682b",
+      "bytes": 2700814,
+      "listenSeconds": 463
+    },
+    "zh": {
+      "version": 1,
+      "hash": "43351a54f5c1a384122b52df4aac5e02de5ee5a130ce6004698c22fa313bb67a",
+      "bytes": 2681018,
+      "listenSeconds": 459
+    }
+  }
+}
