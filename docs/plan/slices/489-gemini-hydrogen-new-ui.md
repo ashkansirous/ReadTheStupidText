@@ -50,4 +50,4 @@ Findings file `review-2.md` (level medium; 2 important, 5 nit). Loader hash in S
 
 ## Not yet verified
 
-- Live dry run: `await window.__setupPicture('test',0,{dryRun:true})` must answer `dry-run ok: ...` (also proves the Escape closes the menu, findings 4-6); run by the next illustrator after 19:05 (Gemini's limit resets then).
+- Live dry run: DONE 2026-11-29 by Happy Birthday Seagull's g3 illustrator: `dry-run ok: create-image, 3:4, 0 attachment, prompt 4 chars, not sent`, then 5 pictures drawn with Hydrogen through the merged script, no fallback. Snags: the stored loader copy was stale (8531151f), so the file was injected once; `eval` hit Trusted Types in later tabs and the `trustedTypes.createPolicy` workaround was used.

@@ -65,6 +65,8 @@ the task (new story, retelling, re-split, a fix) and any notes from the user. Wo
    then run `dotnet run --project tools/dino/DinoReader.BookBuilder -- speaker-first-lines <stem>`, which adds the
    whole speaker-first line entries to `fa.json` and `ar.json` (Slice 491), and `check-speaker-first <stem>` must pass.
    A line it lists for a human (tag with an action clause, quote begun earlier) is fixed by splitting the English, never left quote first.
+   Farsi words the voice misreads are always written with their vowel mark (کَشتی, گُنده): follow
+   `.claude/skills/dino-storytelling/farsi-vowel-glossary.md` and run its grep before handing back.
    Don't touch pieces whose English didn't change.
    No ALL-CAPS words in any language's story text (EMPTY, YUCKY): the voices may spell them letter by
    letter. Show loudness with lowercase, repetition and punctuation ("empty, empty, empty!"). (Freddy
