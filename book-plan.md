@@ -36,6 +36,9 @@ product), and **its row is removed from this file** in the same docs change. Git
   came from and why it is free to use. `content/dino/<stem>/story.md` holds the revised text. The coordinator
   publishes both side by side on one private page and sends the link, with the voice picks (`voice-pick`) in the
   same message.
+- **What the owner hears and sees later (owner, 2026-11-30).** Once the English and Farsi audio is rendered, the
+  coordinator sends a private listening page with both (nothing waits on it). In `illustrating`, the character
+  sheets, line-up and place sheets go to the owner on a private page, and no page is drawn until the owner OKs them.
 - **Free to use everywhere.** A retold tale must be public domain in every country Dino sells in. Retell from the old
   original text, never from a film or a modern picture book. No trademarked character names or pictures (Beatrix
   Potter's are trademarked). No Winnie-the-Pooh before 2027-01-01.

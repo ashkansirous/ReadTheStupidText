@@ -56,6 +56,12 @@ context free of screenshots, pictures and 14 translation files.
    (a new speaker, a chorus line such as "they said together", a renamed character) with the picks, and ask about every new
    voice decision at once, in that same turn, never later. With the picks in, render the English audio while the pictures are
    drawn, and each translation's audio as soon as it is written, so nothing waits on the user at the end.
+   **Listening page, English and Farsi (owner, 2026-11-30: "after you generated the voices, show me a page where I can listen
+   to the voices in farsi and english").** As soon as the English and the Farsi clips are rendered (and again after any
+   re-render of either), the coordinator publishes one private page (Artifact tool) with, per page, the English and the Farsi
+   text and a play button for each clip, plus each language's whole `listen-<lang>-v<n>.m4a` track when built, and sends the
+   link. It is a page to listen on, not an approval round: nothing waits on it, and what the owner reports back is fixed
+   (a re-render, or a line for the Farsi review) before the book reaches `waiting-for-final-approval`.
 3. **`dino-story-illustrator`** (Sonnet, medium effort): steps 3-6. **Two at once across the machine, on separate books or on page groups of one book** (the user's choice,
    2026-11-17, after two of four tabs got stuck on Love from Seagull Island; it was four from 2026-10-26; page groups 2026-11-01; the user may raise it again). **Each illustrator opens its own tab with `tabs_create_mcp` and uses only that `tabId`**: never a tab `tabs_context_mcp` lists or hands it (other illustrators' chats are there; 2026-11-17 one was handed two foreign tabs), and it never closes a tab or tab group it didn't open (one closed another's tab group the same day). What makes it work: every illustrator acts only on its own `tabId`; prompts go in with
    `javascript_tool` (`execCommand('insertText')`) and Send is only `await window.__sendChecked(<prompt>, <pictures>)`
@@ -72,6 +78,13 @@ context free of screenshots, pictures and 14 translation files.
      setting used on several pages (kitchen, garden, bedroom...), drawn in the same chat right after the line-up, saved as
      `characters/place-<slug>.jpg` and listed in `art.md` with the pages that use each. Place sheets keep the
      same room or garden across parallel chats (Freddy and the Slipper drew three different gardens in three chats).
+   - **The owner approves the characters before any page is drawn (owner, 2026-11-30: "add a step after generating the
+     characters to show me and get an approval before generating the pages").** When setup reports, the coordinator
+     publishes one private page with the character sheets, the line-up and the place sheets (each named, with the pages
+     that use it), sends the link and asks for an OK. No `pages` group, cover or `all` run starts until the owner's own
+     words accept them; write the acceptance (files, date, the owner's words) in `art.md` under `## Characters accepted by
+     the owner` the same turn. A change the owner asks for goes back to a `setup` illustrator for those sheets only, then
+     the page again. A book whose characters the owner already accepted skips this step.
    - **Pages, 2 illustrators (`pages` mode), each with its own page group** (cover + pages 1-7, 8-14 ...):
      each pastes the line-up and the place sheet its pages use (two pictures: `Put` the line-up and paste, wait for the thumbnail,
      then `Put` the place sheet and paste, all inside one lock hold), works in its own tab with the lock owner
@@ -122,7 +135,9 @@ never stops, delays or fails a book; never wait on a report.**
   | `story-voices` | `story/voices` | voice-pick (starts with the owner read, in parallel) |
   | `story-owner-read` | `story/owner-read` | coordinator (active at the same time as `story-voices`) |
   | `story-translate` | `story/translate` | writer (translations; only after the owner read is done) |
+  | `story-audio-listen` | `story/audio-listen` | coordinator (the English and Farsi listening page sent; done when the link goes out) |
   | `book-illustrate-setup` | `book/illustrate-setup` | illustrator (`setup`) |
+  | `book-characters-owner-ok` | `book/characters-owner-ok` | coordinator (`blocked`, `waits_on: "owner"`, from the characters page until the owner's OK; sent like `story/owner-read`, with `needs_you`) |
   | `book-illustrate-group-g1`, `-g2`, ... | `book/illustrate-group` | illustrator (`pages`, one step id per group, created by the coordinator and named in that illustrator's brief) |
   | `book-illustrate-finish` | `book/illustrate-finish` | illustrator (`finish`, or `all`) |
   | `book-review`, `book-review-r2`, ... | `book/review` | reviewer (full; **a rerun after a FAIL gets a new step id and label** such as `book-review-r2` / "Review 2", so the first run's `findings` count is kept; the same for `story-text-review-r2`, and any redo of a step) |
@@ -131,6 +146,7 @@ never stops, delays or fails a book; never wait on a report.**
   | `book-farsi-review` | `book/farsi-review` | farsi-review (a later, separate flow, Slice 154; the coordinator adds the step when it starts the review and names it in that brief) |
 
 - **`story/owner-read` is sent as a `blocked` step with `waits_on: "owner"`** and a note naming what it waits on, from the moment the English goes to the user until they approve it; put the question in the card's `needs_you` ("Read the English of <stem> and pick the voices", with the link) and its `after_answer`. **While the question is open the coordinator resends the same `needs_you` and `after_answer` in every `report_progress` (a report without them clears the question), keeps the step `blocked` with its note, and reports at least every 5 minutes.** The turn the user approves it sends `needs_you: null` and sets the step `done`.
+- **`book/illustrate-group` and `book/illustrate-finish` start only after `book/characters-owner-ok` is done**, the same way.
 - **`story/translate` starts only after `story/owner-read` is done** (rule of 2026-11-17, step 1 below): never mark it active, and never dispatch the writer's translation round, before that. The optimiser's "work before approval" check reads this order; this flow is its negative case.
 - Each agent reports its own step with `--under-step <step id>` as a child of the card (the brief names the card key and the step id), through `node ~/.claude/skills/run-wave/board.mjs report-progress --key "<card key>" --under-step "<step id>" --steps "<label>" --step-active|--step-done "<label>" --step-process "<label>|<process key>" [--counts "findings=N"]` (run in the Bash tool, where `~` expands; the done report repeats `--steps` and `--step-process`; the plugin sends nothing for `--under-step` without a step list). The coordinator puts `Board parent: <card key>` and `Board step: <step id>` in every agent brief; with none in the brief the agent reports nothing.
 - Counts: the reviewer sends `findings` (the number of failed pages) on its done step; `farsi-review` sends `findings` and `fixed`.
