@@ -1,0 +1,76 @@
+# Slice 491 device check (throw-away, to commit): read tortoise-and-hare page 3 aloud in Farsi; a host loop samples screenshots meanwhile.
+# expect-log: HOOK read start
+appId: uk.sirous.dinoreader.dbg
+name: Slice 491 speaker-first read aloud fa
+onFlowComplete:
+  - launchApp:
+      stopApp: false
+      arguments:
+        cmd: set-language
+        lang: en
+---
+- launchApp:
+    arguments:
+      cmd: skip-first-run
+- extendedWaitUntil:
+    visible:
+      id: StoryTile
+    timeout: 60000
+- launchApp:
+    stopApp: false
+    arguments:
+      cmd: import-test-book
+      id: all
+- launchApp:
+    stopApp: false
+    arguments:
+      cmd: set-language
+      lang: fa
+- extendedWaitUntil:
+    visible:
+      id: StoryTile
+    timeout: 30000
+- launchApp:
+    stopApp: false
+    arguments:
+      cmd: open-book
+      id: the-tortoise-and-the-hare
+      page: "3"
+      play: page
+- extendedWaitUntil:
+    visible:
+      id: ReadingSurface
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Pause|توقف"
+    timeout: 90000
+- takeScreenshot: spkfirst-play-1
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true
+- takeScreenshot: spkfirst-play-2
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true
+- takeScreenshot: spkfirst-play-3
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true
+- takeScreenshot: spkfirst-play-4
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true
+- takeScreenshot: spkfirst-play-5
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true
+- takeScreenshot: spkfirst-play-6
+- extendedWaitUntil:
+    visible: "zzznever"
+    timeout: 2500
+    optional: true

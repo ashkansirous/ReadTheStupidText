@@ -92,8 +92,49 @@ public sealed class JoinAudioTests
         JoinRewrite result = JoinAudio.Rewrite(json, [Piece(0, Said)]);
 
         Assert.Null(result.Json);
-        Assert.Contains(result.Problems, p => p.Contains("position 0") && p.Contains("has no clip"));
-        Assert.Contains(result.Problems, p => p.Contains("belong to no piece"));
+        Assert.Contains("belong to no piece", Assert.Single(result.Problems));
+
+        JoinRewrite noMatch = JoinAudio.Rewrite(Manifest((0, "other words.", ClipFor("other words."))), [Piece(0, Said)]);
+        Assert.Contains(noMatch.Problems, p => p.Contains("position 0") && p.Contains("has no clip"));
+    }
+
+    [Fact]
+    public void ALineThePlayOrderMoved_TakesItsClipsAlongToTheirNewPositions_AndNeverRenamesOne()
+    {
+        // the manifest was made quote first (A, tag); the join now plays the tag first, and a duplicate text keeps its order
+        string json = Manifest((0, Said, ClipFor(Said)), (1, Tag, ClipFor(Tag)), (2, Said, ClipFor(Said) + ".second"));
+        SpokenSentence[] dump = [Piece(0, Tag), Piece(1, Said), Piece(2, Said)];
+
+        JoinRewrite result = JoinAudio.Rewrite(json, dump);
+
+        Assert.NotNull(result.Json);
+        Assert.Equal([Tag, Said, Said], Entries(result.Json).Select(e => e.Text));
+        Assert.Equal([ClipFor(Tag), ClipFor(Said), ClipFor(Said) + ".second"], Entries(result.Json).Select(e => e.Clip));
+        Assert.Equal(2, result.Rewritten);
+
+        JoinRewrite again = JoinAudio.Rewrite(result.Json, dump);
+        Assert.Equal(0, again.Rewritten);
+        Assert.Equal(result.Json, again.Json);
+    }
+
+    [Fact]
+    public void ARepeatedLineOfTwoVoices_TakesTheEntryNearestItsOldPosition_NotTheFirstInTheManifest()
+    {
+        const string yo = "Yo ho!";
+        string json = Manifest((0, Said, ClipFor(Said)), (5, yo, "voice-a.m4a"), (9, yo, "voice-b.m4a"));
+
+        JoinRewrite result = JoinAudio.Rewrite(json, [Piece(0, Said), Piece(8, yo), Piece(12, yo)]);
+
+        Assert.Empty(result.Problems);
+        Assert.Equal(["voice-b.m4a", "voice-a.m4a"], Entries(result.Json!).Skip(1).Select(e => e.Clip));
+    }
+
+    [Fact]
+    public void AnEntryWithNoPosition_FailsTheRewriteRatherThanBeingDropped()
+    {
+        string json = "{\"version\":3,\"language\":\"fa\",\"entries\":[{\"hash\":\"" + PremadeAudio.HashOf(Said) + "\",\"clip\":\"x.m4a\",\"text\":\"" + Said + "\"}]}";
+
+        Assert.Throws<InvalidOperationException>(() => JoinAudio.Rewrite(json, [Piece(0, Said)]));
     }
 
     // The same rule as the real-manifest test below (check-audio's coverage: zero new clips), on a small manifest made here, so it runs in CI where the real manifests are Git LFS pointers.

@@ -80,6 +80,20 @@ public sealed class SentenceDumpTests
         Assert.Equal(sentences.Select(s => s.Sentence).Order(), sentences.Select(s => s.Sentence));
     }
 
+    [Theory]
+    [InlineData("freddy-and-the-slipper", "fa")]
+    [InlineData("freddy-and-the-slipper", "ar")]
+    [InlineData("jack-and-the-beanstalk", "fa")]
+    [InlineData("red-riding-hood", "ar")]
+    [InlineData("ugly-duckling", "fa")]
+    public void ARegroupedLine_NeverMakesTheHighlightGoBackwards(string stem, string language)
+    {
+        // Slice 491 review: a tag read before a quote that began in an earlier sentence used to take the later sentence first, then the earlier ones.
+        SentenceListing listing = SentenceDump.Build(stem, StoreBuilder.Build(Books.SpecOf(stem)), language);
+
+        Assert.Equal(listing.Sentences.Select(s => s.Sentence).Order(), listing.Sentences.Select(s => s.Sentence));
+    }
+
     [Fact]
     public void ALanguageWithoutATable_SpeaksTheSourceText()
     {
