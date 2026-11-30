@@ -5,7 +5,9 @@ namespace DinoReader.Core;
 /// into one of them a line written in the source's order, quote then dialogue tag (then the rest of the quote), is joined as tag, quote, quote (<see cref="Join"/>), once, as the translated
 /// story is built: the page, the highlight and the pre-made clips all follow that one order and nothing reorders while reading.
 /// Only the order of the pieces changes: every piece keeps its text, speaker and source range (so its clip), and the tag put in front of its quote is marked
-/// (<see cref="SplitSegment.IntroducesQuote"/>) so the page shows a colon after it. A tag never moves in front of a quote piece that lies in an earlier sentence than the tag, so the highlight sentence never goes backwards.
+/// (<see cref="SplitSegment.IntroducesQuote"/>) so the page shows a colon after it. Every quote with a tag that finishes its sentence is regrouped (Slice 491): the whole tag first, then every quote piece in order, whichever sentence the quote began in and whatever the tag says
+/// (an action clause after the speech is read before it too). The source sentence of a piece can then run backwards in that order, so a regrouped line's pieces all take the one sentence that shows the line
+/// (<see cref="HighlightSentences"/>), and the saved manifests and the listening track's pages never go back; the live read keeps its mark forward with <see cref="HighlightMarks"/>.
 /// </summary>
 public static class SpeakerFirst
 {
@@ -21,11 +23,6 @@ public static class SpeakerFirst
     private const string TagStops = ".،,؛;。۔";
     private const string OpenEnded = "!?؟…";
     private const string ContinuingMarks = ",،";
-    private const int MaxTagWords = 6;
-    private static readonly char[] WordEdges = [.. ".,;:!?\"'“”‘’"];
-    private static readonly char[] TagEndings = [.. ".,;:!?…\"'“”‘’،؛؟"];
-    private static readonly char[] ClauseBreaks = [',', ';', ':', '—', '–', '(', ')', '،', '؛'];
-    private static readonly HashSet<string> Conjunctions = ["and", "but", "then", "while", "so", "as", "when", "until", "because", "og", "men", "und", "aber"];
 
     /// <summary>One piece of the regrouped list: the index it had, and whether it is a tag that now introduces its quote (so its stop becomes a colon).</summary>
     public sealed record Move(int Index, bool EndsWithColon = false);
@@ -63,6 +60,24 @@ public static class SpeakerFirst
     /// <summary>The new order of the pieces: every index once, a tag first before the quote it belongs to. Identity when the language does not put the speaker first.</summary>
     public static IReadOnlyList<Move> Plan(IReadOnlyList<SplitSegment> pieces, string? language, string sourceText, IReadOnlyList<SentenceSpan> sentences) =>
         Scan(pieces, language, sourceText, sentences, null);
+
+    /// <summary>
+    /// The highlight sentence of each piece, in the order <see cref="Join"/> plays them (Slice 491): a piece of a regrouped line takes the sentence of the line's first piece in that order (its tag), the
+    /// sentence a written line is shown under (<see cref="TranslatedStoryBuilder"/>), so the sentences never decrease; any other piece keeps the sentence holding its source start.
+    /// </summary>
+    public static IReadOnlyList<int> HighlightSentences(IReadOnlyList<SplitSegment> pieces, string? language, string sourceText, IReadOnlyList<SentenceSpan> sentences)
+    {
+        var lines = new List<DialogueLine>();
+        List<Move> order = Scan(pieces, language, sourceText, sentences, lines);
+        var lineSentence = new Dictionary<int, int>();
+        foreach (DialogueLine line in lines)
+        {
+            int shown = StorySentences.IndexAt(sentences, pieces[line.Tags[0]].Segment.SourceStart);
+            line.Pieces.ToList().ForEach(i => lineSentence[i] = shown);
+        }
+
+        return order.Select(m => lineSentence.TryGetValue(m.Index, out int s) ? s : StorySentences.IndexAt(sentences, pieces[m.Index].Segment.SourceStart)).ToList();
+    }
 
     /// <summary>One quote with its dialogue tag (Slice 491): the source indexes of its tag pieces and quote pieces, and whether the join puts the tag first (<see cref="Regrouped"/>) or leaves the line as written, quote first.</summary>
     public sealed record DialogueLine(IReadOnlyList<int> Tags, IReadOnlyList<int> Quotes, bool Regrouped)
@@ -103,7 +118,7 @@ public static class SpeakerFirst
         return order.Select(m => markTags && m.EndsWithColon && !IsSourceText(pieces[m.Index], sourceText) ? pieces[m.Index] with { IntroducesQuote = true } : pieces[m.Index]).ToList();
     }
 
-    // A quote (its pieces, then a plain tag that finishes its sentence) is regrouped; any other piece stays where it is.
+    // A quote (its pieces, then the tag that finishes its sentence, whatever the tag says, and whichever sentence the quote began in) is regrouped; any other piece stays where it is (Slice 491, way chosen 2026-11-30).
     private static int AddGroup(List<Move> moves, IReadOnlyList<SplitSegment> pieces, int first, string text, IReadOnlyList<SentenceSpan> sentences, List<DialogueLine>? lines)
     {
         if (pieces[first].Segment.Kind != SegmentKind.Quote)
@@ -113,13 +128,8 @@ public static class SpeakerFirst
 
         int quoteEnd = SameSpeakerEnd(pieces, first);
         int tagEnd = TagEnd(pieces, quoteEnd, sentences);
-        if (tagEnd == quoteEnd || !IsPlainTag(pieces, quoteEnd, tagEnd, text) || QuoteStartsEarlier(pieces, first, quoteEnd, sentences))
+        if (tagEnd == quoteEnd)
         {
-            if (tagEnd > quoteEnd)
-            {
-                lines?.Add(new DialogueLine([.. Enumerable.Range(quoteEnd + 1, tagEnd - quoteEnd)], [.. Enumerable.Range(first, quoteEnd - first + 1)], Regrouped: false));
-            }
-
             return AddPlain(moves, first, quoteEnd);
         }
 
@@ -139,7 +149,7 @@ public static class SpeakerFirst
             quotes.AddRange(Enumerable.Range(next, nextEnd - next + 1));
             last = nextEnd;
             int secondTag = TagEnd(pieces, nextEnd, sentences);
-            if (secondTag == nextEnd || !IsPlainTag(pieces, nextEnd, secondTag, text) || StorySentences.IndexAt(sentences, pieces[nextEnd + 1].Segment.SourceStart) != tagSentence)
+            if (secondTag == nextEnd || StorySentences.IndexAt(sentences, pieces[nextEnd + 1].Segment.SourceStart) != tagSentence)
             {
                 break;
             }
@@ -162,25 +172,6 @@ public static class SpeakerFirst
             && pieces[next].Segment.Kind == SegmentKind.Quote
             && pieces[next].Segment.CharacterId == pieces[first].Segment.CharacterId;
         return follows ? next : null;
-    }
-
-    // A quote the splitter cut across sentences, with its tag in a later one, stays as written: a tag in the middle of the quote, or in front of its first half, would send the highlight back.
-    private static bool QuoteStartsEarlier(IReadOnlyList<SplitSegment> pieces, int first, int quoteEnd, IReadOnlyList<SentenceSpan> sentences)
-    {
-        int tagSentence = StorySentences.IndexAt(sentences, pieces[quoteEnd + 1].Segment.SourceStart);
-        return StorySentences.IndexAt(sentences, pieces[first].Segment.SourceStart) < tagSentence;
-    }
-
-    // Only "said Pim" moves: a tag with an action clause ("said the wolf, and he huffed and puffed", "and ran home") stays where it was written.
-    private static bool IsPlainTag(IReadOnlyList<SplitSegment> pieces, int quoteEnd, int tagEnd, string text)
-    {
-        int start = Math.Min(pieces[quoteEnd + 1].Segment.SourceStart, text.Length);
-        int end = Math.Clamp(pieces[tagEnd].Segment.SourceEnd, start, text.Length);
-        string written = text[start..end].Trim().TrimEnd(TagEndings);
-        string[] words = written.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        return words.Length is > 0 and <= MaxTagWords
-            && written.IndexOfAny(ClauseBreaks) < 0
-            && !words.Any(w => Conjunctions.Contains(w.Trim(WordEdges).ToLowerInvariant()));
     }
 
     private static int AddPlain(List<Move> moves, int from, int to)

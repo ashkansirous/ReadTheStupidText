@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DinoReader.BookBuilder;
 using DinoReader.Core;
 using Xunit;
@@ -53,7 +54,7 @@ public class WrittenLinesTests
             layout.Pieces, (t, _) => Task.FromResult(Translate(t)), "fa", "en", layout.Text, layout.OneSentence(), CancellationToken.None, writtenLines: written);
 
     [Fact]
-    public void A_line_is_found_with_its_tag_and_quote_and_a_line_the_join_cannot_reorder_is_marked_so()
+    public void A_line_is_found_with_its_tag_and_quote_and_a_line_with_an_action_tag_is_regrouped_too()
     {
         Layout plain = Plain();
         Layout action = new Layout().Quoted(Hello).Narrated("said Pim, and he ran home.");
@@ -64,7 +65,7 @@ public class WrittenLinesTests
         Assert.True(line.Regrouped);
         Assert.Equal([1], line.Tags);
         Assert.Equal([0], line.Quotes);
-        Assert.False(left.Regrouped);
+        Assert.True(left.Regrouped);
         Assert.Empty(SpeakerFirst.Lines(plain.Pieces, "en", plain.Text, plain.OneSentence()));
     }
 
@@ -134,14 +135,14 @@ public class WrittenLinesTests
     }
 
     [Fact]
-    public void A_line_stored_quote_first_that_the_join_cannot_move_fails_the_check()
+    public void A_line_with_an_action_tag_needs_its_whole_line_entry_like_any_other()
     {
         Layout action = new Layout().Quoted(Hello).Narrated("said Pim, and he ran home.");
         BookLines book = Book(action, ("Other" + WrittenLines.KeySeparator + "Piece", Whole));
 
         IReadOnlyList<string> problems = SpeakerFirstLines.Problems(book, strict: false);
 
-        Assert.Contains(problems, p => p.Contains("stored quote first"));
+        Assert.Contains(problems, p => p.Contains("no whole speaker-first line entry"));
     }
 
     private const string Original = "{\r\n  \"Hello!\": \"سلام!\",\r\n  \"said Pim.\": \"پیم گفت.\",\r\n  \"Bye.\": \"خداحافظ.\"\r\n}\r\n";
@@ -307,7 +308,6 @@ public class WrittenLinesTests
     {
         IReadOnlySet<string> baseline = SpeakerFirstLines.Baseline();
 
-        Assert.NotEmpty(baseline);
         Assert.All(baseline, stem => Assert.Contains(Books.All, b => b.Stem == stem));
         Assert.Empty(SpeakerFirstLines.CheckBooks(Books.All.Where(b => baseline.Contains(b.Stem)), strict: true, baseline)); // a listed book that is already converted would be a problem
     }
@@ -316,11 +316,36 @@ public class WrittenLinesTests
     public void A_book_not_on_the_baseline_is_held_to_the_rule_and_a_converted_book_on_it_is_a_problem()
     {
         BookFolder pigs = Books.Folder("three-little-pigs");
-        BookFolder unconverted = Books.Folder(SpeakerFirstLines.Baseline().First());
 
-        Assert.NotEmpty(SpeakerFirstLines.CheckBooks([unconverted], strict: true, new HashSet<string>()));
         Assert.Empty(SpeakerFirstLines.CheckBooks([pigs], strict: true, new HashSet<string>()));
         Assert.Contains("listed in SpeakerFirstBaseline.txt", Assert.Single(SpeakerFirstLines.CheckBooks([pigs], strict: true, new HashSet<string> { "three-little-pigs" })));
+    }
+
+    [Fact]
+    public void A_book_stored_quote_first_that_is_not_on_the_baseline_fails_the_strict_check()
+    {
+        // Three Little Pigs with its whole-line entries taken out of its fa and ar tables: every dialogue line is stored quote first again.
+        BookFolder pigs = Books.Folder("three-little-pigs");
+        string dir = Path.Combine(Path.GetTempPath(), "rtst-quote-first-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(dir, BookFolder.TranslationsDirectory));
+        try
+        {
+            foreach (string language in new[] { "fa", "ar" })
+            {
+                var table = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(pigs.TranslationsPath, language + ".json")))!;
+                string stripped = JsonSerializer.Serialize(table.Where(p => !WrittenLines.IsLineKey(p.Key)).ToDictionary(p => p.Key, p => p.Value));
+                File.WriteAllText(Path.Combine(dir, BookFolder.TranslationsDirectory, language + ".json"), stripped);
+            }
+
+            var quoteFirst = new BookFolder(pigs.Stem, dir, pigs.Info);
+
+            Assert.NotEmpty(SpeakerFirstLines.CheckBooks([quoteFirst], strict: true, new HashSet<string>()));
+            Assert.Empty(SpeakerFirstLines.CheckBooks([quoteFirst], strict: true, new HashSet<string> { pigs.Stem }));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
     }
 
     [Fact]

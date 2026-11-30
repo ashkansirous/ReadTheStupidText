@@ -69,6 +69,8 @@ public sealed class ReadingSession
 
 		public int Index { get; set; }
 
+		public HighlightMarks Marks { get; } = new(); // Slice 491: a regrouped line's quote lies in an earlier source sentence than its tag; the mark of one read never goes back
+
 		public Dictionary<int, PartTakeSpan> Takes { get; init; } = []; // Slice 443: the steps (by index) that play a parent's part take instead of the book's own audio
 
 		public HashSet<int> Reported { get; } = []; // the steps whose missing or unplayable clip was already reported, so a resumed step reports nothing twice
@@ -1034,11 +1036,7 @@ public sealed class ReadingSession
 	// The take plays from its own first words, so the mark goes to its first segment even when the read started inside it (Slice 443 review): what is heard and what is marked agree.
 	private void MarkTake(StepRead read, PartTakeSpan take)
 	{
-		int sentence = StorySentences.IndexAt(_sentences, take.SourceStart);
-		if (read == _stepRead && sentence >= 0)
-		{
-			MoveTo(sentence, take.SourceStart);
-		}
+		MarkSentence(read, take.SourceStart);
 	}
 
 	// A take that played to its end advances the read; one that failed while playing is replaced by the book's own audio for its words, at once when playing or when the user resumes when they had paused.
@@ -1196,11 +1194,20 @@ public sealed class ReadingSession
 
 	private void MarkPiece(StepRead read, VoicedSegment segment)
 	{
-		int sentence = StorySentences.IndexAt(_sentences, segment.SourceStart);
-		if (read == _stepRead && sentence >= 0)
+		MarkSentence(read, segment.SourceStart);
+	}
+
+	// A piece of a regrouped line that lies in an earlier source sentence than the line's tag keeps the line's sentence and the position where it already is (Slice 491 review).
+	private void MarkSentence(StepRead read, int sourceStart)
+	{
+		int sentence = StorySentences.IndexAt(_sentences, sourceStart);
+		if (read != _stepRead || sentence < 0)
 		{
-			MoveTo(sentence, segment.SourceStart);
+			return;
 		}
+
+		int marked = read.Marks.Next(sentence);
+		MoveTo(marked, marked == sentence ? sourceStart : CurrentPosition);
 	}
 
 	private static void RunOnMain(Action action)

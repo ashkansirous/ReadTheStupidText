@@ -124,28 +124,74 @@ public class SpeakerFirstTests
     }
 
     [Fact]
-    public void A_quote_cut_across_sentences_with_its_tag_in_the_last_stays_as_written()
+    public void A_tag_after_quote_pieces_of_two_sentences_goes_first_then_every_quote_piece_in_order()
     {
-        // "Hello." (sentence 0)  "Goodbye," said Pim. (sentence 1): no tag in the middle of the quote, no moved tag with a closing mark and no opening one.
+        // "Hello." (sentence 0)  "Goodbye," said Pim. (sentence 1): the tag first, then both quote pieces (Slice 491, way chosen 2026-11-30).
         Layout layout = new Layout().Quote("Q1", "Hello.").Quote("Q2", "Goodbye,").Tag("T.", "said Pim.");
-        IReadOnlyList<SentenceSpan> spans = layout.Sentences(0, 2);
 
-        IReadOnlyList<SplitSegment> result = SpeakerFirst.Apply(layout.Pieces, SpeakerFirst.Plan(layout.Pieces, "fa", layout.Text, spans), markTags: true);
+        IReadOnlyList<SplitSegment> result = Regroup(layout, SpeakerFirst.Persian, 0, 2);
 
-        Assert.Equal(["Q1", "Q2", "T."], Texts(result));
-        int[] sentences = result.Select(p => StorySentences.IndexAt(spans, p.Segment.SourceStart)).ToArray();
+        Assert.Equal(["T:", "Q1", "Q2"], Shown(result));
+        Assert.Equal(["T.", "Q1", "Q2"], Texts(result));
+    }
+
+    [Theory]
+    [InlineData("fa")]
+    [InlineData("ar")]
+    public void A_three_piece_quote_in_three_sentences_keeps_its_order_behind_the_tag(string language)
+    {
+        // "Er... Not. I know!" whispered Pim.
+        Layout layout = new Layout().Quote("Q1", "Er...").Quote("Q2", "Not.").Quote("Q3", "I know!").Tag("T.", "whispered Pim.");
+
+        Assert.Equal(["T:", "Q1", "Q2", "Q3"], Shown(Regroup(layout, language, 0, 1, 3)));
+    }
+
+    [Fact]
+    public void A_regrouped_line_highlights_one_sentence_and_the_next_line_follows_it()
+    {
+        // "Er..." (sentence 0) "Not." (1) "I know!" whispered Pim. (2)  "Next!" said Pim. (3): the tag is read first, so the whole line takes the tag's sentence and the sentences never decrease.
+        Layout layout = new Layout().Quote("Q1", "Er...").Quote("Q2", "Not.").Quote("Q3", "I know!").Tag("T.", "whispered Pim.").Quote("Q4", "Next!").Tag("T2.", "said Pim.");
+        IReadOnlyList<SentenceSpan> spans = layout.Sentences(0, 1, 3, 5);
+
+        IReadOnlyList<int> sentences = SpeakerFirst.HighlightSentences(layout.Pieces, SpeakerFirst.Persian, layout.Text, spans);
+
+        Assert.Equal(["T:", "Q1", "Q2", "Q3", "T2:", "Q4"], Shown(Apply(layout, spans)));
+        Assert.Equal([2, 2, 2, 2, 3, 3], sentences);
         Assert.Equal(sentences.Order(), sentences);
     }
+
+    [Fact]
+    public void A_piece_outside_a_regrouped_line_keeps_the_sentence_of_its_source_start()
+    {
+        Layout layout = new Layout().Tag("N1", "The sun rose.").Quote("Q", "Hello!").Tag("T.", "said Pim.");
+
+        Assert.Equal([0, 1, 1], SpeakerFirst.HighlightSentences(layout.Pieces, SpeakerFirst.Persian, layout.Text, layout.Sentences(0, 2)));
+        Assert.Equal([0, 1, 2], SpeakerFirst.HighlightSentences(layout.Pieces, "en", layout.Text, layout.Sentences(0, 1, 2)));
+    }
+
+    private static IReadOnlyList<SplitSegment> Apply(Layout layout, IReadOnlyList<SentenceSpan> spans) =>
+        SpeakerFirst.Apply(layout.Pieces, SpeakerFirst.Plan(layout.Pieces, SpeakerFirst.Persian, layout.Text, spans), markTags: true, layout.Text);
 
     [Theory]
     [InlineData("said the wolf, and he huffed and puffed.")]
     [InlineData("and ran home.")]
     [InlineData("said the wolf and ran all the way home.")]
-    public void A_tag_with_an_action_clause_stays_after_its_quote(string narration)
+    public void A_tag_with_an_action_clause_goes_first_whole_then_the_quote(string narration)
     {
-        Layout layout = new Layout().Quote("Q", "Come in,").Tag("N", narration);
+        Layout layout = new Layout().Quote("Q", "Come in,").Tag("N.", narration);
 
-        Assert.Equal(["Q", "N"], Shown(Regroup(layout, SpeakerFirst.Persian, 1)));
+        Assert.Equal(["N:", "Q"], Shown(Regroup(layout, SpeakerFirst.Persian, 1)));
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("nb")]
+    [InlineData("de")]
+    public void Other_languages_keep_an_action_tag_and_a_multi_sentence_quote_as_written(string language)
+    {
+        Layout layout = new Layout().Quote("Q1", "Hello.").Quote("Q2", "Come in,").Tag("N.", "said the wolf, and he huffed.");
+
+        Assert.Equal(["Q1", "Q2", "N."], Shown(Regroup(layout, language, 0, 2)));
     }
 
     [Fact]
