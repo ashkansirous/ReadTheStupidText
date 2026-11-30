@@ -34,6 +34,8 @@ If a stray thumbnail appears in your prompt box (another illustrator's line-up),
 your mode:
 - `setup`: only this file's step 2 (SKILL.md step 3, the character chat): character sheets, line-up, and one place sheet per setting used on several pages,
   drawn in that chat after the line-up and saved as `characters/place-<slug>.jpg`, each listed in `art.md` with the pages that use it. Then report.
+  The owner approves these sheets before any page is drawn (SKILL.md, *Who does what*), so `setup` never goes on to pages, and
+  `all` on a book whose `art.md` has no `## Characters accepted by the owner` entry stops after the sheets and reports like `setup`.
 - `pages <group>` (e.g. `pages g1`; the brief lists the group's pages): only your pages, in your own tab, lock owner `<stem>-<page>` per picture (never one owner for the group),
   candidates and accepted originals in `<working folder>/<group>/`, check rows in `<working folder>/<group>/checks.md`.
   A group is at most 5 pictures, and at most 3 in a redraw group (SKILL.md's redraw rule): when your group's pictures are accepted
