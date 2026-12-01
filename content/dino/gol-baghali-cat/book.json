@@ -1,7 +1,7 @@
 {
   "kind": "Store",
   "id": "5cc5d42c940d4da882d236116fa8e55f",
-  "title": "Gol Baghali the Cat",
+  "title": "Golbaghali Kitten",
   "version": 1,
   "ageMin": 2,
   "ageMax": 5,
@@ -11,11 +11,11 @@
   "added": "2026-12-01",
   "order": 14,
   "characters": [
-    "Gol Baghali"
+    "Golbaghali"
   ],
   "cast": [
     {
-      "name": "Gol Baghali",
+      "name": "Golbaghali",
       "voice": "kitten",
       "gender": "Female",
       "age": "Child",
@@ -26,7 +26,7 @@
     }
   ],
   "animals": {
-    "Gol Baghali": "Cat"
+    "Golbaghali": "Cat"
   },
   "creditsByLanguage": {
     "ar": "كتاب مصوّر من Dino: Kids Books & Stories",

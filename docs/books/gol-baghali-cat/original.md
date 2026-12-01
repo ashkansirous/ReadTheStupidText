@@ -1,4 +1,4 @@
-# Gol Baghali the Cat: the source
+# Golbaghali Kitten: the source
 
 Stem `gol-baghali-cat`. A Persian children's song, «یه گربه بود گل باقالی» ("There was a calico cat"), asked for by the owner on
 2026-12-01, with two verses of the owner's own. The Farsi is the source of this book; the English is a rhyming translation of it.
@@ -39,8 +39,9 @@ colour the step-sound line «صدای پاش اینجوری بود» comes again
 | 1 | «یه گربه بود گُل‌باقالی. می‌خواست بره به بقالی.» | the song (owner's text) |
 | 2 | «کفش سفید پاش کرده بود.» | the song (owner's text) |
 | 3, 5, 7, 9 | «صدای پاش اینجوری بود: تَق تَق، تَق تَق!» | the song's step-sound line (owner's text); the sound «تَق تَق» is the writer's, as the brief suggested ("e.g. the tap-tap sound") |
-| 4 | red: «همینطور که داش راه می‌رفت، پاش رفت تو توت‌فرنگیای ریز! کفشاش چه رنگی شد؟ قرمز!» | the song's red verse, **words reconstructed by the writer** in the pattern of the owner's verses (the original words were not found, see below) |
-| 6 | green: «... پاش رفت تو سبزه‌های تر و تمیز! کفشاش چه رنگی شد؟ سبز!» | the song's green verse, **words reconstructed by the writer** the same way |
+| 4 | red: «همینطور که داش راه می‌رفت، پاش رفت تو توت‌فرنگیای ریز! کفشاش چه رنگی شد؟ قرمز!» | the cause is **from the song (owner)**: strawberries (owner, 2026-12-01); the verse's exact wording is the writer's, in the pattern of the owner's verses |
+| 6 | green: «... پاش رفت تو سبد سبزیِ تر و تمیز! کفشاش چه رنگی شد؟ سبز!» | the cause is **from the song (owner)**: a basket of greens, «سبد سبزی» (owner, 2026-12-01); «تر و تمیز» is the writer's, to rhyme with «سبز» |
+| 1 | «مامانش اجازه داد و از دم در براش دست تکون داد. گُل‌باقالی شد شاد شاد!» | the writer's, at the owner's ask (2026-12-01) that the book say she was allowed to go |
 | 8 | blue: «همینطور که داش راه می‌رفت، پاش رفت تو ظرف بلوبری! کفشاش چه رنگی شد؟ آبی!» | **the owner's added verse 1**, word for word (the English "all fresh and new!" only carries the new/Blue rhyme; the Farsi adds nothing) |
 | 10, 11 | the jub (water channel), wet shoes, «شالاپ شالاپ» | **the owner's added verse 2**, word for word |
 | 1, 3, 5, 7, 9, 11, 12 | the cat's own sung lines («گُل‌باقالی خوند: ...») | the writer's (the owner asked for the narrator and the cat both to sing) |
@@ -51,8 +52,9 @@ colour the step-sound line «صدای پاش اینجوری بود» comes again
 
 - **No published text of the song was found.** Searches on 2026-12-01 (Brave Search and YouTube; DuckDuckGo and Bing refused automated
   searches) for «یه گربه بود گل باقالی», «می خواست بره به بقالی», «گربه گل باقالی کفش قرمز» and similar found no page with the verses,
-  no book or anthology, and no author. So the red and green verses' exact words, and what turned the shoes red and green in the song,
-  are unknown; the book's red and green lines are the writer's reconstruction.
+  no book or anthology, and no author. The owner gave the song's red and green causes from memory (2026-12-01: strawberries, and a
+  basket of greens); the exact wording of those two verses is the writer's. The owner heard the song in Soudabeh Salem's recording and
+  thinks it may be an old street rhyme; the source is still being researched.
 - **One recording may be this song:** "Ye Gorbe bud" (یه گربه بود) by **Soudabeh Salem**, on the album *Mother and Kid Songs*, released
   2021-01-11 through CD Baby, "℗ 2021 Soudabeh Salem", "Composer: Soudabeh Salem" (YouTube auto-generated "Topic" video `TrxTFMD0Hac`,
   description read 2026-12-01). Soudabeh Salem is a well-known Iranian children's singer. The lyrics of that track could not be read, so
@@ -66,6 +68,6 @@ colour the step-sound line «صدای پاش اینجوری بود» comes again
 
 ## Safety of the colour causes (rule 1)
 
-Red: squashed little strawberries in a strawberry patch by a little shed against the alley wall. Green: soft green grass. Blue: a bowl of blueberries on a
+Red: squashed little strawberries in a strawberry patch by a little shed against the alley wall. Green: a basket of fresh greens and herbs on the ground (the song's). Blue: a bowl of blueberries on a
 doorstep (the owner's). Wet: a shallow jub (the narrow street water channel), only paw-deep (the owner's). Nothing hot, sharp or
 harmful; nobody is hurt, and the cat washes her shoes white again at home.
