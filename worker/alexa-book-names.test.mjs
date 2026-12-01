@@ -76,7 +76,8 @@ test("slice 457 item 9: every distinctive single title word is a synonym; stop w
     ["The Gingerbread Man", ["gingerbread"]],
     ["The Three Little Pigs", ["pigs"]],
     ["X Marks the Treasure", ["treasure"]],
-    ["Love from Seagull Island", ["seagull"]],
+    ["Love from Seagull Island", ["seagull island"]],
+    ["Happy Birthday Seagull", ["birthday"]],
     ["Freddy and the Slipper", ["freddy"]],
     ["The Ugly Duckling", ["duckling"]],
   ]) for (const word of words) assert.ok(synonymsOf(type, title).includes(word), `${title}: ${word}`);
@@ -92,7 +93,7 @@ test("slice 457 item 9: a word two books share is its own slot value with no boo
   const mouse = type.values.find((value) => value.name.value === "mouse");
   assert.ok(mouse && mouse.id === undefined, "'mouse' has a value without an id");
   assert.deepEqual(mouse.name.synonyms, ["the mouse"]);
-  assert.deepEqual(type.values.filter((value) => value.id === undefined).map((value) => value.name.value), ["mouse"], "only mouse is shared among today's books");
+  assert.deepEqual(type.values.filter((value) => value.id === undefined).map((value) => value.name.value), ["seagull", "mouse"], "only seagull (Love from Seagull Island, Happy Birthday Seagull) and mouse are shared among today's books");
   const all = type.values.flatMap((value) => [value.name.value, ...value.name.synonyms]);
   assert.equal(all.filter((name) => name === "mouse").length, 1);
 });
