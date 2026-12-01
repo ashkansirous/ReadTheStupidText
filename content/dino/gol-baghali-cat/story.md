@@ -28,7 +28,7 @@ And this was the sound of her feet on the street: tap-tap, tap-tap!
 Gol Baghali sang:
 "Tap-tap, tap-tap!"
 ---
-As she was walking along, her feet went into a big bowl of blueberries. Look at each shoe!
+As she was walking along, her feet went into a big bowl of blueberries, all fresh and new!
 
 What colour did her shoes turn? Blue!
 ---

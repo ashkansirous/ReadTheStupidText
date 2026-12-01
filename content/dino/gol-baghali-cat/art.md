@@ -44,7 +44,7 @@ read), the same tune on every refrain.
 - Verse lead, pages 4, 6, 8, 10: "As she was walking along, her feet went into ..." / «همینطور که داش راه می‌رفت، پاش رفت تو ...»
   («داش» is the owner's spoken form of «داشت», kept as written).
 - The game, pages 4, 6, 8: "What colour did her shoes turn?" / «کفشاش چه رنگی شد؟», answered "Red!" «قرمز!», "Green!" «سبز!», "Blue!"
-  «آبی!». In English each cause rhymes with its colour (shed/Red, seen/Green, shoe/Blue) so little ones can guess; in Farsi the cause
+  «آبی!». In English each cause rhymes with its colour (shed/Red, seen/Green, new/Blue) so little ones can guess; in Farsi the cause
   echoes it (ریز/قرمز and تمیز/سبز on a z, بلوبری/آبی).
 
 Rhymes: English alley/Baghali, neat/feet, feet/street, street/no/toe, doo/new (page 13), row/slow. Farsi: باقالی/بقالی (song), بود/بود (song, and page 2's
@@ -127,7 +127,7 @@ There are no other characters: no people, birds or other animals in any picture.
 | 10 | Late morning, by the jub: Gol Baghali (1) stands with all four paws in the jub, the shallow clear stream by the street (paw-deep), a few droplets splashing up, her blue shoes wet, mouth in a little "oh no" O, surprised, not upset. 1 character | new |
 | 11 | Late morning, in the alley near the corner grocery: Gol Baghali (1) walks in dripping-wet **blue** shoes, little splashes under her paws and a trail of wet paw prints behind her, singing. 1 character | new |
 | 12 | Midday, inside the grocery: the grocer (1, the goat) leans over the counter and hands Gol Baghali (1) the small bottle of milk; she reaches up for it, smiling, wet blue shoes. 2 characters | new |
-| 13 | Afternoon, in the home courtyard: Gol Baghali (1) kneels by a small tin tub of cool soapy water, scrubbing the last shoe with a little brush, soap bubbles floating; the other three shoes already white on the step beside her, her paws bare. 1 character | new |
+| 13 | Afternoon, in the home courtyard: Gol Baghali (1) kneels by a small tin tub of cool soapy water and lifts the fourth shoe out, clean and white, soap bubbles floating; the other three white shoes on the step beside her, her paws bare. 1 character | new |
 | 14 | Golden late afternoon, on the courtyard steps: four clean **white** shoes stand drying in a row in the sun; Gol Baghali (1) is curled up asleep beside them on a soft cushion, the milk bottle by her. 1 character | new |
 | Back cover | Bedtime style (`prompts.md`), the evening after: the top two thirds a calm, soft dusk sky with a few small stars and a pale crescent moon, the whole middle open for the credit lines; at the bottom edge, on the courtyard step by the blue door, four white shoes in a row and Gol Baghali (1) asleep curled beside them, a geranium pot at one side. 1 character, no words, no lamps or flames | new |
 

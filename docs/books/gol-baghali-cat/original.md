@@ -41,7 +41,7 @@ colour the step-sound line «صدای پاش اینجوری بود» comes again
 | 3, 5, 7, 9 | «صدای پاش اینجوری بود: تَق تَق، تَق تَق!» | the song's step-sound line (owner's text); the sound «تَق تَق» is the writer's, as the brief suggested ("e.g. the tap-tap sound") |
 | 4 | red: «همینطور که داش راه می‌رفت، پاش رفت تو توت‌فرنگیای ریز! کفشاش چه رنگی شد؟ قرمز!» | the song's red verse, **words reconstructed by the writer** in the pattern of the owner's verses (the original words were not found, see below) |
 | 6 | green: «... پاش رفت تو سبزه‌های تر و تمیز! کفشاش چه رنگی شد؟ سبز!» | the song's green verse, **words reconstructed by the writer** the same way |
-| 8 | blue (blueberries) | **the owner's added verse 1**, word for word |
+| 8 | blue: «همینطور که داش راه می‌رفت، پاش رفت تو ظرف بلوبری! کفشاش چه رنگی شد؟ آبی!» | **the owner's added verse 1**, word for word (the English "all fresh and new!" only carries the new/Blue rhyme; the Farsi adds nothing) |
 | 10, 11 | the jub (water channel), wet shoes, «شالاپ شالاپ» | **the owner's added verse 2**, word for word |
 | 1, 3, 5, 7, 9, 11, 12 | the cat's own sung lines («گُل‌باقالی خوند: ...») | the writer's (the owner asked for the narrator and the cat both to sing) |
 | 2 | «چهارتا کفش کوچولو، چه ناز بود!» | the writer's (a cat has four paws, so four shoes; rhymes with «بود») |
