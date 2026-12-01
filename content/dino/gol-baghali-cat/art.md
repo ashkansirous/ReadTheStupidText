@@ -5,7 +5,7 @@ ones"), author Ashkan Sirous, credit "A picture book from Dino: Kids Books & Sto
 is not settled, see `docs/books/gol-baghali-cat/original.md`). `storyBy`: `"traditional"`, `retold: true`, **provisional** until the owner
 says whether the song has a known writer (a 2021 recording "Ye Gorbe bud" by Soudabeh Salem may be it; see original.md).
 
-**Status (2026-12-01): `transcribed` round 2 (text review fixes, pages 4, 6, 8, 10, 11, 13).** English and Farsi written; no other translation, no audio, no pictures. Every page, the cover
+**Status (2026-12-01): `transcribed` round 3 (Mama on page 1, the basket of greens on page 6, the name spelled Golbaghali; round 2 fixed pages 4, 6, 8, 10, 11, 13).** English and Farsi written; no other translation, no audio, no pictures. Every page, the cover
 and the back cover need a new picture.
 
 **14 pages**, one action each (`dino-storytelling` skill).
@@ -118,7 +118,7 @@ There are no other characters: no people, birds or other animals in any picture.
 | Page | The one action, who (count), where, time of day | Picture |
 |---|---|---|
 | Cover | Sunny morning, in the alley: Golbaghali (1) trots towards us on all fours in four **white** shoes, yellow bag on her side, mouth open singing happily; the corner grocery small at the far end. 1 character | new |
-| 1 | Sunny morning, in the home courtyard: Golbaghali (1) skips happily out of the blue front door, bag on her side, singing, towards the gate to the alley, while Mama (1) stands in the doorway behind her and waves. Barefoot (no shoes yet). 2 characters | new |
+| 1 | Sunny morning, in the home courtyard: Golbaghali (1) skips happily out of the blue front door onto the top courtyard step, bag on her side, singing, while Mama (1) stands in the doorway behind her and waves. Her four little white shoes wait on the step beside her (she puts them on in page 2). 2 characters | new |
 | 2 | Morning, on the courtyard steps: Golbaghali (1) sits and pulls the fourth little **white** shoe onto a back paw; the other three paws already wear white shoes. 1 character | new |
 | 3 | Morning, in the alley near her gate: Golbaghali (1) walks on all fours in four **white** shoes, head up, singing, little curved motion lines by her shoes (no letters). 1 character | new |
 | 4 | Morning, in the alley by the strawberry patch next to a little wooden shed: Golbaghali (1) stands with all four paws among tiny squashed strawberries, red juice on all four shoes, looking down in surprise. 1 character | new |
