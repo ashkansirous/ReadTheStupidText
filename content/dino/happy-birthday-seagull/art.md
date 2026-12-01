@@ -34,6 +34,10 @@ audio exist yet. Every page, the cover and the back cover need a new picture.
 - English text, all 18 pages (2026-11-29, with the parents change above).
 - Page 11: `11.jpg`, 216260 bytes in `pictures/` (high-res 697365), 2026-11-30, the user: "Page 11 is ok" (overrides the reviewer's closed-door finding; do not redraw).
 - Page 15: `15.jpg`, 226037 bytes in `pictures/` (high-res 771991), 2026-11-30, the user: "Page 15 is ok" (overrides the reviewer's closed-beak finding; do not redraw).
+- The whole book, every picture as shown on the status page with the 1 December redraws of pages 13, 17 and the back cover (including their noted small faults: page 13's pigeons' swapped clothes and Seagull a step from the cake, page 17's lit candles), 2026-12-01, the user: "good. ship it" (final approval; no second picture review).
+- Page 13: `13.jpg`, 228584 bytes in `pictures/` (high-res 766862), 2026-12-01, the user: "good. ship it".
+- Page 17: `17.jpg`, 255925 bytes in `pictures/` (high-res 835532), 2026-12-01, the user: "good. ship it".
+- Back cover: `back-cover.jpg`, 122598 bytes (high-res 607329), 2026-12-01, the user: "good. ship it".
 
 ## Gentle story (rule 1, Decision 130)
 
@@ -311,6 +315,14 @@ Notes for the illustrator:
 | back | a (refused once, then b) | 2563229 | accepted: 2 characters, middle open, bunting at top, no text (back-cover.jpg); a = Gemini refusal, reworded
 | 17 | d | 3587386 | rejected: extra fifth child (second purple-bandana kid), Muffin wore Mrs. Puffin's scarf, Mrs. Puffin missing (11 counted, wrong cast) |
 | 17 | e | 3591793 | accepted: 11 characters (4 people + 3 puffins + 3 pigeons + Seagull), outfits match (bow / scarf only / hat only; cap+bag / orange scarf+flower / waistcoat), everything above the 73% line (17.jpg). Minor: the birds do not hold plates, Mrs. Breadcrumbs' chest looks browner |
+| 13 (redraw r1) | a | 3024730 | rejected: Mr. Puffin wears the mint scarf too, Mrs. Puffin missing (10 of 11); Seagull stands beside the table, not at the cake; line pass |
+| 13 (redraw r1) | b | 3144514 | rejected: all 11 and outfits right, but Kathryn's knee/boots and Muffin/Mrs. Puffin feet below the 73% line |
+| 13 (redraw r1) | c (saved 13.jpg) | 3102438 | accepted by the owner 2026-12-01; line70 pass; 11 characters; FLAWS: back pigeons' outfits partly mixed; Seagull a step in front of the table beside Kathryn, not at the cake edge; Kathryn holds nothing |
+| 17 (redraw r2) | a | 3126447 | rejected: birds' feet/plates at the 73% line, plates mostly empty, candles possibly lit |
+| 17 (redraw r2) | b | 3201247 | rejected: only 10 characters (hat puffin also wore the scarf, Mrs. Puffin missing) |
+| 17 (redraw r2) | c | 3209153 | accepted by the owner 2026-12-01: 11 characters, outfits right, every bird has a cake slice, all above the 73% line, harbour houses behind; FAULT: the three candles show flames |
+| back (redraw r2) | a | 2673616 | rejected: Kathryn's hat and Seagull above the 73%/bottom-fifth, balloon mid-picture |
+| back (redraw r2) | b | 2771490 | accepted by the owner 2026-12-01: full-bleed night sky, no border/box, pink gift box with yellow ribbon, 2 characters asleep, top 60% open |
 
 ## Setup record (illustrator, 2026-11-29)
 
