@@ -1,0 +1,146 @@
+# Gol Baghali the Cat: art record
+
+Store story (stem `gol-baghali-cat`, version 1, added 2026-12-01), ages 2-5 (the youngest readers: owner, 2026-12-01, "it is for little
+ones"), author Ashkan Sirous, credit "A picture book from Dino: Kids Books & Stories" (not "free to share": the song's public-domain status
+is not settled, see `docs/books/gol-baghali-cat/original.md`). `storyBy`: `"traditional"`, `retold: true`, **provisional** until the owner
+says whether the song has a known writer (a 2021 recording "Ye Gorbe bud" by Soudabeh Salem may be it; see original.md).
+
+**Status (2026-12-01): `transcribed` round 2 (text review fixes, pages 4, 6, 8, 10, 11, 13).** English and Farsi written; no other translation, no audio, no pictures. Every page, the cover
+and the back cover need a new picture.
+
+**14 pages**, one action each (`dino-storytelling` skill).
+
+## The owner's request (2026-12-01)
+
+The Persian children's song «یه گربه بود گل باقالی»: a patchy cat walks to the grocer's; her white shoes turn red, then green; after each
+colour the step-sound line comes again. The owner added two verses: blueberries turn the shoes blue, then a jub (street water channel) makes
+them wet and the step sound becomes «شالاپ شالاپ». For little ones: very simple words, lots of repetition, a song that **both the narrator
+and the cat sing**, rhyming in every language, and the question-and-answer game ("What colour did her shoes turn? Blue!") kept for kids to
+shout along. The Farsi is the source; the English is a rhyming translation of it.
+
+## The song's shape: narrator, then the cat (why)
+
+The reader plays **one voice per line**; it has no narrator-and-character unison. Evidence: every clip is one Gemini TTS voice
+(`tools/dino/premade-audio/adapter_gemini.py`, "single speaker"); a chorus line ("everybody sang", "they said together") is attributed to
+the narrator and can only be re-voiced as **one** character with an `as` line entry in `audio-cast.json`
+(`tools/dino/premade-audio/README.md`, *`as`*; Happy Birthday Seagull's "everybody sang" is read by the narrator, its `voices.md`). "sang" is
+an English speech verb (`src/Dino/DinoReader.Core/EnglishRules.cs`), and a tag on its own line before the quote is attributed to that
+speaker (Love from Seagull Island's speaker-first format, PR #1493; this book's `dump-sentences` gives every quote to Gol Baghali).
+
+So the song goes **call and echo**: the narrator sings the verse and the refrain with the step sound; then, on the refrain pages, the tag
+"Gol Baghali sang:" stands on its own line and the cat sings the step sound back. The cat also sings her own line on pages 1 and 12. Farsi
+reads «گُل‌باقالی خوند: «...»» with no ‖ entries (no dialogue line needs a join: `speaker-first-lines` wrote 0, `check-speaker-first`
+passes).
+
+**For the voice pass:** the narrator's style and the cat's direction should ask for a gentle, sing-song nursery-rhyme delivery (sung, not
+read), the same tune on every refrain.
+
+## Refrains (identical every time)
+
+- Narrator, pages 3, 5, 7, 9: "And this was the sound of her feet on the street: tap-tap, tap-tap!" / «صدای پاش اینجوری بود: تَق تَق، تَق تَق!»
+- Cat, pages 3, 5, 7, 9: "Gol Baghali sang:" / "Tap-tap, tap-tap!" / «گُل‌باقالی خوند:» «تَق تَق، تَق تَق!»
+- Page 11 (wet shoes), the same line with the wet sound: "... splish-splash!" / «... شالاپ شالاپ!» (the owner's line, not doubled), and the cat's
+  "Splish-splash!" / «شالاپ شالاپ!»
+- Verse lead, pages 4, 6, 8, 10: "As she was walking along, her feet went into ..." / «همینطور که داش راه می‌رفت، پاش رفت تو ...»
+  («داش» is the owner's spoken form of «داشت», kept as written).
+- The game, pages 4, 6, 8: "What colour did her shoes turn?" / «کفشاش چه رنگی شد؟», answered "Red!" «قرمز!», "Green!" «سبز!», "Blue!"
+  «آبی!». In English each cause rhymes with its colour (shed/Red, seen/Green, shoe/Blue) so little ones can guess; in Farsi the cause
+  echoes it (ریز/قرمز and تمیز/سبز on a z, بلوبری/آبی).
+
+Rhymes: English alley/Baghali, neat/feet, feet/street, street/no/toe, doo/new (page 13), row/slow. Farsi: باقالی/بقالی (song), بود/بود (song, and page 2's
+«چه ناز بود»), آب/شالاپ (owner's verse), صابون/اولشون (page 13), آفتاب/خواب (page 14). No ALL-CAPS anywhere.
+
+## Gentle story (rule 1, Decision 130)
+
+- Colour causes: squashed tiny strawberries in a strawberry patch by a shed, soft green grass, a bowl of blueberries on a doorstep (owner), a shallow
+  jub only paw-deep (owner). Nothing hot, sharp or harmful; the cat is surprised, never hurt or upset.
+- The washing (page 13) is in a small tub of **cool** soapy water outdoors; no tap, kettle or stove, no steam.
+- The milk is a cold bottle; nobody drinks or eats on any page.
+
+## Speakers and animals
+
+One speaker: **Gol Baghali** (a cat), spelled the same in every tag. Her name says no animal, so `book.json` `animals` maps
+`"Gol Baghali": "Cat"`; the app may add a "meow" after her lines now and then (Slice 117). The grocer (a goat, page 12) never speaks, so he is
+not in `characters` or `cast`.
+
+## Voices (Slice 156; `book.json` `cast`)
+
+- **Gol Baghali = `kitten`** (Curious Kitten, "tiny and purry", bf_lily, Small): a little girl cat who sings; Female, Child, Bright +
+  Bouncy. The only speaker, so no clash.
+- The grocer (silent), suggestion only if he ever gets a line: `bear` (Grandpa Bear, "deep and kind"; Male, Old, Warm + Soft).
+
+## Names in the Farsi (glossary, `docs/books/fa-glossary.md`)
+
+Gol Baghali is «گُل‌باقالی» (Gol-bāghāli) on every page; the sound «تَق» carries its vowel mark (tagh). «شالاپ» and «بقالی» are plain, as
+the owner wrote them. The book's Farsi title proposal: «یه گربه بود گُل‌باقالی» (the song's first line; `titles.json` is written with the
+other translations).
+
+## Style
+
+Children's picture book illustration, soft watercolour and coloured pencil, warm gentle colours, simple rounded shapes, no text or letters
+anywhere. Portrait 3:4. Every page: the bottom 32% is scene, every character whole above 68%.
+
+## Characters
+
+- **Gol Baghali (the cat):** a small, round young cat, the main character. A calico ("gol baghali") coat: white with big soft patches of
+  orange and black (a black patch over her left ear and eye, an orange patch on her back, an orange-and-black striped tail), pink nose, big
+  round green eyes, white whiskers. She walks on **all four paws** and wears **four little round-toed lace-up canvas shoes** with white
+  rubber soles and white laces, one on each paw. **The shoes' colour is the story:** white (cover, pages 1-3, 13 after washing, 14 and the
+  back cover), red (pages 4-5), green (pages 6-7), blue (pages 8-9), blue and dripping wet (pages 10-12). All four shoes are always the same
+  colour. Her prop: a small **yellow cloth shopping bag** on a strap across her chest, resting on her side (empty until the milk on page 12).
+  No collar, no bell, no clothes besides the shoes and bag. The only cat in the book.
+- **The grocer (page 12 only, silent):** a kind old grey goat, standing upright behind his counter, about twice the cat's height. A short
+  white beard, small curved horns, little round glasses, a long **green apron** over a white shirt. His prop: the small glass bottle of milk
+  with a blue cap he hands her (plain, no label or writing). The only other animal in the book.
+
+Sizes: Gol Baghali about knee-high to the goat; the goat a grown-up's height.
+
+There are no other characters: no people, birds or other animals in any picture.
+
+## Places (the same in every picture)
+
+- **Home courtyard (pages 1-2, 13-14, back cover):** a small Persian courtyard house: warm yellow-brick walls, a bright **blue
+  wooden front door** with a round knocker, two pots of red geraniums, three low steps, a little wooden gate to the alley. No pool or pond.
+  Place sheet `characters/place-home.jpg`.
+- **The alley (cover, pages 3-11):** a narrow, sunny Persian alley (kucheh) of warm yellow-brick walls with a few wooden doors, a green tree
+  leaning over a wall. Along one side runs a **shallow jub**, a narrow open water channel lined with stones, a little clear water only
+  paw-deep. Along the way, in this order: a **strawberry patch** of tiny red strawberries beside a little wooden shed (page 4), a **patch of soft
+  bright-green grass** (page 6), a **doorstep with a bowl of blueberries** set on it (page 8), the place where the jub's water spreads a
+  little (page 10), and at the far end the **corner grocery** with fruit crates outside. Place sheet `characters/place-alley.jpg`.
+- **Inside the grocery (page 12):** a small cosy shop: a wooden counter, shelves of plain jars and boxes (no labels, no writing), crates of
+  apples and oranges, a scale on the counter. No signs or letters anywhere.
+
+## Picture plan
+
+| Page | The one action, who (count), where, time of day | Picture |
+|---|---|---|
+| Cover | Sunny morning, in the alley: Gol Baghali (1) trots towards us on all fours in four **white** shoes, yellow bag on her side, mouth open singing happily; the corner grocery small at the far end. 1 character | new |
+| 1 | Sunny morning, in the home courtyard: Gol Baghali (1) steps out of the blue front door, bag on her side, singing, looking towards the gate to the alley. Barefoot (no shoes yet). 1 character | new |
+| 2 | Morning, on the courtyard steps: Gol Baghali (1) sits and pulls the fourth little **white** shoe onto a back paw; the other three paws already wear white shoes. 1 character | new |
+| 3 | Morning, in the alley near her gate: Gol Baghali (1) walks on all fours in four **white** shoes, head up, singing, little curved motion lines by her shoes (no letters). 1 character | new |
+| 4 | Morning, in the alley by the strawberry patch next to a little wooden shed: Gol Baghali (1) stands with all four paws among tiny squashed strawberries, red juice on all four shoes, looking down in surprise. 1 character | new |
+| 5 | Morning, further along the alley, the strawberry patch behind her: Gol Baghali (1) walks happily in four **red** shoes, singing. 1 character | new |
+| 6 | Late morning, in the alley by the grass patch: Gol Baghali (1) stands with all four paws in soft bright-green grass, her shoes now green, looking down, curious. 1 character | new |
+| 7 | Late morning, further along the alley, the grass behind her: Gol Baghali (1) walks happily in four **green** shoes, singing. 1 character | new |
+| 8 | Late morning, at a doorstep: Gol Baghali (1) has stepped with all four paws into a big wide bowl of blueberries on the step, berries bouncing out, her shoes now blue, eyes wide. 1 character | new |
+| 9 | Late morning, further along the alley, the doorstep behind her: Gol Baghali (1) walks happily in four **blue** shoes, singing. 1 character | new |
+| 10 | Late morning, by the jub: Gol Baghali (1) stands with all four paws in the jub, the shallow clear stream by the street (paw-deep), a few droplets splashing up, her blue shoes wet, mouth in a little "oh no" O, surprised, not upset. 1 character | new |
+| 11 | Late morning, in the alley near the corner grocery: Gol Baghali (1) walks in dripping-wet **blue** shoes, little splashes under her paws and a trail of wet paw prints behind her, singing. 1 character | new |
+| 12 | Midday, inside the grocery: the grocer (1, the goat) leans over the counter and hands Gol Baghali (1) the small bottle of milk; she reaches up for it, smiling, wet blue shoes. 2 characters | new |
+| 13 | Afternoon, in the home courtyard: Gol Baghali (1) kneels by a small tin tub of cool soapy water, scrubbing the last shoe with a little brush, soap bubbles floating; the other three shoes already white on the step beside her, her paws bare. 1 character | new |
+| 14 | Golden late afternoon, on the courtyard steps: four clean **white** shoes stand drying in a row in the sun; Gol Baghali (1) is curled up asleep beside them on a soft cushion, the milk bottle by her. 1 character | new |
+| Back cover | Bedtime style (`prompts.md`), the evening after: the top two thirds a calm, soft dusk sky with a few small stars and a pale crescent moon, the whole middle open for the credit lines; at the bottom edge, on the courtyard step by the blue door, four white shoes in a row and Gol Baghali (1) asleep curled beside them, a geranium pot at one side. 1 character, no words, no lamps or flames | new |
+
+### Picture-plan checklist (`dino-storytelling` section 4)
+
+- [x] Every page's picture differs from its neighbours (place, action or who is there): stepping in pages show the cause close up, the
+      walking pages the new shoe colour further along with the cause behind; home, alley, shop and home again.
+- [x] No page needs two pictures.
+- [x] Every character, whole (feet, tails and held things included), and the action fit in the top 68% of a 3:4 portrait picture (the
+      bottom 32% is alley stones, courtyard tiles or shop floor).
+- [x] Each character's look is fixed in the line-up, not invented per page (the shoe colour per page is listed above).
+
+## Check results
+
+| Page | File | Result | Notes |
+|---|---|---|---|

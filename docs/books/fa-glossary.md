@@ -17,6 +17,7 @@ The `dino-story-writer` uses this list for every Farsi translation, and adds to 
 | Hasan | حَسَن | Hasan | sinbad-and-the-roc |
 | Roc (the giant bird) | رُخ | Rokh | sinbad-and-the-roc |
 | Baghdad | بَغداد | Baghdād | sinbad-and-the-roc |
+| Gol Baghali (the cat) | گُل‌باقالی | Gol-bāghāli | gol-baghali-cat (one word with a zero-width non-joiner, as the cat's name) |
 
 ## Words
 
