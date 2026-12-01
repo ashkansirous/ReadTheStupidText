@@ -106,6 +106,9 @@ internal static class SentenceDump
         IReadOnlyList<SplitSegment> translated = source.Select(p => p with { Segment = p.Segment with { Text = BundledTranslations.Lookup(story, key, p.Segment.Text) ?? p.Segment.Text } }).ToList();
         // The app's own decision (SpeakerFirst.Regroups): offline it translates through the book's table only when the table covers every piece (StoryTranslator.Applies).
         bool usesTable = BundledTranslations.Has(story, key) && BundledTranslations.IsComplete(story, key);
+        // A tag whose translation holds an action part (Slice 491) is two pieces, saying and action, each its own clip, whether or not the read is regrouped (the app splits the marker always);
+        // the story's own pieces are repeated in step so a spoken piece still names the piece it translates.
+        (translated, source) = SpeakerFirst.ExpandActions(translated, source);
         if (!SpeakerFirst.Regroups(key, story.Language, usesTable))
         {
             return (translated, source, source.Select(p => StorySentences.IndexAt(spans, p.Segment.SourceStart)).ToList());

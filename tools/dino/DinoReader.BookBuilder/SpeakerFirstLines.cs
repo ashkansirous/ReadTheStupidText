@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using DinoReader.Core;
 using Sirous.Reading.Application.Reading;
 
@@ -50,8 +51,31 @@ internal static class SpeakerFirstLines
     {
         List<string?> tags = line.Tags.Select(i => TextOf(book, i)).ToList();
         List<string?> quotes = line.Quotes.Select(i => TextOf(book, i)).ToList();
-        return tags.Concat(quotes).Any(t => t is null) ? null : WrittenLines.Compose(tags!, quotes!);
+        if (tags.Concat(quotes).Any(t => t is null))
+        {
+            return null;
+        }
+
+        // A tag with an action (its value holds the marker) reads its saying first and its action after the quote (the join's order, Slice 491).
+        var parts = tags.Select(t => SpeakerFirst.SplitAction(t!)).ToList();
+        List<string> actions = parts.Where(p => p.Action.Length > 0).Select(p => p.Action).ToList();
+        return WrittenLines.Compose(parts.Select(p => p.Saying).ToList(), quotes!, actions);
     }
+
+    /// <summary>
+    /// Whether an English dialogue tag says what the speaker did after the saying: a clause that starts with "and" or "then" (after a comma or straight after the speaker), or with an "-ing" verb ("said Owl, and he drew a line", "said Pim and ran home", "said Grampy, wiggling and giggling", "said Hans yawning").
+    /// A manner phrase ("said Mouse with a smile", "said Seagull softly") is not an action.
+    /// </summary>
+    internal static bool TagHasAction(string tag) => ActionClause.IsMatch(tag);
+
+    // "and" or "then" after a comma, or straight after the speaker, then a word that is not an article, possessive or "to" ("said Pim and ran home", "said Hans then left"; "said Pim and the fox" is two speakers);
+    // or a lowercase "-ing" verb after a comma or the speaker that is not a time word ("said Hans yawning", "said Grampy, wiggling"; "said Mother, King of..." and "said Pim during the storm" are not).
+    private const string NotAnAction = @"(?!(?:the|a|an|his|her|their|my|its|our|your|to|of|some|all|many|other|both|two|three|four|several|each|everyone)\b)";
+    private const string NotATimeWord = @"(?!(?:during|morning|evening|nothing|something|anything|everything|according|being|thing)\b)";
+    private static readonly Regex ActionClause = new(
+        @",\s*(?:and|then)\s+" + NotAnAction + @"\p{L}|(?:(?<=\p{Lu}\p{L}*)|(?<=\s(?:the|a|an)\s+\p{L}+))\s+(?:and|then)\s+" + NotAnAction + @"\p{Ll}" +
+        @"|,\s*" + NotATimeWord + @"\p{Ll}\p{L}{2,}ing\b|(?<=\p{Lu}\p{L}*)\s+" + NotATimeWord + @"\p{Ll}\p{L}{2,}ing\b",
+        RegexOptions.CultureInvariant);
 
     // A piece with no letter is not translated (it is spoken as it is); any other piece needs its own entry.
     private static string? TextOf(BookLines book, int index)
@@ -67,6 +91,60 @@ internal static class SpeakerFirstLines
 
     private static string Describe(BookLines book, SpeakerFirst.DialogueLine line) =>
         $"{book.Stem} {book.Language}: \"{string.Join(" | ", line.Pieces.Select(i => book.Source[i].Segment.Text))}\"";
+
+    // The saying/action split (Slice 491): a tag piece with an action in the story must hold the marker in its Persian or Arabic value, the marker needs text on both sides, and only a tag piece may hold one.
+    private static IEnumerable<string> ActionProblems(BookLines book, SpeakerFirst.DialogueLine line)
+    {
+        foreach (int i in line.Pieces)
+        {
+            string source = book.Source[i].Segment.Text;
+            bool isTag = line.Tags.Contains(i);
+            if (!book.Table.TryGetValue(source, out string? value) || (!isTag && !SpeakerFirst.HasActionMark(value)))
+            {
+                continue;
+            }
+
+            if (!isTag)
+            {
+                yield return $"{Describe(book, line)}: the quote piece \"{source}\" holds the action marker \"{SpeakerFirst.ActionMarker.Trim()}\" (only a dialogue tag does)";
+            }
+            else if (SpeakerFirst.HasActionMark(value) && value.Split(SpeakerFirst.ActionMarker).Length > 2)
+            {
+                yield return $"{Describe(book, line)}: the tag \"{source}\" holds more than one action marker \"{SpeakerFirst.ActionMarker.Trim()}\" (\"{value}\"): write one saying, one marker, one action";
+            }
+            else if (SpeakerFirst.HasActionMark(value) && SpeakerFirst.SplitAction(value).Action.Length == 0)
+            {
+                yield return $"{Describe(book, line)}: the tag \"{source}\" holds the action marker with no saying or no action on one side (\"{value}\")";
+            }
+            else if (TagHasAction(source) && !SpeakerFirst.HasActionMark(value))
+            {
+                yield return $"{Describe(book, line)}: the tag \"{source}\" has an action but its value \"{value}\" has no action marker \"{SpeakerFirst.ActionMarker.Trim()}\": write the saying, the marker, then the action (spoken register)";
+            }
+        }
+
+        foreach (int i in line.Tags.Take(line.Tags.Count - 1).Where(i => book.Table.TryGetValue(book.Source[i].Segment.Text, out string? v) && SpeakerFirst.HasActionMark(v)))
+        {
+            yield return $"{Describe(book, line)}: the tag \"{book.Source[i].Segment.Text}\" has an action but is not the line's last tag, so the action would be read after the later tag's saying (give the action to the last tag)";
+        }
+    }
+
+    // The action marker on a piece outside every regrouped line (a quote or narration piece, or a tag the join leaves quote first) would be shown and spoken as it is (Slice 491 review).
+    private static IEnumerable<string> StrayMarkerProblems(BookLines book)
+    {
+        HashSet<int> grouped = book.Lines.Where(l => l.Regrouped).SelectMany(l => l.Pieces).ToHashSet();
+        HashSet<string> tagTexts = book.Lines.Where(l => l.Regrouped).SelectMany(l => l.Tags).Select(i => book.Source[i].Segment.Text).ToHashSet();
+        return Enumerable.Range(0, book.Source.Count)
+            .Where(i => !grouped.Contains(i))
+            .Select(i => book.Source[i].Segment.Text)
+            .Where(t => !tagTexts.Contains(t) && book.Table.TryGetValue(t, out string? v) && SpeakerFirst.HasActionMark(v))
+            .Distinct()
+            .Select(t => $"{book.Stem} {book.Language}: the piece \"{t}\" holds the action marker \"{SpeakerFirst.ActionMarker.Trim()}\" but is not a dialogue tag the join regroups (only such a tag may)");
+    }
+
+    // The app splits only the spaced marker, so a mark without a space on both sides would be shown and spoken as it is.
+    private static IEnumerable<string> BareMarkProblems(BookLines book) =>
+        book.Table.Where(e => e.Value.Replace(SpeakerFirst.ActionMarker, string.Empty).Contains(SpeakerFirst.ActionMarker.Trim()))
+            .Select(e => $"{book.Stem} {book.Language}: the value of \"{e.Key}\" holds the action mark \"{SpeakerFirst.ActionMarker.Trim()}\" without a space on both sides (write \"{SpeakerFirst.ActionMarker}\")");
 
     /// <summary>The problems <c>check</c> reports for one language of one book. A book with no whole-line entry yet is not held to the rule unless <paramref name="strict"/> (it has not been converted).</summary>
     internal static IReadOnlyList<string> Problems(BookLines book, bool strict)
@@ -84,6 +162,8 @@ internal static class SpeakerFirstLines
             problems.AddRange(LineProblems(book, line, wanted));
         }
 
+        problems.AddRange(StrayMarkerProblems(book));
+        problems.AddRange(BareMarkProblems(book));
         problems.AddRange(book.Table.Keys.Where(k => WrittenLines.IsLineKey(k) && !wanted.Contains(k)).Select(k => $"{book.Stem} {book.Language}: the line entry \"{k}\" matches no dialogue line of the story (run: speaker-first-lines {book.Stem})"));
         return problems;
     }
@@ -98,6 +178,11 @@ internal static class SpeakerFirstLines
 
         string key = WrittenLines.KeyOf(book.Source, line);
         wanted.Add(key);
+        foreach (string problem in ActionProblems(book, line))
+        {
+            yield return problem;
+        }
+
         string? expected = Expected(book, line);
         if (!book.Table.TryGetValue(key, out string? written))
         {
