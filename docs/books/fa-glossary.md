@@ -17,6 +17,8 @@ The `dino-story-writer` uses this list for every Farsi translation, and adds to 
 | Hasan | حَسَن | Hasan | sinbad-and-the-roc |
 | Roc (the giant bird) | رُخ | Rokh | sinbad-and-the-roc |
 | Baghdad | بَغداد | Baghdād | sinbad-and-the-roc |
+| Pancake Polly | پُولی پَنکِیکی | Poli Pankeyki | love-from-seagull-island (x-marks-the-treasure still writes it unmarked) |
+| Kathryn | کاتْرین | Kātrin | love-from-seagull-island (x-marks-the-treasure still writes it unmarked) |
 
 ## Words
 
