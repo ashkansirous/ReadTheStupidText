@@ -322,6 +322,16 @@
               }
             },
             {
+              "id": "639d5792418c4460a10541a3b1856c06",
+              "name": {
+                "value": "Happy Birthday Seagull",
+                "synonyms": [
+                  "happy",
+                  "birthday"
+                ]
+              }
+            },
+            {
               "id": "e2fb7f5de4ab4c4eb8bd2bb97c91accc",
               "name": {
                 "value": "Jack and the Beanstalk",
@@ -358,7 +368,6 @@
               "name": {
                 "value": "Love from Seagull Island",
                 "synonyms": [
-                  "seagull",
                   "seagull island",
                   "love from seagull"
                 ]
@@ -437,6 +446,14 @@
                   "x marks",
                   "marks the treasure",
                   "treasure map"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "seagull",
+                "synonyms": [
+                  "the seagull"
                 ]
               }
             },
