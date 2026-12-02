@@ -1,11 +1,11 @@
 # Slice 498 — Dino: the new app icon everywhere (app, stores, site, promo media)
 **Product:** Dino
 
-*Planned 2026-12-02.* The owner: "I want to change all the places I used the old logo. in the app store, google play, windows partners, my own website, the apps logo, the pages in the app that has the logo and basically anything else that used the old one. this should be top priority cause if I dont update it firts, when I run all waves later, it would build my teasars and youtube videos with the old icon and all work will go to shit".
+*Planned 2026-12-02. Built on branch feat/498-dino-new-icon (PR #1515, not merged); items 7 (videos) and 9 are open, see Outstanding / Watch and Not yet verified at the end.* The owner: "I want to change all the places I used the old logo. in the app store, google play, windows partners, my own website, the apps logo, the pages in the app that has the logo and basically anything else that used the old one. this should be top priority cause if I dont update it firts, when I run all waves later, it would build my teasars and youtube videos with the old icon and all work will go to shit".
 
 **Top priority:** the next wave builds this before any promo or YouTube slice. Slices 435 and 473 carry `**Starts after:** Slice 498`.
 
-**Touches:** `src/Dino/Branding/dino-icon-full.png` (new), `tools/dino/icon/` (new), `src/Dino/DinoReader.App/Platforms/Android/Resources/mipmap-*/ic_launcher*`, `src/Dino/DinoReader.App/Platforms/iOS/Resources/Assets.xcassets/AppIcon.appiconset/*`, `src/Dino/DinoReader.App/Platforms/Windows/Assets/*.png`, `src/Dino/DinoReader.App/Resources/Images/dino_icon.png`, `src/Dino/DinoReader.App/Resources/Images/dino_wait.png`, `site/dino/icon.png`, `docs/DEPLOYING.md`, `tools/dino/promo/store/assets/images/dino-icon.png`, `tools/dino/promo/linkedin/*/assets/images/dino-icon.png`, `tools/dino/promo/store/variants/*`, `tests/Dino/DinoReader.Tests/` (an icon check), this file.
+**Touches:** `docs/store-listings/screenshots/dino/play-feature-graphic.png`, `src/Dino/Branding/dino-icon-full.png` (new), `tools/dino/icon/` (new), `src/Dino/DinoReader.App/Platforms/Android/Resources/mipmap-*/ic_launcher*`, `src/Dino/DinoReader.App/Platforms/iOS/Resources/Assets.xcassets/AppIcon.appiconset/*`, `src/Dino/DinoReader.App/Platforms/Windows/Assets/*.png`, `src/Dino/DinoReader.App/Resources/Images/dino_icon.png`, `src/Dino/DinoReader.App/Resources/Images/dino_wait.png`, `site/dino/icon.png`, `docs/DEPLOYING.md`, `tools/dino/promo/store/assets/images/dino-icon.png`, `tools/dino/promo/linkedin/*/assets/images/dino-icon.png`, `tools/dino/promo/store/variants/*`, `tests/Dino/DinoReader.Tests/` (an icon check), `src/Dino/DinoReader.App/CLAUDE.md`, `src/Dino/DinoReader.App/Platforms/Windows/CLAUDE.md`, `src/Dino/DinoReader.App/DinoReader.App.csproj` (comments only), `src/Dino/DinoReader.App/Platforms/Windows/Package.appxmanifest` (comment only), `.github/workflows/dinoreader.yml` (path filter), this file.
 
 ## The new icon
 
@@ -22,14 +22,14 @@ The picture is not in git yet: the plan PR stays docs-only, so item 1 adds it, c
 
 ## Work
 
-- [ ] 1. `tools/dino/icon/make-icons.*` (new; match the repo's existing image tooling, e.g. PowerShell + ImageMagick or Node + sharp, whichever `tools/dino/promo` already uses): reads `src/Dino/Branding/dino-icon-full.png`, makes the cut-out (dino on transparent, by background-key and manual mask check), and writes every file in items 2-6. Re-running it changes nothing (same bytes). A README in the folder lists every output.
-- [ ] 2. **Android** (`mipmap-{m,h,xh,xxh,xxxh}dpi`): `ic_launcher_foreground` (cut-out inside the 66dp safe zone of the 108dp canvas), `ic_launcher_background` (simple night sky with moon), `ic_launcher_monochrome` (cut-out silhouette), and the pre-masked legacy `ic_launcher` and `ic_launcher_round` regenerated from the same layers (not resized from the old ones). `mipmap-anydpi-v26/*.xml` unchanged unless a layer name changes.
-- [ ] 3. **iOS** `AppIcon.appiconset`: `AppIcon-1024-light` (the full picture, no transparency, as Apple requires), `-dark` (cut-out on transparent), `-tinted` (grayscale cut-out on black); `Contents.json` unchanged.
-- [ ] 4. **Windows** `Platforms/Windows/Assets`: every Square44/71/150/310, StoreLogo, Wide310x150, SplashScreen at scale 100-400, and the Square44 targetsize 16/24/32/48/256 unplated set, at their exact current pixel sizes. Square ones from the full picture; wide and splash from the cut-out on #FFD9BF; the small unplated targetsizes from the cut-out on transparent.
-- [ ] 5. **In the app:** `Resources/Images/dino_icon.png` from the new icon (it shows in the close question, first books, first run, shelf header, store and update pages, mostly AspectFill in a rounded frame, so check the rounded crop on each page shows the head and book). `dino_wait.png` (the waiting dino, `DinoWait.cs`) only if it is the old icon art: if it is, redraw it from the cut-out; if it is its own picture, leave it and say so here.
-- [ ] 6. **Website:** `site/dino/icon.png` (favicon of five pages and the header brandmark on three) from the new icon; `docs/DEPLOYING.md:30` says where it now comes from. `worker/check-site-eol.mjs` and `tools/dino/stats-page-check/check.mjs` still pass. The site goes live through the normal Worker pipeline on merge.
-- [ ] 7. **Promo sources:** all four `tools/dino/promo/**/assets/images/dino-icon.png` copies replaced from the script. Re-render the Play feature graphic (`tools/dino/promo/store/variants/feature-graphic.html`) and every store still or video frame that shows the icon (`store/index.html`, `store/variants/ipad.html`) through the existing `store-screenshots.yml` / `flatten-still.ps1` route, so the repo's store media show the new icon. The posted LinkedIn films are not re-posted.
-- [ ] 8. **Test:** one check in `tests/Dino/DinoReader.Tests/` that every icon file named in item 1's README exists at its expected size and that none matches the old icon's hash, so an old copy cannot creep back.
+- [x] 1. `tools/dino/icon/make-icons.*` (new; match the repo's existing image tooling, e.g. PowerShell + ImageMagick or Node + sharp, whichever `tools/dino/promo` already uses): reads `src/Dino/Branding/dino-icon-full.png`, makes the cut-out (dino on transparent, by background-key and manual mask check), and writes every file in items 2-6. Re-running it changes nothing (same bytes). A README in the folder lists every output. *Built: `make-icons.mjs` (Node + sharp, as `sonos-art/make-art.mjs`) plus the hand-traced `dino-mask.svg`: a colour key cannot tell the cream belly, white hat and pale page edges from the cream moon, so the outline was traced once from zoomed crops and checked on a contact sheet (`--sheet <png>`); the script shrinks it about 3 px. It also writes `icon-files.json` (the manifest the test reads) and `old-icon-hashes.txt` (SHA-256 of the replaced Book hug pictures, from `origin/main`). Second run: 0 files written.*
+- [x] 2. **Android** (`mipmap-{m,h,xh,xxh,xxxh}dpi`): `ic_launcher_foreground` (cut-out inside the 66dp safe zone of the 108dp canvas), `ic_launcher_background` (simple night sky with moon), `ic_launcher_monochrome` (cut-out silhouette), and the pre-masked legacy `ic_launcher` and `ic_launcher_round` regenerated from the same layers (not resized from the old ones). `mipmap-anydpi-v26/*.xml` unchanged unless a layer name changes.
+- [x] 3. **iOS** `AppIcon.appiconset`: `AppIcon-1024-light` (the full picture, no transparency, as Apple requires), `-dark` (cut-out on transparent), `-tinted` (grayscale cut-out on black); `Contents.json` unchanged.
+- [x] 4. **Windows** `Platforms/Windows/Assets`: every Square44/71/150/310, StoreLogo, Wide310x150, SplashScreen at scale 100-400, and the Square44 targetsize 16/24/32/48/256 unplated set, at their exact current pixel sizes. Square ones from the full picture; wide and splash from the cut-out on #FFD9BF; the small unplated targetsizes from the cut-out on transparent.
+- [x] 5. **In the app:** `Resources/Images/dino_icon.png` from the new icon (it shows in the close question, first books, first run, shelf header, store and update pages, mostly AspectFill in a rounded frame, so check the rounded crop on each page shows the head and book). `dino_wait.png` (the waiting dino, `DinoWait.cs`) only if it is the old icon art: if it is, redraw it from the cut-out; if it is its own picture, leave it and say so here. *Decision (opened at small size next to `dino_icon.png`): `dino_wait.png` IS the old icon art (the same 1024 Book hug tile, same gradient corner pixels), drawn by `HoppingImage` as an 84 dp picture clipped to radius 22. So it is replaced by the new full picture, not a cut-out: the old file was a whole tile and the hop needs one. Checked on the contact sheet: the circle crop (the harshest frame) and the 30 % and 20 % rounded crops all keep the hat, head, book, feet and tail; the hat pompom and tail tip are the closest to an edge.*
+- [x] 6. **Website:** `site/dino/icon.png` (favicon of five pages and the header brandmark on three) from the new icon; `docs/DEPLOYING.md:30` says where it now comes from. `worker/check-site-eol.mjs` and `tools/dino/stats-page-check/check.mjs` still pass. The site goes live through the normal Worker pipeline on merge.
+- [x] 7. *(Done for what was built; the iPhone/iPad preview videos are no longer this slice's work, see Outstanding / Watch below. Built: the four `dino-icon.png` copies are replaced and the feature graphic re-renders with the new icon through `npm run render:feature` + `flatten-still.ps1` (size check ok). The tracked `docs/store-listings/screenshots/dino/play-feature-graphic.png` is overwritten with the new render (the old file's SHA-256 is in `tools/dino/icon/old-icon-hashes.txt`, and `DinoIconFilesTests` checks it). `docs/store-listings/creative/dino/` (`header-3840x1646.png`, `search-3840x2560.jpg`) are covers only, no icon, and need no change. The iPhone/iPad preview videos (`store/index.html`, `variants/ipad.html` end card) need the CI footage of `store-screenshots.yml -f media=clips`, which cannot run locally: moved to the Watch line.)* **Promo sources:** all four `tools/dino/promo/**/assets/images/dino-icon.png` copies replaced from the script. Re-render the Play feature graphic (`tools/dino/promo/store/variants/feature-graphic.html`) and every store still or video frame that shows the icon (`store/index.html`, `store/variants/ipad.html`) through the existing `store-screenshots.yml` / `flatten-still.ps1` route, so the repo's store media show the new icon. The posted LinkedIn films are not re-posted.
+- [x] 8. **Test:** one check in `tests/Dino/DinoReader.Tests/` that every icon file named in item 1's README exists at its expected size and that none matches the old icon's hash, so an old copy cannot creep back.
 - [ ] 9. **Stores, prepared only:** for Google Play (512 icon and feature graphic, listing edit), App Store (1024 icon, ships inside the next build) and Microsoft Store (logo from the package, next submission), read the live state (is something in review), and give the owner one line per store: what would be sent, whether a review is waiting, and the deep link to that console page. Nothing is pushed without the owner's own ask that turn.
 
 ## Verification
@@ -41,3 +41,43 @@ The picture is not in git yet: the plan PR stays docs-only, so item 1 adds it, c
 - In-app pages from item 5 show the new icon (device screenshots, Android and iOS).
 - `site/dino/` served locally shows the new favicon and brandmark; site checks pass.
 - `git grep` and the item 8 test find no file with the old icon's hash.
+
+## Changed while building
+
+- `dino_wait.png` is drawn at 512 px (`make-icons.mjs` `WAIT_SIDE`; `icon-files.json`, `expected-sizes.txt` and the README agree), not the old 1024, because `HoppingImage` draws it at 84 dp (336 px at xxxhdpi) and 256 px would blur.
+- The `Package.appxmanifest` comment names the `SPLASH_BACKGROUND` constant in `make-icons.mjs`.
+- Test added: `ThePlayFeatureGraphic_Is1024By500` in `DinoIconFilesTests`.
+
+## From review
+
+High pass (`review-high.md`) and medium pass (`review-medium.md`), both at the worktree root and not committed. Both read to the last finding.
+
+- High: findings 1 to 7 applied or checked as listed in its *Fixes* block (lossless PNG options; `dino_wait` smaller; feature graphic hash and size; `expected-sizes.txt` with an exact count of 75; CLAUDE.md, csproj and manifest comments; `dinoreader.yml` path filter; `creative/dino` has no icon).
+- Medium: findings 1 (`dino_wait` 512), 2 (README), 4 (manifest comment) and 5 (feature graphic size test) applied; finding 6 (keep the videos tracked) is the Watch line below.
+- Skipped #3 (`reviews/498-icon-medium.md`): "Accept and note, or palette-quantise flat-colour art." - accepted, not fixed: the 75 outputs total about 12 MB because every PNG is kept lossless on purpose (palette quantising is lossy, and sharp's `effort` option switches it on).
+
+## Device results
+
+- Emulator: launcher icon PASS, in-app `dino_icon` PASS.
+- S21: in-app `dino_icon` PASS. Launcher icon (dev build `uk.sirous.dinoreader.dbg`) PASS: the whole dino shows and nothing is cut off. In Samsung's squircle the book's left tip and the tail tip sit at the mask edge.
+- Windows: the MSIX build and its packaged assets PASS, checked on the asset contact sheet.
+- `site/dino` served locally: brandmark and favicon PASS.
+- Tests: Dino 5460, Shared 1809, RTST 630, all pass.
+- Logs: `D:\ReadTheStupidText-worktrees\reviews\498-vm\`.
+
+## Outstanding / Watch
+
+- **Watch (iPhone/iPad preview videos):** After PR #1515 merges, run `gh workflow run store-screenshots.yml -f media=clips` so the iPhone/iPad preview videos (`store/index.html`, the `variants/ipad.html` end card) show the new icon; check them with media-review.
+- **Side finding (not this slice's work):** On the VM, the Dino run against the Slice 498 branch MSIX failed `dino-onboarding-keys` ("Dino Reader window did not open (waited 30 s)") and the 10 checks after it; `dino-window` passed. Cause not known: check whether origin/main's MSIX fails the same way (Slice 391 fixed this check once before). Log: `D:\ReadTheStupidText-worktrees\reviews\498-vm\vm.log`.
+- Item 9 (stores) stays open: its store lines are written after the merge, prepared only, pushed only when the owner asks in that turn (store-publishing rule).
+
+#### For CLAUDE.md
+
+- Every Dino icon copy is made by `tools/dino/icon/make-icons.mjs` from `src/Dino/Branding/dino-icon-full.png`: never hand-edit one; re-run the script after replacing the source. (Slice 498: docs/plan/slices/498-dino-new-app-icon-everywhere.md) Already in `src/Dino/DinoReader.App/CLAUDE.md:24` in this worktree, so nothing to add.
+
+#### Not yet verified
+
+- [phone] Windows Start tile, taskbar icon and splash on the VM: device-test. `Invoke-DesktopTest` has no check that captures them, so a new VM check is needed first.
+- [phone] The Android themed (monochrome) icon on the S21: device-test. There is no adb route to turn on themed icons.
+- [phone] The `dino_wait` hop overlay (BackupPage / FirstBooksPage): device-test. No test hook shows it.
+- [cloud] The in-app pages on iOS, and the iOS 1024 icon having no alpha: the CI iOS job on the PR.

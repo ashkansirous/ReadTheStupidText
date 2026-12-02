@@ -27,7 +27,7 @@ are constants (`Host` in `worker/downloads.ts`, routing in `resolveSite`).
 | `/`, `/index.html` | `site/dino/index.html` |
 | `/privacy`, `/privacy.html` | `site/dino/privacy.html` (the Play Console privacy policy URL) |
 | `/download`, `/download/*` | 302 to `/#platforms` |
-| `/dino/icon.png` | `site/dino/icon.png` (the "Book hug" icon, copied from `docs/design/dino-reader/icons/android/play-store-512.png`) |
+| `/dino/icon.png` | `site/dino/icon.png` (the new Dino icon, made from `src/Dino/Branding/dino-icon-full.png` by `node tools/dino/icon/make-icons.mjs`; Slice 498) |
 | `/img/control-panel.webp` (on `readthestupidtext.sirous.uk`) | `site/img/control-panel.webp` (the hero screenshot of the Windows control panel) |
 | `/dino/shot-reading.webp` (on `dinoreader.sirous.uk`) | `site/dino/shot-reading.webp` (the hero screenshot of the reading screen) |
 

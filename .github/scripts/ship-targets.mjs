@@ -227,7 +227,11 @@ export const GROUPS = {
         // Slice 375 B: the print-size pictures (Git LFS) never enter an app build, but they are packed into the high-res package of a store book, so a change there selects the store upload group.
     },
     dinoreader: {
-        include: [DINO_VERSION_CONFIG, 'src/Dino/DinoReader.Core/', 'tests/Dino/DinoReader.Tests/', 'tools/dino/DinoReader.BookBuilder/', '.github/workflows/dinoreader.yml'],
+        include: [DINO_VERSION_CONFIG, 'src/Dino/DinoReader.Core/', 'tests/Dino/DinoReader.Tests/', 'tools/dino/DinoReader.BookBuilder/', '.github/workflows/dinoreader.yml',
+            // Slice 498: Dino's suite (DinoIconFilesTests) checks the icon copies outside the app against the one source
+            // picture, so an edit to the source, the generator or one of these copies runs it (app-side icons are in dinoapp).
+            'src/Dino/Branding/', 'tools/dino/icon/', 'site/dino/icon.png', 'tools/dino/promo/store/assets/images/dino-icon.png', 'tools/dino/promo/linkedin/*/assets/images/dino-icon.png',
+            'docs/store-listings/screenshots/dino/play-feature-graphic.png'],
     },
     // Slice 369: each product's own release workflow. Editing one rebuilds that product's targets only (the shared half,
     // release-shared.yml, is in `core` and rebuilds both). release-<product>.yml's push paths and the PR paths of the
