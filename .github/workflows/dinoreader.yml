@@ -34,6 +34,7 @@ on:
       - 'site/dino/icon.png'
       - 'tools/dino/promo/store/assets/images/dino-icon.png'
       - 'tools/dino/promo/linkedin/*/assets/images/dino-icon.png'
+      - 'docs/store-listings/screenshots/dino/play-feature-graphic.png'
       - 'tools/dino/DinoReader.BookBuilder/**'
       - 'src/Dino/DinoReader.App/**'
       - 'src/Shared/Sirous.Reading.Mobile.Shared/**'
