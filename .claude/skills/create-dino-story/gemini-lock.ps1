@@ -6,15 +6,29 @@
 # Take waits up to 4 minutes; a lock not touched for 3 minutes is stale (its holder died) and is taken over: the stale file
 # is renamed to a unique name first, and only the process whose rename succeeds may then create the new lock.
 # Release only deletes a lock this owner holds. Spaces in <owner> become underscores.
+#
+# Slice 496: `-Lock <name>` (for example `-Lock <stem>-preview`) uses a separate lock file in the temp folder, not the Chrome/clipboard/Downloads
+# one, so a slow preview build + publish never blocks an illustrator's paste or save (and the reverse). Same Take/Touch/Release and the same
+# stale takeover, but a longer stale window (10 minutes) and wait (15 minutes) because a publish is slow. <owner> is still the holder's own
+# name (one per illustrator or the coordinator, never shared); Touch it during a long publish. A failed Release is a warning for the caller, never a stop.
 param(
   [Parameter(Mandatory = $true)][ValidateSet('Take', 'Release', 'Touch')][string]$Action,
-  [Parameter(Mandatory = $true)][string]$Owner
+  [Parameter(Mandatory = $true)][string]$Owner,
+  [string]$Lock = ''
 )
 $ErrorActionPreference = 'Stop'
 
-$lockFile = Join-Path $env:USERPROFILE 'Downloads\.gemini-illustrator.lock'
-$staleSeconds = 180
-$waitSeconds = 240
+if ($Lock) {
+  $lockName = ($Lock -replace '[^\w.-]', '_')
+  $lockFile = Join-Path ([System.IO.Path]::GetTempPath()) ".dino-lock-$lockName.lock"
+  $staleSeconds = 600
+  $waitSeconds = 900
+}
+else {
+  $lockFile = Join-Path $env:USERPROFILE 'Downloads\.gemini-illustrator.lock'
+  $staleSeconds = 180
+  $waitSeconds = 240
+}
 $Owner = ($Owner -replace '\s', '_')
 
 function Read-Holder {

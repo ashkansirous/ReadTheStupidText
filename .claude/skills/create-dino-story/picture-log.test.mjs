@@ -113,3 +113,30 @@ test('concurrent adds give consecutive tries and whole lines', { skip }, async (
   assert.deepEqual(codes, Array(count).fill(0));
   assert.deepEqual(rows(root).map(row => row.try).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6]);
 });
+
+test('Slice 496: a saved line keeps this try\'s own copy (and small copy) as `kept`, so a later try at the same path cannot replace it', { skip }, () => {
+  const root = newRoot();
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'picture-work-'));
+  const file = path.join(work, 'cand-7.jpg');
+  for (const [tryNo, text] of [[1, 'FIRST'], [2, 'SECOND']]) {
+    fs.writeFileSync(file, text);
+    fs.writeFileSync(path.join(work, 'cand-7.small.jpg'), `${text}-small`);
+    const added = run(root, 'add', ['-Page', '7', '-Event', 'saved', '-File', file]);
+    assert.equal(added.status, 0, added.stdout + added.stderr);
+    assert.equal(rows(root).at(-1).try, tryNo);
+  }
+  const [one, two] = rows(root);
+  assert.equal(fs.readFileSync(one.kept, 'utf8'), 'FIRST');
+  assert.equal(fs.readFileSync(one.kept.replace(/\.jpg$/, '.small.jpg'), 'utf8'), 'FIRST-small');
+  assert.equal(fs.readFileSync(two.kept, 'utf8'), 'SECOND');
+  assert.notEqual(one.kept, two.kept);
+  // Review #5: the copy is made before the log lock to a temp name and renamed inside it; no temp copy is left behind.
+  assert.deepEqual(fs.readdirSync(path.dirname(one.kept)).filter(name => name.includes('pending')), []);
+});
+
+test('Slice 496: a saved line for a file that is gone is still logged, without `kept`', { skip }, () => {
+  const root = newRoot();
+  const added = run(root, 'add', ['-Page', '7', '-Event', 'saved', '-File', path.join(os.tmpdir(), 'no-such-picture-496.jpg')]);
+  assert.equal(added.status, 0, added.stdout + added.stderr);
+  assert.equal('kept' in rows(root)[0], false);
+});

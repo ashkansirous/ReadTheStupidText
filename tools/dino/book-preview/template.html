@@ -1,0 +1,170 @@
+<title><!--TITLE--> preview</title>
+<style>
+:root{--bg:#fbf8f3;--fg:#2a2420;--mut:#6b625a;--card:#fff;--line:#e6ded4;--ok:#2f7d4f;--work:#9a6512;--fail:#b33a3a;--accent:#2f6fa8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1a18;--fg:#eee8e1;--mut:#a79d93;--card:#262320;--line:#3a352f;--ok:#58b27d;--work:#e0a64a;--fail:#e07070;--accent:#6aaee6}}
+:root[data-theme="dark"]{--bg:#1c1a18;--fg:#eee8e1;--mut:#a79d93;--card:#262320;--line:#3a352f;--ok:#58b27d;--work:#e0a64a;--fail:#e07070;--accent:#6aaee6}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:980px;margin:auto}
+h1{margin:0 0 4px;font-size:1.6rem}
+.lead{color:var(--mut);margin:0 0 20px}
+.live{font-size:.8rem;color:var(--mut)}
+article{display:grid;grid-template-columns:280px 1fr;gap:20px;background:var(--card);border-radius:12px;padding:16px;margin-bottom:16px;border-left:5px solid var(--ok)}
+article.work{border-color:var(--work)}article.fail{border-color:var(--fail)}
+img{width:100%;border-radius:8px;display:block;background:var(--line)}
+.noimg{aspect-ratio:3/4;border-radius:8px;background:var(--line);display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.9rem}
+h2{font-size:1.15rem;margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.b{font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:99px;color:#fff;background:var(--ok)}
+.b.work{background:var(--work)}.b.fail{background:var(--fail)}
+.n{color:var(--mut);margin:0 0 10px}
+.en{margin:0 0 8px}.fa{font-size:1.1rem;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;margin:8px 0}
+button{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button.accept{border-color:var(--ok);color:var(--ok)}button.reject{border-color:var(--fail);color:var(--fail)}
+button:disabled{opacity:.5;cursor:default}
+textarea{flex:1;min-width:200px;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:6px}
+.mine{font-size:.9rem;color:var(--accent);margin:4px 0}
+.tries{display:flex;gap:10px;overflow-x:auto;padding:6px 0;margin-top:8px}
+.try{flex:0 0 150px;font-size:.8rem;border:1px solid var(--line);border-radius:8px;padding:6px}
+.try img{margin-bottom:4px}.try .why{color:var(--mut);margin:4px 0}
+.try button{padding:3px 8px;font-size:.8rem}
+@media(max-width:640px){article{grid-template-columns:1fr}}
+</style>
+<main>
+<h1 id="title"><!--TITLE--></h1>
+<p class="lead" id="lead"></p>
+<p class="live" id="live">Updates by itself; no need to reload.</p>
+<div id="cards"></div>
+</main>
+<script>
+(function () {
+  var INITIAL = /*INITIAL_DATA*/null;
+  var POLL_MS = 30000;          // data.json is re-read at most every 30 s
+  var CLICKS = 'clicks';
+  var data = INITIAL, clicks = [], db = null, drafts = {};
+  var cards = document.getElementById('cards');
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function key(page, tryNo) { return page + '_' + tryNo; }
+
+  function latestClicks() {
+    var latest = {};
+    // Only clicks Claude has not read yet: a handled click is already in the try's status, and an old "You rejected this" line
+    // beside an Accept button would be stale (after a redraw, or an ignored invalid click).
+    clicks.forEach(function (c) { if (c.handled) return; var k = key(c.page, c.try); if (!latest[k] || c.time > latest[k].time) latest[k] = c; });
+    return latest;
+  }
+
+  function send(page, tryNo, picture, action, note) {
+    if (!db) return;
+    var time = new Date().toISOString();
+    db.collection(CLICKS).doc(key(page, tryNo) + '_' + Date.now()).set({
+      page: page, try: tryNo, file: picture ? picture.source : '', action: action, note: note || '', time: time, handled: false
+    }).catch(function (e) { document.getElementById('live').textContent = 'Could not save your click (' + ((e && e.code) || 'error') + '). Try again.'; });
+  }
+
+  function picture(p) {
+    if (!p) return el('div', 'noimg', 'No picture kept');
+    var img = el('img'); img.src = p.name; img.alt = ''; img.loading = 'lazy'; return img;
+  }
+
+  function mineLine(click) {
+    if (!click) return null;
+    var text = (click.action === 'accept' ? 'You accepted this' : 'You rejected this') + (click.note ? ': ' + click.note : '');
+    return el('p', 'mine', text + ' (waiting for Claude to read it)');
+  }
+
+  function buttons(page, tryNo, pic) {
+    var row = el('div', 'row');
+    var note = el('textarea'); note.rows = 1; note.placeholder = 'Why? (for Reject)';
+    var dk = key(page, tryNo); note.value = drafts[dk] || '';
+    note.addEventListener('input', function () { drafts[dk] = note.value; });
+    var accept = el('button', 'accept', 'Accept'), reject = el('button', 'reject', 'Reject');
+    accept.disabled = reject.disabled = !db;
+    accept.addEventListener('click', function () { send(page, tryNo, pic, 'accept', note.value); });
+    reject.addEventListener('click', function () { send(page, tryNo, pic, 'reject', note.value); drafts[dk] = ''; note.value = ''; });
+    row.appendChild(accept); row.appendChild(note); row.appendChild(reject);
+    return row;
+  }
+
+  function tryStrip(page, mine) {
+    var strip = el('div', 'tries');
+    page.tries.forEach(function (t) {
+      if (t.try === page.currentTry && page.tries.length === 1) return;
+      var box = el('div', 'try');
+      box.appendChild(picture(t.picture));
+      box.appendChild(el('span', 'b ' + t.tone, 'Try ' + t.try + ': ' + t.statusLabel));
+      if (t.reason) box.appendChild(el('div', 'why', t.reason));
+      var m = mineLine(mine[key(page.id, t.try)]); if (m) box.appendChild(m);
+      if (t.picture) {
+        var accept = el('button', 'accept', 'Accept'); accept.disabled = !db;
+        accept.addEventListener('click', function () { send(page.id, t.try, t.picture, 'accept', ''); });
+        box.appendChild(accept);
+      }
+      strip.appendChild(box);
+    });
+    return strip.childNodes.length ? strip : null;
+  }
+
+  function card(page, mine) {
+    var a = el('article', page.tone);
+    var left = el('div'); left.appendChild(picture(page.picture)); a.appendChild(left);
+    var right = el('div'), h = el('h2', null, page.label);
+    h.appendChild(el('span', 'b ' + page.tone, page.statusLabel + (page.currentTry ? ' (try ' + page.currentTry + ')' : '')));
+    right.appendChild(h);
+    if (page.note) right.appendChild(el('p', 'n', page.note));
+    if (page.en) right.appendChild(el('p', 'en', page.en));
+    if (page.fa) { var fa = el('p', 'fa', page.fa); fa.dir = 'rtl'; fa.lang = 'fa'; right.appendChild(fa); }
+    var m = mineLine(mine[key(page.id, page.currentTry)]); if (m) right.appendChild(m);
+    if (page.picture && page.currentTry) right.appendChild(buttons(page.id, page.currentTry, page.picture));
+    var strip = tryStrip(page, mine); if (strip) { right.appendChild(el('div', 'n', 'Every try on this page')); right.appendChild(strip); }
+    a.appendChild(right);
+    return a;
+  }
+
+  // A rebuild replaces every button, so it never runs while a note is being typed or a pointer is down (a press on Accept/Reject
+  // blurs the note first; rebuilding then would delete the pressed button before its click). It waits in pendingRender instead.
+  var pointerDown = false, pendingRender = false, FLUSH_MS = 400;
+  function busy() {
+    var active = document.activeElement;
+    return pointerDown || (active && active.tagName === 'TEXTAREA' && cards.contains(active));
+  }
+  function flushRender() { if (pendingRender && !busy()) render(); }
+  function flushSoon() { setTimeout(flushRender, FLUSH_MS); }
+
+  function render() {
+    if (!data) return;
+    if (busy()) { pendingRender = true; return; }
+    pendingRender = false;
+    document.getElementById('lead').textContent = data.summary.done + ' of ' + data.summary.total + ' pictures done. Last update ' + new Date(data.built).toLocaleString() + '.';
+    var mine = latestClicks();
+    cards.replaceChildren.apply(cards, data.pages.map(function (p) { return card(p, mine); }));
+  }
+
+  function poll() {
+    fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (next) {
+      if (next && (!data || next.version !== data.version)) { data = next; render(); }
+    }).catch(function () { /* keep showing the last data */ });
+  }
+
+  render();
+  setInterval(poll, POLL_MS);
+  document.addEventListener('pointerdown', function () { pointerDown = true; }, true);
+  ['pointerup', 'pointercancel'].forEach(function (name) { document.addEventListener(name, function () { pointerDown = false; flushSoon(); }, true); });
+  document.addEventListener('focusout', flushSoon);
+  var DB_WAIT_MS = 10000, live = document.getElementById('live');
+  var dbTimer = setTimeout(function () { if (!db) live.textContent = 'Accept and Reject are not ready yet (the page store has not answered). Reload the page if this stays.'; }, DB_WAIT_MS);
+  function dbFailed(e) { clearTimeout(dbTimer); live.textContent = 'Accept and Reject are not available (' + ((e && (e.code || e.message)) || 'no page store') + '). The pictures still update.'; }
+  var c = window.claude && window.claude.use ? window.claude.use('db') : null;
+  if (!c) dbFailed(null);
+  else c.then(function (handle) {
+    if (!handle) return dbFailed(null);
+    clearTimeout(dbTimer);
+    db = handle;
+    db.collection(CLICKS).onSnapshot(function (snap) {
+      clicks = snap.docs.map(function (d) { return d.data(); });
+      render();
+    }, dbFailed);
+    render();
+  }).catch(dbFailed);
+})();
+</script>

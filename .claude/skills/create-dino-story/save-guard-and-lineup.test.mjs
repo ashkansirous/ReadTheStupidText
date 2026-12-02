@@ -241,3 +241,42 @@ test('line-up: bad --heights exit 2 with a message, not a traceback', { skip: !P
     assert.doesNotMatch(run.stderr, /Traceback/);
   }
 });
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+const takeFrom = (target, from, ...flags) => spawnSync('pwsh', ['-NoProfile', '-File', TAKE, target, '-From', from, '-DownloadsFolder', tmp('downloads-'), '-BackupFolder', tmp('backups-'), ...flags], { encoding: 'utf8' });
+
+test('-From (Slice 496): an accepted page is refused without -UserAskedRedo, the file and the source stay', { skip: !PWSH && 'pwsh not installed' }, () => {
+  const dir = book();
+  const source = path.join(tmp('saved-'), 'try-1.png');
+  fs.writeFileSync(source, PNG);
+  const target = path.join(dir, 'high-res', '3.jpg');
+  const run = takeFrom(target, source, '-Untouched');
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr + run.stdout, /REFUSED/);
+  assert.equal(fs.readFileSync(target, 'utf8'), 'ACCEPTED');
+  assert.equal(fs.existsSync(source), true);
+});
+
+test('-From (Slice 496): installs a copy of a saved local picture, backs up what it replaces, never touches the source', { skip: !PWSH && 'pwsh not installed' }, () => {
+  const dir = book();
+  const source = path.join(tmp('saved-'), 'try-1.png');
+  fs.writeFileSync(source, PNG);
+  const target = path.join(dir, 'high-res', '3.jpg');
+  const backups = tmp('backups-');
+  const run = spawnSync('pwsh', ['-NoProfile', '-File', TAKE, target, '-From', source, '-Untouched', '-UserAskedRedo', '-DownloadsFolder', tmp('downloads-'), '-BackupFolder', backups], { encoding: 'utf8' });
+  assert.match(run.stdout + run.stderr, /Saved .*3\.png/);   // exit 2 only because a 1x1 fixture cannot get a 896x1200 small copy
+  assert.ok([0, 2].includes(run.status), run.stdout + run.stderr);
+  assert.deepEqual(fs.readFileSync(path.join(dir, 'high-res', '3.png')), PNG);
+  assert.deepEqual(fs.readFileSync(source), PNG);
+  assert.equal(fs.readFileSync(path.join(backups, '3.jpg'), 'utf8'), 'ACCEPTED');
+});
+
+test('-From (Slice 496): a missing source fails before anything is replaced', { skip: !PWSH && 'pwsh not installed' }, () => {
+  const dir = book();
+  const target = path.join(dir, 'high-res', '4.jpg');
+  fs.writeFileSync(target, 'OLD');
+  const run = takeFrom(target, path.join(dir, 'nope.jpg'));
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr + run.stdout, /-From file not found/);
+  assert.equal(fs.readFileSync(target, 'utf8'), 'OLD');
+});
