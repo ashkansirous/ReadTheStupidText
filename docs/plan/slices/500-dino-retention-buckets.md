@@ -9,7 +9,7 @@
 `tests/Dino/DinoReader.Tests/UsageContextTests.cs`, `tests/Dino/DinoReader.Tests/UsageEventTests.cs`,
 `tests/Dino/DinoReader.Tests/UsagePlanStateTests.cs` (new),
 `worker/events.ts`, `worker/events*.test.mjs`, `worker/stats-rollup.ts`, `worker/stats.ts`, `worker/schema/stats.sql`,
-`worker/stats*.test.mjs`, `worker/CLAUDE.md`, `site/dino/privacy.html`, `site/stats/**`, `STORE.md`,
+`worker/stats*.test.mjs`, `worker/CLAUDE.md`, `site/dino/privacy.html`, `site/dino/stats.html`, `STORE.md`,
 `docs/analytics/dino-retention-queries.md` (new), `docs/plan/slices/500-dino-retention-buckets.md`
 
 ## Why
