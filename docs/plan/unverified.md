@@ -76,6 +76,12 @@ Every slice's open Not yet verified checks, newest slice first. A line leaves wh
 
 ## Dino Reader
 
+### Slice 498: Dino: the new app icon everywhere ([slice](slices/498-dino-new-app-icon-everywhere.md))
+- [phone] Windows Start tile, taskbar icon and splash on the VM: device-test. `Invoke-DesktopTest` has no check that captures them, so a new VM check is needed first.
+- [phone] The Android themed (monochrome) icon on the S21: device-test. There is no adb route to turn on themed icons.
+- [phone] The `dino_wait` hop overlay (BackupPage / FirstBooksPage): device-test. No test hook shows it.
+- [cloud] The in-app pages on iOS, and the iOS 1024 icon having no alpha: the CI iOS job on the PR.
+
 ### Slice 496: Dino: a live preview page while a book is drawn, with Accept and Reject ([slice](slices/496-dino-live-picture-preview-page.md))
 - [session] One Accept and one Reject clicked by a test run, read, acted on and cleared, and a real publish of the page with the Artifact tool, including that the open page picks up a republished `data.json` within 30 s and that a click lands in the `db` store. Run by the coordinator on the next book drawn.
 
