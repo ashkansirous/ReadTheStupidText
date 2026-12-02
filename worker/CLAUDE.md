@@ -4,9 +4,9 @@ Rules for the Cloudflare Worker `readthestupidtext` and the sites it serves.
 **Landing site.** `readthestupidtext.sirous.uk` is the Cloudflare Worker `readthestupidtext`
 (`wrangler.jsonc`, `worker/index.ts`) serving `site/` (not `docs/`); GitHub Pages is off. **Production deploys only through Workers Builds on a
 merge to `main`; never run `npm run deploy` or `wrangler deploy` from a shell** (user, 2026-11-13; `deploy-guard.mjs`
-denies it). `npm run deploy` is the pipeline's own deploy command (it refuses CRLF site files; `npm run typecheck` keeps
+denies it). `npm run deploy` is the desk's deploy script (it refuses CRLF site files; `npm run typecheck` keeps
 `wrangler.jsonc` and `wrangler.workers-dev.jsonc` in sync). Batched skip-CI merges skip Workers Builds (Slice 354 item 18). Fast check for any `worker/` change: `npm ci && npm run typecheck` (a fresh worktree has no `node_modules`, and without them `tsc` never runs; Slice 219 went red in CI that way). Workers Builds deploys `main` only (preview-branch builds are off); deploy
-command `npm run deploy`, watch paths `worker/*`, `site/*`, `wrangler*.jsonc`, `package*.json`. A Worker custom domain can't replace an existing DNS
+command `npx wrangler deploy` (docs/DEPLOYING.md; the CRLF check runs because both wrangler configs carry `build.command` `node worker/check-site-eol.mjs`, which wrangler runs before every deploy, Slice 501), watch paths `worker/*`, `site/*`, `wrangler*.jsonc`, `package*.json`. A Worker custom domain can't replace an existing DNS
 record: delete it first (wrangler has no DNS scope). Privacy policy edits touch both `PRIVACY.md` and
 `site/privacy.html`. Don't add `docs/CNAME` or a GitHub Actions deploy. See `docs/DEPLOYING.md`.
 The Worker also serves `dinoreader.sirous.uk` and `dino.elinsoft.co.uk` (Slice 467; both are `DINO_HOSTS` in `download-keys.mjs`, always test a host with `isDinoHost`, never `=== Host.DinoReader`; `check-configs` needs both custom domains) -> `site/dino/` (workers.dev: `/dino/` prefix); host routing is in `worker/downloads.ts` (`resolveSite`), every `run_worker_first` path needs its `/dino` twin (`check-configs` enforces), and the Dino site makes no third-party requests (kids' app).

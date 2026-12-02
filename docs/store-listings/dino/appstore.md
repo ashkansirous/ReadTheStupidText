@@ -18,7 +18,7 @@ Keywords (<= 100 bytes, 100 bytes, no spaces after commas; no word repeated from
 storybook,storytime,read,aloud,audiobook,picture,narrated,toddler,preschool,children,fairy,bilingual
 
 Support URL: https://dinoreader.sirous.uk/
-Marketing URL: https://dinoreader.sirous.uk/
+Marketing URL: https://elinsoft.co.uk/dino
 What's new: none for the first version.
 
 Description (<= 4,000):

@@ -3,7 +3,7 @@
 
 *Planned 2026-12-02.* The owner: "update the marketing url to https://elinsoft.co.uk/dino for all of them instead of https://dinoreader.sirous.uk/ and put a permanent redirect in https://dinoreader.sirous.uk/ to redirect there".
 
-**Touches:** `worker/index.ts`, `worker/legacy-host-redirect.mjs` (new), `worker/legacy-host-redirect.test.mjs` (new), `wrangler.jsonc`, `worker/CLAUDE.md`, this file.
+**Touches:** `worker/index.ts`, `worker/legacy-host-redirect.mjs` (new), `worker/legacy-host-redirect.test.mjs` (new), `wrangler.jsonc`, `wrangler.workers-dev.jsonc`, `worker/legacy-host-redirect.d.mts` (new), `docs/store-listings/dino/appstore.md`, `docs/DEPLOYING.md`, `site/dino/index.html`, `worker/CLAUDE.md`, this file.
 
 ## Why only some paths
 
@@ -17,11 +17,36 @@ Installed apps, Alexa, Sonos, CI and printed books all call dinoreader.sirous.uk
 
 ## Work
 
-- [ ] 1. `worker/legacy-host-redirect.mjs` (new): a pure `legacyHostRedirect(hostname, pathname)` returning the target URL or `null`, with the host, target and path list as named constants. `worker/index.ts` `serveAsset` returns `Response.redirect(target, 301)` when it is not null.
-- [ ] 2. `worker/legacy-host-redirect.test.mjs` (new, `node --test`): each redirected path gives 301 to the target; each kept path above gives null; `dino.elinsoft.co.uk/` and `readthestupidtext.sirous.uk/` give null; `/download/android` redirects.
-- [ ] 3. **Deploy gap:** Workers Builds runs plain `npx wrangler deploy`, so `worker/check-site-eol.mjs` (part of the `deploy` npm script) no longer runs. Add a `build.command` of `node worker/check-site-eol.mjs` to `wrangler.jsonc` (confirm the field with context7 first) and fix the deploy line in `worker/CLAUDE.md`.
+- [x] 1. `worker/legacy-host-redirect.mjs` (new): a pure `legacyHostRedirect(hostname, pathname)` returning the target URL or `null`, with the host, target and path list as named constants. `worker/index.ts` `serveAsset` returns `Response.redirect(target, 301)` when it is not null.
+- [x] 2. `worker/legacy-host-redirect.test.mjs` (new, `node --test`): each redirected path gives 301 to the target; each kept path above gives null; `dino.elinsoft.co.uk/` and `readthestupidtext.sirous.uk/` give null; `/download/android` redirects.
+- [x] 3. **Deploy gap:** Workers Builds runs plain `npx wrangler deploy`, so `worker/check-site-eol.mjs` (part of the `deploy` npm script) no longer runs. Add a `build.command` of `node worker/check-site-eol.mjs` to `wrangler.jsonc` (confirm the field with context7 first) and fix the deploy line in `worker/CLAUDE.md`.
 
 ## Verification
 
 - `node --test worker/*.test.mjs` passes, and `node worker/check-configs.mjs` still passes.
 - After the merge, the Workers Builds deploy succeeds, then live: `curl -sI https://dinoreader.sirous.uk/` shows `301` and `location: https://elinsoft.co.uk/dino`; `curl -s -o /dev/null -w '%{http_code}' https://dinoreader.sirous.uk/api/app-config` gives 200, `/privacy` gives 200, and `https://dino.elinsoft.co.uk/` gives 200.
+
+## Built
+
+*Built 2026-12-02, not yet merged; live checks above run after the merge.*
+
+- `worker/legacy-host-redirect.mjs` (+ `.d.mts`): pure `legacyHostRedirect`. `worker/index.ts` `serveAsset` returns `Response.redirect(target, 301)` after `isHiddenDinoPath` and before `canonicalRedirect`. Unit and source-pinning tests in `worker/legacy-host-redirect.test.mjs`. `build.command` `node worker/check-site-eol.mjs` in `wrangler.jsonc` and `wrangler.workers-dev.jsonc`. The deploy lines in `worker/CLAUDE.md` and `docs/DEPLOYING.md` are fixed.
+
+*Changed while building (from review 1):*
+
+- `BOOK_LINK_TARGET` in both wrangler configs is now `https://elinsoft.co.uk/dino`, so printed-book `/book/*` links forward in one hop (`/book/` itself is not redirected).
+- `docs/store-listings/dino/appstore.md` Marketing URL is now `https://elinsoft.co.uk/dino`; the Support URL is unchanged on purpose.
+- `site/dino/index.html` `og:url` is the new address.
+
+*From review:*
+
+- High pass (`D:/ReadTheStupidText-worktrees/review-501-high.md`): findings fixed. Left on purpose: `build.command` also runs before `wrangler dev` (harmless); the Support URL stays because it still works through the redirect-free `/privacy` and similar paths.
+- Medium pass (`D:/ReadTheStupidText-worktrees/review-501-medium.md`): no blocking findings; 5 nits left: in-product links in `site/dino/sonos-link.html:34,41` and `site/index.html:206` still use the old host (one extra 301 hop); 301 applies to all methods and drops the query (only home and download paths, GET pages); the order test uses `indexOf` on the whole file; `worker-configuration.d.ts` and `worker/book-links.test.mjs` still carry the old `BOOK_LINK_TARGET` literal; `build.command` runs on every `wrangler dev` and deploy.
+
+#### For CLAUDE.md
+
+- (`worker/CLAUDE.md`) `dinoreader.sirous.uk` home and `/download` paths 301 to `https://elinsoft.co.uk/dino`; every API, privacy, sonos, alexa, book and `/dino/*` file path keeps serving on the old host because installed apps call it. (Slice 501: docs/plan/slices/501-dino-old-host-redirect.md)
+
+#### Not yet verified
+
+- [chrome] After the merge and Workers Builds deploy: the live `curl` checks in *Verification* (301 and `location` on `/`, 200 on `/api/app-config`, `/privacy` and `dino.elinsoft.co.uk/`), run by this session.
