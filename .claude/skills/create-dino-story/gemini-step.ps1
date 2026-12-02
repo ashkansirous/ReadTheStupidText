@@ -19,16 +19,25 @@
 #   pwsh gemini-step.ps1 collect -Owner <owner> -Path <out folder>/<prefix> -Bytes <n>,<n>,...
 #       recovery: -Bytes is ONE size per picture, oldest first (what `await __recoverChat()` printed; 0 = Gemini gave no blob). Saves
 #       each as <prefix>-1, <prefix>-2 ... untouched (+ small copies), skips a name already saved (ALREADY SAVED, not MISSING), and
-#       prints one line per picture, MISSING for a download that never arrived (Chrome dropped it).
+#       prints one line per picture, MISSING for a download that never arrived (Chrome dropped it). With -Stem and -Page (one page for all,
+#       or one comma-separated page per picture, in the same order as -Bytes) each saved picture also gets a `saved` picture-log line.
+#   pwsh gemini-step.ps1 refused -Stem <stem> -Page <p> -Reason "<Gemini's reply>" [the picture-log fields below]
+#       logs a `refused` try (Gemini said it can't edit images, a policy refusal, 1095, "something went wrong"); touches nothing else.
+# Picture log (Slice 495): save and refused also append one line to docs/books/<stem>/picture-log.jsonl through tools/dino/picture-log.ps1, when
+# -Stem and -Page are given: -Stem <stem> -Page <p> [-Group r8] [-Account <email>] [-Model Hydrogen] [-Chat new|same]
+# [-Attachments a.jpg,b.jpg] [-PromptFile <file with the exact text sent> | -Prompt <text>] [-Reason <text>]. A logging error never stops a save:
+# it prints one "LOG WARNING" line and the step carries on (its SAVED line and exit code are unchanged).
 # Exit codes: 0 done; 1 a step failed (the line says which); 2 saved but the small copy failed (never download again).
 param(
-  [Parameter(Mandatory = $true, Position = 0)][ValidateSet('prepare', 'put', 'touch', 'release', 'save', 'collect')][string]$Verb,
+  [Parameter(Mandatory = $true, Position = 0)][ValidateSet('prepare', 'put', 'touch', 'release', 'save', 'collect', 'refused')][string]$Verb,
   [string]$Owner,
   [string]$Picture,   # one file, or two joined by a comma (pwsh -File passes a comma list as one string)
   [string]$Path,
   [string]$Bytes = '',   # sizes joined by a comma, parsed here (pwsh -File would read "123,456" as the number 123456)
   [switch]$UserAskedRedo,   # save/collect only, Slice 447: pass only when the user named this page (an accepted page is refused without it)
-  [string]$BackupFolder = ''   # save/collect only: where a replaced picture is copied, normally <working folder>/previous
+  [string]$BackupFolder = '',   # save/collect only: where a replaced picture is copied, normally <working folder>/previous
+  [string]$Stem = '', [string]$Page = '', [string]$Group = '', [string]$Account = '', [string]$Model = '',   # picture log (Slice 495), save/refused
+  [string]$Chat = '', [string]$Attachments = '', [string]$Prompt = '', [string]$PromptFile = '', [string]$Reason = ''
 )
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -69,6 +78,30 @@ function Invoke-Take([string]$target, [long[]]$wanted, [int]$fresh) {
 function Stop-Step([string]$message, [int]$code = 1) { Write-Host $message; exit $code }
 
 function Assert-Owner { if (-not $Owner) { Stop-Step 'FAILED: -Owner is required' } }
+
+# Slice 495: one picture-log line for this try. Fails open: any error is one LOG WARNING line, never a failed save.
+function Write-PictureLog([string]$event, [string]$file = '', [string]$pageOverride = '') {
+  $pageToLog = if ($pageOverride) { $pageOverride } else { $Page }
+  if (-not $Stem -and -not $pageToLog) { return $false }   # silent: a save without -Stem/-Page keeps its old output; collect prints its own note
+  if (-not $Stem -or -not $pageToLog) { Write-Host 'LOG WARNING: give both -Stem and -Page to log this try; nothing was logged'; return $false }
+  try {
+    $root = (Resolve-Path (Join-Path $here '..\..\..')).Path   # this checkout, never the caller's folder
+    $fields = @{ Stem = $Stem; Page = $pageToLog; Event = $event; Group = $Group; Account = $Account; Model = $Model; Chat = $Chat
+      Attachments = $Attachments; Prompt = $Prompt; PromptFile = $PromptFile; File = $file; Reason = $Reason; By = 'illustrator'; Root = $root }
+    $global:LASTEXITCODE = 0
+    $line = & (Join-Path $root 'tools\dino\picture-log.ps1') 'add' @fields 6>&1 2>&1
+    if ($LASTEXITCODE -ne 0) { Write-Host "LOG WARNING: picture-log add exited $($LASTEXITCODE): $(($line | ForEach-Object { "$_" }) -join ' ')"; return $false }
+    return $true
+  }
+  catch { Write-Host "LOG WARNING: picture log not written: $($_.Exception.Message)"; return $false }
+}
+
+function Invoke-Refused {
+  if (-not $Stem -or -not $Page) { Stop-Step 'FAILED: -Stem and -Page are required' }
+  $logged = Write-PictureLog 'refused'
+  if ($logged) { Stop-Step "REFUSED logged for $Stem page $Page" 0 }
+  Stop-Step "REFUSED NOT logged for $Stem page $Page (see the LOG WARNING line)" 1
+}
 
 function Test-Usage {
   $result = & node $usageCheck --stop-at $usageStopAt 2>&1
@@ -136,6 +169,7 @@ function Invoke-Save {
   $saved = Read-SavedLine $take.Text
   if (-not $saved) { Stop-Step "FAILED: no picture saved: $($take.Text -replace '\s+', ' ')" }
   $warning = if ($take.Text -match 'WARNING: [^\n]*') { " | $($Matches[0])" } else { '' }
+  Write-PictureLog 'saved' $saved.Path | Out-Null
   Stop-Step "SAVED $($saved.Path) $($saved.Dims) $($saved.Bytes) bytes | small $($saved.Small) | line70 $(Get-OverlayPath $saved.Path)$warning" $(if ($take.Code -eq 2) { 2 } else { 0 })
 }
 
@@ -153,6 +187,10 @@ function Invoke-Collect {
   $lock = Invoke-Script 'gemini-lock.ps1' @('Take', $Owner)
   if ($lock.Code -ne 0) { Stop-Step "FAILED: lock Take: $($lock.Text)" }
   $missing = 0
+  $pageList = @($Page -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })   # collect: one page per picture, or one page for all
+  $pageMismatch = $pageList.Count -gt 1 -and $pageList.Count -ne $sizes.Count
+  if ($pageMismatch) { Write-Host "LOG NOTE: -Page lists $($pageList.Count) pages for $($sizes.Count) pictures, so nothing is logged for this collect; add each saved line with picture-log.ps1" }
+  elseif (-not ($Stem -and $pageList.Count)) { Write-Host 'LOG NOTE: collect with no -Stem and -Page writes no picture-log lines; the illustrator adds each saved line with picture-log.ps1' }
   try {
     for ($i = 0; $i -lt $sizes.Count; $i++) {
       $target = "$Path-$($i + 1).jpg"
@@ -161,7 +199,10 @@ function Invoke-Collect {
       if ($sizes[$i] -le 0) { $missing++; Write-Host "$($i + 1): MISSING (Gemini gave no blob for this picture)"; continue }
       $take = Invoke-Take $target @($sizes[$i]) $collectFreshSeconds
       $saved = Read-SavedLine $take.Text
-      if ($saved) { Write-Host "$($i + 1): SAVED $($saved.Path) $($saved.Dims) $($saved.Bytes) bytes | small $($saved.Small)" }
+      if ($saved) {
+        Write-Host "$($i + 1): SAVED $($saved.Path) $($saved.Dims) $($saved.Bytes) bytes | small $($saved.Small)"
+        if ($Stem -and $pageList.Count -and -not $pageMismatch) { Write-PictureLog 'saved' $saved.Path $(if ($pageList.Count -eq $sizes.Count) { $pageList[$i] } else { $pageList[0] }) | Out-Null }
+      }
       else { $missing++; Write-Host "$($i + 1): MISSING $($sizes[$i]) bytes ($($take.Text -replace '\s+', ' '))" }
     }
   }
@@ -176,4 +217,5 @@ switch ($Verb) {
   'release' { Invoke-Release }
   'save' { Invoke-Save }
   'collect' { Invoke-Collect }
+  'refused' { Invoke-Refused }
 }
