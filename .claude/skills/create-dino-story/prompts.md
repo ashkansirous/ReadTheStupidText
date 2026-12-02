@@ -31,8 +31,12 @@ they wear and do NOT wear>, <Name 2: ...>. Exactly <k> characters. <Scene: the m
 place>. <Villain, if any, shown silly not scary>. Every character stays whole in the top 68% of the
 picture: heads, bodies, legs, feet, paws, tails and anything they hold all end above the 68% line. The
 bottom 32% is calm scene (<grass, flowers, floor or water>) with no character or any part of one in it,
-never a plain empty strip. <SIZE>
+never a plain empty strip. <FULL BLEED> <SIZE>
 ```
+
+`<FULL BLEED>` = `One continuous full-bleed picture from edge to edge, the same scene running to the bottom edge: no border, frame,
+vignette, white margin, blank paper, seam or separate band.` (`gemini-lessons.md` `{#full-bleed}`: seams, bands, postcard insets and
+vignettes on 8 books; this wording passed on elves pages 1 and 3, freddy pages 8, 9 and 12, ugly-duckling pages 2, 4, 5, 6 and 12.)
 
 ## Back cover (Slice 359; full scene, owner 2026-12-02)
 
@@ -54,7 +58,7 @@ numbers, words, signs or writing anywhere. IMPORTANT LAYOUT: a full, finished sc
 from edge to edge, with real background everywhere (no empty sky, no plain wash, no faded or blank area). The
 middle third of the picture is calm, simple background such as a plain house wall or a big tree, with no
 character and no small busy detail, because text will be laid over it. The characters are small and only in a
-corner or along one edge, as described. <SCENE> <SIZE>
+corner or along one edge, as described. <FULL BLEED> <SCENE> <SIZE>
 ```
 
 `<SCENE>`, one of (swap in the book's characters, place and props):
@@ -82,10 +86,38 @@ faded area covers more than about a quarter of the picture, and no character is 
 Page <n>. <STYLE> Portrait 3:4, no text or letters anywhere. Characters on this page, outfits exactly
 as in the pasted picture: <Name: look, what they wear and do NOT wear>. Scene: <time of
 day, place>. <Who does what, with each character's outfit in brackets>. <Who is NOT on this page>.
-Exactly <k> <characters>, each appearing once. Nobody is hurt or in danger. Every character stays
+Exactly <k> <characters>, each appearing once, from left to right: 1. <Name, where>; 2. <Name, where>; ...
+<MARKINGS> <COUNTED PROPS> Jars, sacks, shop fronts and signs are blank, with no labels or lettering.
+Nobody is hurt or in danger. Every character stays
 whole in the TOP 68% of the picture: heads, bodies, legs, feet, paws, tails and anything they hold all
 end above the 68% line. The bottom 32% is calm scene (<grass, flowers, floor or water>) with no
-character or any part of one in it, never a plain empty strip. <SIZE>
+character or any part of one in it, never a plain empty strip. <FULL BLEED> <SIZE>
+```
+
+- **Left to right** (`gemini-lessons.md` `{#extra-copy}`): a numbered place for each character stopped extra copies (little-red-hen
+  page 6, ugly-duckling cover and pages 8 and 13).
+- `<MARKINGS>`, only for a character with a one-sided marking (`{#marking-side}`): name the side as the viewer sees it, e.g. `Golbaghali's
+  face: black patch on the viewer's left, orange on the viewer's right, as in the pasted picture.` (gol-baghali-cat page 9 tries 6
+  and r10 1, after a flipped try).
+- `<COUNTED PROPS>`, for every thing the page has a number of (`{#counted-props}`): the number, and for worn items a pose that shows them all,
+  e.g. `Exactly one basket. She wears exactly four white shoes, one on each paw, all four visible (side view, standing).` (gol-baghali-cat
+  page 1 try 7, page 2 try 12, page 7 try 4; red-riding-hood page 8).
+- Blank labels (`{#written-words}`): passed on freddy page 14 and gol-baghali-cat page 12.
+
+## Words-only page (after a "can't edit images" refusal)
+
+`gemini-lessons.md` `{#refusal-attached}`: a prompt with a picture attached was refused 9 times on gol-baghali-cat (7 on `elinsoftuk`), and a
+refused chat stays refused. Start a **new chat with nothing attached** (no line-up, no place sheet, no opener paste) and send this;
+it passed five times after a refusal (gol-baghali-cat page 2 try 12, page 9 tries 4, 6 and r10 1, back cover bc2). Every look comes
+from the line-up and sheets, written out in full, since Gemini has no picture to copy.
+
+```
+Page <n> of a children's picture book. <STYLE> Portrait 3:4. Characters, drawn exactly as described: <Name: species, colours
+and markings with sides as the viewer sees them, size, build, what they wear and do NOT wear, prop>; <Name 2: ...>. Scene: <time of
+day, place, written out as on the place sheet>. <Who does what>. Exactly <k> <characters>, each appearing once, from left to right:
+1. <Name, where>; ... <COUNTED PROPS> Nobody is hurt or in danger. No text, letters, words, sound effects or writing anywhere. Every
+character stays whole in the TOP 68% of the picture: heads, bodies, legs, feet, paws, tails and anything they hold all end above the
+68% line. The bottom 32% is calm scene (<ground>) with no character or any part of one in it. <FULL BLEED> <SIZE>
 ```
 
 ## Fresh page chat opener (first message of every page chat, with the line-up pasted)

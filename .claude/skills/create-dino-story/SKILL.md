@@ -265,8 +265,7 @@ Prompt templates: [prompts.md](prompts.md).
   setting changed) and stops it afterwards by creating `Downloads\.gemini-keep-awake.stop`. An illustrator whose Gemini tab
   hangs stops and reports it rather than retrying.
 - **The Windows clipboard fails while the PC is locked** (`Requested Clipboard operation did not succeed`, HRESULT 0x800401D0; Lion and the Mouse, 2026-10-26 00:15). Gemini still draws and saving through the download (step 6) still works, but the line-up can't be pasted into a new chat. Check first: if `LogonUI` is running, stop before the next paste and report; the caller rechecks every 15 minutes until the user unlocks. (Uploading the line-up as a file was tried, 2026-10-26: a file can be put into the page without the clipboard, but Gemini ignores synthetic paste and drop events, so pasting stays.)
-- **Gemini refuses some well-known character names** ("third-party content providers"; Gingerbread Man, 2026-10-26): describe the character instead of naming it ("the biscuit boy, a small boy-shaped biscuit figure ..."). The filter is also flaky: a scene that passed once was refused three times in a row afterwards; wait and retry later rather than rewording the plan.
-- **Refusal tips (Gingerbread Man, 2026-10-26):** scenes with only one or two characters were refused far more than scenes with three or more, so add small background characters to a one- or two-character scene (pages 7-10 gained the four chasers); call water "a calm stretch of water", never "river"; on a refusal use "Try again" from the Redo menu under the answer (up to twice) before rewording; pasting no line-up and describing every look in words also got through when pasted-line-up chats were refused.
+- **Refusals and Gemini's known mistakes: read `gemini-lessons.md` (beside this file) before writing a prompt** (Slice 497). It holds the refused-name, refusal, sound-effect, window, clothing and teeth lessons that used to sit here, and the wording that fixed each, rewritten every two weeks from the picture log by the `picture-lessons` agent.
 - Usage limit: write the time of the first picture of each session in the art record (the 5-hour window
   runs from when usage started, not from when the limit hits). When Gemini says the limit is reached, stop,
   write where you got to, and report the reset time it shows (the message, or Settings > Usage Limits).
@@ -290,16 +289,7 @@ up and still walked the Mouse's body, feet and berry into the bottom strip (Slic
 the phone is upright the words panel covers up to 30% of the picture from the bottom (Slice 122; before
 it, 58%, which is why the Slice 119 pigs pictures used the top 40%).
 
-Two traps from the 16-page pigs (Slice 123): Gemini writes sound effects into a scene ("tink tink" on a
-knocked door), so say "no text, letters, words, sound effects or writing anywhere"; and a window with
-crossbars multiplies the faces behind it (four pigs in four panes), so ask for "one wide window with a
-single pane" and name who stands where, left to right.
-
-Two more from Billy Goats Gruff (Slice 121): Gemini dresses a character it thinks should be clothed once
-they move (ragged trousers on a Troll who wears only a waistcoat, whenever he stamped or sat), so every
-prompt with that character names what they do NOT wear ("no trousers, no shorts, nothing below the
-waistcoat"); and it gives the "villain" teeth or fangs, so say "mouth closed or smiling, no teeth showing".
-A chat that drew a wrong picture tends to repeat it when asked again: redo it in a fresh chat.
+The sound-effect, window, clothing, teeth and repeated-wrong-picture traps (Slices 121 and 123) moved to `gemini-lessons.md` (Slice 497): read it before writing a page prompt and use its wording. Every prompt still says "no text, letters, words, sound effects or writing anywhere" and names what each character does NOT wear.
 
 ## 5. Check on the small copy (every picture, no exceptions)
 
@@ -311,7 +301,10 @@ from the top. Compare outfits against the line-up picture, item by item (hat typ
 trousers or none).
 
 - [ ] Exact number of characters; nobody appears twice; no extra characters.
-- [ ] Each character's outfit and colours match the line-up (hat, scarf, dungarees, waistcoat...).
+- [ ] Each character's outfit and colours match the line-up (hat, dungarees, waistcoat...).
+- [ ] Nobody wears a scarf of any kind (headscarf, neck scarf, shawl, kerchief, bandana), even where an older sheet shows one: a fail, never a match (`gemini-lessons.md` `{#scarf-not-asked}`: a checker passed "Mama in lavender scarf").
+- [ ] A one-sided marking (a face patch, a spot over one eye) is on the same side as in the line-up, as the viewer sees it (`{#marking-side}`: flipped twice on gol-baghali-cat).
+- [ ] Every thing the page gives a number of has exactly that number, worn items included (four shoes means four visible shoes; one basket means one basket in the whole picture) (`{#counted-props}`: 13 tries).
 - [ ] The scene shows what the page text says, and nothing from another page.
 - [ ] Rule 1: nobody hurt, in pain, crying in fear, near fire or hot water; no teeth-bared menace.
 - [ ] No text, letters, words or signs anywhere (signatures included).
