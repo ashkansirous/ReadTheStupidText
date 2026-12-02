@@ -13,7 +13,7 @@ book uses it as the cat's name.
 ```
 
 The owner: "However, it becomes red, then green in the original story": in the song the shoes turn red, then green, and after each
-colour the step-sound line «صدای پاش اینجوری بود» comes again, and the sound of her feet is her singing «کفش سفیدم! دوسش دارم!»
+colour the step-sound line «صدای پاش اینجوری بود» comes again with the sound of her steps, and then she sings «کفش سفیدم! دوسش دارم!»
 with the shoes' colour of that moment (owner, 2026-12-02).
 
 ## The owner's two added verses (the owner's own words, 2026-12-01)
@@ -39,13 +39,16 @@ with the shoes' colour of that moment (owner, 2026-12-02).
 |---|---|---|
 | 1 | «یه گربه بود گُل‌باقالی. می‌خواست بره به بقالی.» | the song (owner's text) |
 | 2 | «کفش سفید پاش کرده بود.» | the song (owner's text) |
-| 3, 5, 7, 9 | «صدای پاش اینجوری بود:» then «گُل‌باقالی خوند: «کفش سفیدم! دوسش دارم!»» (the colour of that moment: سفیدم, قرمزم, سبزم, آبیم; سفیدم again on page 13) | the song (owner, 2026-12-02: "she was singing «کفش سفیدم! دوسش دارم!»"; the sound of her feet is her singing that line) |
+| 3, 5, 7, 9, 13 | «صدای پاش اینجوری بود: تَق تَق، تَق تَق!» | the song's step-sound line (owner's text, 2026-12-02: the song has both the step sound and her shoe line); the sound «تَق تَق» as the owner confirmed |
+| 3, 5, 7, 9, 13 | «گُل‌باقالی خوند: «کفش سفیدم! دوسش دارم!»» (the colour of that moment: سفیدم (3), قرمزم (5), سبزم (7); page 9 in the row below; سفیدم again on page 13) | the song (owner, 2026-12-02: "she was singing «کفش سفیدم! دوسش دارم!»") |
+| 9 | «گُل‌باقالی خوند: «کفشم آبیه! دوسش دارم!»» | **the owner's words** (2026-12-02), word for word, in place of «کفش آبیم!» |
+| 11 | «گُل‌باقالی خوند: «کفش خیس من! دوسش دارم!»» | **the owner's words** (2026-12-02), word for word («کفش خیس من», not «خیسم») |
 | 4 | red: «همینطور که داش راه می‌رفت، پاش رفت تو توت‌فرنگیای ریز! کفشاش چه رنگی شد؟ قرمز!» | the cause is **from the song (owner)**: strawberries (owner, 2026-12-01); the verse's exact wording is the writer's, in the pattern of the owner's verses |
 | 6 | green: «... پاش رفت تو سبد سبزیِ تر و تمیز! کفشاش چه رنگی شد؟ سبز!» | the cause is **from the song (owner)**: a basket of greens, «سبد سبزی» (owner, 2026-12-01); «تر و تمیز» is the writer's, to rhyme with «سبز» |
 | 1 | «مامانش اجازه داد و از دم در براش دست تکون داد. گُل‌باقالی شد شاد شاد!» | the writer's, at the owner's ask (2026-12-01) that the book say she was allowed to go |
 | 8 | blue: «همینطور که داش راه می‌رفت، پاش رفت تو ظرف بلوبری! کفشاش چه رنگی شد؟ آبی!» | **the owner's added verse 1**, word for word (the English "all fresh and new!" only carries the new/Blue rhyme; the Farsi adds nothing) |
 | 10, 11 | the jub (water channel), wet shoes, «شالاپ شالاپ» | **the owner's added verse 2**, word for word |
-| 1, 11, 12 | the cat's other sung lines («گُل‌باقالی خوند: ...»: «بقالی، بقالی، می‌رم به بقالی!», «شالاپ شالاپ!», «یه شیشه شیر واسه گُل‌باقالی!») | the writer's (the owner asked for the narrator and the cat both to sing) |
+| 1, 12 | the cat's other sung lines («گُل‌باقالی خوند: ...»: «بقالی، بقالی، می‌رم به بقالی!», «یه شیشه شیر واسه گُل‌باقالی!») | the writer's (the owner asked for the narrator and the cat both to sing) |
 | 2 | «چهارتا کفش کوچولو، چه ناز بود!» | the writer's (a cat has four paws, so four shoes; rhymes with «بود») |
 | 12-14 | reaching the shop, a bottle of milk, washing the shoes white again, the nap in the sun | the writer's calm ending |
 

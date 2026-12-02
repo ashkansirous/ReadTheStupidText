@@ -27,9 +27,9 @@ the narrator and can only be re-voiced as **one** character with an `as` line en
 an English speech verb (`src/Dino/DinoReader.Core/EnglishRules.cs`), and a tag on its own line before the quote is attributed to that
 speaker (Love from Seagull Island's speaker-first format, PR #1493; this book's `dump-sentences` gives every quote to Golbaghali).
 
-So the song goes **call and answer**: the narrator sings the verse and "this was the sound of her feet"; then, on the refrain pages, the
-tag "Golbaghali sang:" stands on its own line and the cat sings the sound of her feet, which in the song is her love line for her shoes
-(owner, 2026-12-02). The cat also sings her own line on pages 1, 12 and 13. Farsi
+So the song goes **call and answer**: the narrator sings the verse and the sound of her feet («تَق تَق», on the wet page «شالاپ شالاپ»);
+then, on the refrain pages, the tag "Golbaghali sang:" stands on its own line and the cat sings her love line for her shoes (owner,
+2026-12-02). The cat never sings the step sound. She also sings her own line on pages 1 and 12. Farsi
 reads «گُل‌باقالی خوند: «...»» with no ‖ entries (no dialogue line needs a join: `speaker-first-lines` wrote 0, `check-speaker-first`
 passes).
 
@@ -38,12 +38,13 @@ read), the same tune on every refrain.
 
 ## Refrains (identical every time, only the colour changes)
 
-- Narrator, pages 3, 5, 7, 9: "And this was the sound of her feet on the street:" / «صدای پاش اینجوری بود:»
-- Cat, pages 3, 5, 7, 9, 13: "Golbaghali sang:" / «گُل‌باقالی خوند:», then the colour of that moment: "My white shoes! I love them so!"
+- Narrator, pages 3, 5, 7, 9, 13: "And this was the sound of her feet on the street: tap-tap, tap-tap!" / «صدای پاش اینجوری بود: تَق تَق، تَق تَق!»
+- Narrator, page 11 (wet shoes, the owner's line): "And this was the sound of her feet on the street: splish-splash!" / «صدای پاش اینجوری
+  بود: شالاپ شالاپ!»
+- Cat, every refrain page: "Golbaghali sang:" / «گُل‌باقالی خوند:», then the shoes of that moment: "My white shoes! I love them so!"
   «کفش سفیدم! دوسش دارم!» (pages 3 and 13), "My red shoes! ..." «کفش قرمزم! دوسش دارم!» (5), "My green shoes! ..." «کفش سبزم! دوسش دارم!»
-  (7), "My blue shoes! ..." «کفش آبیم! دوسش دارم!» (9). The owner's words (2026-12-02); no step sound («تَق تَق», "tap-tap") anywhere.
-- Page 11 (wet shoes), the owner's wet line instead: "... on the street: splish-splash!" / «صدای پاش اینجوری بود: شالاپ شالاپ!», and the
-  cat sings "Splish-splash!" / «شالاپ شالاپ!» (no love line on the wet page).
+  (7), "My blue shoes! ..." «کفشم آبیه! دوسش دارم!» (9, the owner's wording), "My wet shoes! ..." «کفش خیس من! دوسش دارم!» (11, the owner's wording «کفش خیس
+  من», not «خیسم»). The owner's words (2026-12-02).
 - Verse lead, pages 4, 6, 8, 10: "As she was walking along, her feet went into ..." / «همینطور که داش راه می‌رفت، پاش رفت تو ...»
   («داش» is the owner's spoken form of «داشت», kept as written).
 - The game, pages 4, 6, 8: "What colour did her shoes turn?" / «کفشاش چه رنگی شد؟», answered "Red!" «قرمز!», "Green!" «سبز!», "Blue!"
@@ -74,7 +75,7 @@ never speak, so they are not in `characters` or `cast`.
 
 ## Names in the Farsi (glossary, `docs/books/fa-glossary.md`)
 
-Golbaghali is «گُل‌باقالی» (Gol-bāghāli) on every page; «شالاپ»، «بقالی»، «سفیدم» and «دوسش دارم» are plain, as
+Golbaghali is «گُل‌باقالی» (Gol-bāghāli) on every page; the sound «تَق» carries its vowel mark (tagh). «شالاپ»، «بقالی»، «سفیدم» and «دوسش دارم» are plain, as
 the owner wrote them. Titles (owner, 2026-12-01): English "Golbaghali Kitten" (`book.json` `title`); Farsi «یه گربه بود گُل‌باقالی» (the song's
 first line), ages 2-5. `titles.json` is written with the other 13 translations, after `text-approved`; the Farsi title goes in it then.
 
