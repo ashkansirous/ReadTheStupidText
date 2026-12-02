@@ -27,27 +27,30 @@ the narrator and can only be re-voiced as **one** character with an `as` line en
 an English speech verb (`src/Dino/DinoReader.Core/EnglishRules.cs`), and a tag on its own line before the quote is attributed to that
 speaker (Love from Seagull Island's speaker-first format, PR #1493; this book's `dump-sentences` gives every quote to Golbaghali).
 
-So the song goes **call and echo**: the narrator sings the verse and the refrain with the step sound; then, on the refrain pages, the tag
-"Golbaghali sang:" stands on its own line and the cat sings the step sound back. The cat also sings her own line on pages 1 and 12. Farsi
+So the song goes **call and answer**: the narrator sings the verse and "this was the sound of her feet"; then, on the refrain pages, the
+tag "Golbaghali sang:" stands on its own line and the cat sings the sound of her feet, which in the song is her love line for her shoes
+(owner, 2026-12-02). The cat also sings her own line on pages 1, 12 and 13. Farsi
 reads «گُل‌باقالی خوند: «...»» with no ‖ entries (no dialogue line needs a join: `speaker-first-lines` wrote 0, `check-speaker-first`
 passes).
 
 **For the voice pass:** the narrator's style and the cat's direction should ask for a gentle, sing-song nursery-rhyme delivery (sung, not
 read), the same tune on every refrain.
 
-## Refrains (identical every time)
+## Refrains (identical every time, only the colour changes)
 
-- Narrator, pages 3, 5, 7, 9: "And this was the sound of her feet on the street: tap-tap, tap-tap!" / «صدای پاش اینجوری بود: تَق تَق، تَق تَق!»
-- Cat, pages 3, 5, 7, 9: "Golbaghali sang:" / "Tap-tap, tap-tap!" / «گُل‌باقالی خوند:» «تَق تَق، تَق تَق!»
-- Page 11 (wet shoes), the same line with the wet sound: "... splish-splash!" / «... شالاپ شالاپ!» (the owner's line, not doubled), and the cat's
-  "Splish-splash!" / «شالاپ شالاپ!»
+- Narrator, pages 3, 5, 7, 9: "And this was the sound of her feet on the street:" / «صدای پاش اینجوری بود:»
+- Cat, pages 3, 5, 7, 9, 13: "Golbaghali sang:" / «گُل‌باقالی خوند:», then the colour of that moment: "My white shoes! I love them so!"
+  «کفش سفیدم! دوسش دارم!» (pages 3 and 13), "My red shoes! ..." «کفش قرمزم! دوسش دارم!» (5), "My green shoes! ..." «کفش سبزم! دوسش دارم!»
+  (7), "My blue shoes! ..." «کفش آبیم! دوسش دارم!» (9). The owner's words (2026-12-02); no step sound («تَق تَق», "tap-tap") anywhere.
+- Page 11 (wet shoes), the owner's wet line instead: "... on the street: splish-splash!" / «صدای پاش اینجوری بود: شالاپ شالاپ!», and the
+  cat sings "Splish-splash!" / «شالاپ شالاپ!» (no love line on the wet page).
 - Verse lead, pages 4, 6, 8, 10: "As she was walking along, her feet went into ..." / «همینطور که داش راه می‌رفت، پاش رفت تو ...»
   («داش» is the owner's spoken form of «داشت», kept as written).
 - The game, pages 4, 6, 8: "What colour did her shoes turn?" / «کفشاش چه رنگی شد؟», answered "Red!" «قرمز!», "Green!" «سبز!», "Blue!"
   «آبی!». In English each cause rhymes with its colour (shed/Red, seen/Green, new/Blue) so little ones can guess; in Farsi the cause
   echoes it (ریز/قرمز and تمیز/سبز on a z, بلوبری/آبی).
 
-Rhymes: English alley/Golbaghali, door/before (page 1), neat/feet, feet/street, street/no/toe, doo/new (page 13), row/slow. Farsi: باقالی/بقالی (song), داد/شاد (page 1), بود/بود (song, and page 2's
+Rhymes: English alley/Golbaghali, door/before (page 1), neat/feet, feet/street, street/no/toe, doo/new (page 13), row/slow; the cat's "I love them so!" answers "oh no!/toe" and "slow". Farsi: باقالی/بقالی (song), داد/شاد (page 1), بود/بود (song, and page 2's
 «چه ناز بود»), آب/شالاپ (owner's verse), صابون/اولشون (page 13), آفتاب/خواب (page 14). No ALL-CAPS anywhere.
 
 ## Gentle story (rule 1, Decision 130)
@@ -71,7 +74,7 @@ never speak, so they are not in `characters` or `cast`.
 
 ## Names in the Farsi (glossary, `docs/books/fa-glossary.md`)
 
-Golbaghali is «گُل‌باقالی» (Gol-bāghāli) on every page; the sound «تَق» carries its vowel mark (tagh). «شالاپ» and «بقالی» are plain, as
+Golbaghali is «گُل‌باقالی» (Gol-bāghāli) on every page; «شالاپ»، «بقالی»، «سفیدم» and «دوسش دارم» are plain, as
 the owner wrote them. Titles (owner, 2026-12-01): English "Golbaghali Kitten" (`book.json` `title`); Farsi «یه گربه بود گُل‌باقالی» (the song's
 first line), ages 2-5. `titles.json` is written with the other 13 translations, after `text-approved`; the Farsi title goes in it then.
 
@@ -120,7 +123,7 @@ There are no other characters: no people, birds or other animals in any picture.
 | Cover | Sunny morning, in the alley: Golbaghali (1) trots towards us on all fours in four **white** shoes, yellow bag on her side, mouth open singing happily; the corner grocery small at the far end. 1 character | new |
 | 1 | Sunny morning, in the home courtyard: Golbaghali (1) skips happily out of the blue front door onto the top courtyard step, bag on her side, singing, while Mama (1) stands in the doorway behind her and waves. Her four little white shoes wait on the step beside her (she puts them on in page 2). 2 characters | new |
 | 2 | Morning, on the courtyard steps: Golbaghali (1) sits and pulls the fourth little **white** shoe onto a back paw; the other three paws already wear white shoes. 1 character | new |
-| 3 | Morning, in the alley near her gate: Golbaghali (1) walks on all fours in four **white** shoes, head up, singing, little curved motion lines by her shoes (no letters). 1 character | new |
+| 3 | Morning, in the alley near her gate: Golbaghali (1) walks on all fours in four **white** shoes, head up, singing happily and proudly looking at her shoes, two or three small musical notes in the air (no letters). 1 character | new |
 | 4 | Morning, in the alley by the strawberry patch next to a little wooden shed: Golbaghali (1) stands with all four paws among tiny squashed strawberries, red juice on all four shoes, looking down in surprise. 1 character | new |
 | 5 | Morning, further along the alley, the strawberry patch behind her: Golbaghali (1) walks happily in four **red** shoes, singing. 1 character | new |
 | 6 | Late morning, in the alley by a doorway: Golbaghali (1) stands with all four paws in a wide, low wicker basket full of fresh green herbs and leafy greens set on the ground, a few leaves stuck to her shoes, her shoes now green, looking down, curious. 1 character | new |
@@ -130,7 +133,7 @@ There are no other characters: no people, birds or other animals in any picture.
 | 10 | Late morning, by the jub: Golbaghali (1) stands with all four paws in the jub, the shallow clear stream by the street (paw-deep), a few droplets splashing up, her blue shoes wet, mouth in a little "oh no" O, surprised, not upset. 1 character | new |
 | 11 | Late morning, in the alley near the corner grocery: Golbaghali (1) walks in dripping-wet **blue** shoes, little splashes under her paws and a trail of wet paw prints behind her, singing. 1 character | new |
 | 12 | Midday, inside the grocery: the grocer (1, the goat) leans over the counter and hands Golbaghali (1) the small bottle of milk; she reaches up for it, smiling, wet blue shoes. 2 characters | new |
-| 13 | Afternoon, in the home courtyard: Golbaghali (1) kneels by a small tin tub of cool soapy water and lifts the fourth shoe out, clean and white, soap bubbles floating; the other three white shoes on the step beside her, her paws bare. 1 character | new |
+| 13 | Afternoon, in the home courtyard: Golbaghali (1) kneels by a small tin tub of cool soapy water and lifts the fourth shoe out, clean and white, singing happily, soap bubbles floating; the other three white shoes on the step beside her, her paws bare. 1 character | new |
 | 14 | Golden late afternoon, on the courtyard steps: four clean **white** shoes stand drying in a row in the sun; Golbaghali (1) is curled up asleep beside them on a soft cushion, the milk bottle by her. 1 character | new |
 | Back cover | Bedtime style (`prompts.md`), the evening after: the top two thirds a calm, soft dusk sky with a few small stars and a pale crescent moon, the whole middle open for the credit lines; at the bottom edge, on the courtyard step by the blue door, four white shoes in a row and Golbaghali (1) asleep curled beside them, a geranium pot at one side. 1 character, no words, no lamps or flames | new |
 
