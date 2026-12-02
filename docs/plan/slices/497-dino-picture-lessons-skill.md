@@ -1,6 +1,8 @@
 # Slice 497 — Dino: a lessons skill that improves the illustrator's prompts every two weeks
 **Product:** Dino
 
+*Claimed 2026-12-02, branch feat/dino-picture-lessons.*
+
 *Planned.* The owner, 2026-12-02: "have generated images for at least 17 books ... do we have enough information to look at what went wrong and optimize the illustrator skill so that it changes it prompt so that gemini would not do the same mistake again? ... can we make a skill out of it and run it once a week/2 weeks". Approved the same day ("agree with all the suggestions. build it"): every two weeks on this PC, changes merged directly, a short note of what changed and why.
 
 **Touches:** `.claude/skills/picture-lessons/SKILL.md` (new), `.claude/agents/picture-lessons.md` (new repo agent, Opus: the judgment is the point), `.claude/skills/create-dino-story/gemini-lessons.md` (new: the known Gemini mistakes and the wording that fixes each), `.claude/skills/create-dino-story/prompts.md`, `.claude/skills/create-dino-story/SKILL.md` (points to `gemini-lessons.md`; moves the Gemini lessons now scattered through it there), `tools/dino/picture-lessons/` (new: the run script and the scheduled-task setup), `CLAUDE.md` (*Where the rules live* line), this file. Needs Slice 495's log.
