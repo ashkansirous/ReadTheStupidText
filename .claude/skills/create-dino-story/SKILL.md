@@ -178,7 +178,7 @@ never stops, delays or fails a book; never wait on a report.**
   each of the 14 non-English languages and every name the back cover shows (each `storyBy` name, `Ashkan Sirous` for a retold book and the illustration, nothing for `"traditional"`). Take a name from the
   same book's `creditsByLanguage` first, else the usual form in that language (de "Äsop", fr "Ésope", fa «ازوپ»); write it so it fits the app's label ("Story by {0}", so "den Brüdern Grimm", not "Brüder Grimm" after "von").
   A Latin-script language keeps a personal name as written unless it has its own form. The builder (`Books.ReadInfo`) refuses a book that misses a name or language; `stamp` a starter after.
-  **Slice 359: every book also gets a drawn back-cover picture** (one per book, no words in it, the middle left calm because the reader lays the credit lines over it): `content/dino/<stem>/back-cover.jpg`
+  **Slice 359: every book also gets a drawn back-cover picture** (one per book, no words in it, a full scene from the book edge to edge, never half a picture of empty sky (owner, 2026-12-02), its middle third calm background with no character because the reader lays the credit lines over it): `content/dino/<stem>/back-cover.jpg`
   (app size) and `content/dino/<stem>/high-res/back-cover.jpg` (the untouched Gemini file, LFS). `check` fails a book without `back-cover.jpg` (Good Enough alone until it is redrawn). Draw it with the
   `prompts.md` *Back cover* prompt in the style that fits the book; compare it with the book's story and its own pictures, not only its look (see the illustrator and reviewer rules).
 - **Farsi first, with the English (owner, 2026-11-30).** A new book's first round is the English text, the picture plan and the Farsi translation (`translations/fa.json`); the owner reads both and listens to the Farsi before approving. The Farsi follows **`docs/books/fa-glossary.md`**: everyday Farsi words, not Arabic ones (sailor is «ملوان», never «بحری»), and **every name in the story written with its vowel marks** (سَندباد, حَسَن; the vowels as Farsi speakers say the name, not as the English spells it), because the voice cannot guess an unmarked name. The writer adds every name of the book, and every word the owner corrects, to the glossary in the same round, and uses the glossary's spelling everywhere in the book.
@@ -192,7 +192,7 @@ Create `content/dino/<stem>/art.md` with:
 - The house style line (Decision 126): `Children's picture book illustration, soft watercolour and
   coloured pencil, warm gentle colours, simple rounded shapes, no text or letters anywhere.`
 - One line per character: species, size relative to the others, clothes and colours, one prop.
-  Name the distinguishing detail of each look-alike (three pigs: hat, scarf, dungarees, beanie).
+  Name the distinguishing detail of each look-alike (three pigs: hat, bow tie, dungarees, beanie). **No character ever wears a scarf** of any kind (headscarf, neck scarf, shawl, veil, kerchief, bandana; owner, 2026-12-02: "no character will ever have a scarf"): the writer never writes one, the illustrator never draws one, the reviewer fails any.
 - One scene per page: who is in it (with a count), what they do, where, time of day.
 - A table for the check results (step 5).
 
@@ -355,7 +355,7 @@ Record each pass in the art record table (page, attempt number, why earlier atte
      below, then `window.__geminiHealth()` and `window.__modelLabel()`. **Model check:** `__modelLabel()` returns the mode picker's label (the
      button whose aria-label reads "Open mode picker, currently Hydrogen") and must be `Hydrogen` (4 Hydrogen, the only image model unless the owner says otherwise). A
      different label (Auto, Neon, anything else) or `NO PICKER` = stop, set the picker to 4 Hydrogen, check again, and send no prompt
-     before it matches. A page saying "Limit reached" with a reset time = stop and report the time. Health `CAPTCHA` or `HUNG` = stop and report.
+     before it matches. No character ever wears a scarf of any kind, nor a veil or other religious or cultural dress the owner didn't ask for (owner, 2026-12-02: "no character will ever have a scarf"); a sheet or page that shows one is rejected. A page saying "Limit reached" = switch to the other Gemini Pro account (the owner's own or `elinsoftuk`, from the account name at the bottom left; owner, 2026-12-02) and start a new chat there; stop and report both reset times only when both accounts are out. Health `CAPTCHA` or `HUNG` = stop and report.
   2. `pwsh .claude/skills/create-dino-story/gemini-step.ps1 prepare -Owner <owner> -Picture <line-up>[,<place sheet>]` (usage check, lock
      Take, clipboard; two files go on the clipboard as a file list so one ctrl+v may attach both). From here the lock is HELD: release it
      (`gemini-step.ps1 release -Owner <owner>`) on every path out, including a stop or a failure. The lock goes stale 180 s after Take, so do step 3
@@ -454,6 +454,12 @@ done, until the book is in the live store **and** its product exists in every st
   committed). `--book` never touches the subscription products. Existing products are left alone, a half-made one is completed.
   Its id is `uk.sirous.dinoreader.book.<stem>` unless `book.json` names one. A Microsoft `409` on the PUT means someone edited the
   pending submission in Partner Center: delete it there, rerun.
+  Microsoft will not list add-ons since the subscription add-ons exist (Slice 492), so the run works without the list: it copies
+  the submission fields from `MICROSOFT_TEMPLATE_ADDON_ID` (default `9P7HG6S98TVG`, Goldilocks) and takes the Store id from the
+  create answer. When an add-on already exists or the create gave no id, the run stops with the add-ons page
+  ([Partner Center, Dino add-ons](https://partner.microsoft.com/en-us/dashboard/products/9N9VHRLCZXN5/addons)); the Store id is the
+  last part of the add-on's link there. Rerun with `MICROSOFT_ADDON_IDS='{"<productId>":"<Store id>"}'` to finish it, and pass the
+  same variable to `--check-prices`.
 - Read it back: the run prints each store's outcome and, for Microsoft, the add-on's Store id and its displaycatalog address;
   Play's `oneTimeProducts` list shows the product with an `ACTIVE` buy option.
 - App Store: add the review screenshot and submit the product with the next app version

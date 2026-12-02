@@ -76,6 +76,10 @@ Every slice's open Not yet verified checks, newest slice first. A line leaves wh
 
 ## Dino Reader
 
+### Slice 492: Dino: a new book's sale product reaches Apple and Microsoft again ([slice](slices/492-dino-book-sale-product-apple-screenshot-and-microsoft-addons.md))
+- [session] That a fresh create's answer carries the Store id in `id` (no new add-on was created since the change). The next book's step 7b run reads it.
+- [session] `--check-prices` for Happy Birthday Seagull after certification, from 2026-12-03: `MICROSOFT_ADDON_IDS='{"uk.sirous.dinoreader.book.happy_birthday_seagull":"9P5GD121FLXG"}' node .github/scripts/store-products-local.mjs --check-prices`.
+
 ### Slice 466: Dino: Sonos subscription follow-ups from Slice 439's review ([slice](slices/466-dino-sonos-subscription-follow-ups.md))
 - [phone] **Device:** item 1, on the S21 and the iPhone: a home linked without a proof gets one when the grown-up subscribes later, and the renew finds the home with no relink (nothing built yet; the check runs after the build).
 - [phone] **Device:** item 3, on the S21 and the iPhone: the stored proof moves from Preferences to SecureStorage (Keystore, Keychain) and the old value is migrated, not lost.
