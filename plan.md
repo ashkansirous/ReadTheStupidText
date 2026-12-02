@@ -25,6 +25,7 @@ Open slices only. Finished slices (448 rows) are in [slices-done](docs/plan/note
 
 | # | Slice | Status | PR | Story | File |
 | --- | --- | --- | --- | --- | --- |
+| 498 | Dino: the new app icon everywhere (Android, iOS, Windows, in-app, site, promo media; store pages prepared). Top priority, before 435 and 473 | planned | | | [498-dino-new-app-icon-everywhere.md](docs/plan/slices/498-dino-new-app-icon-everywhere.md) |
 | 495 | Dino: one log line for every picture try (prompt, model, account, attachments, result, reviewer and owner decisions) | planned | | | [495-dino-picture-try-log.md](docs/plan/slices/495-dino-picture-try-log.md) |
 | 496 | Dino: a live preview page while a book is drawn, with Accept and Reject and a strip of earlier tries (after 495) | planned | | | [496-dino-live-picture-preview-page.md](docs/plan/slices/496-dino-live-picture-preview-page.md) |
 | 497 | Dino: a lessons skill that improves the illustrator's prompts every two weeks, merged directly (after 495) | planned | | | [497-dino-picture-lessons-skill.md](docs/plan/slices/497-dino-picture-lessons-skill.md) |

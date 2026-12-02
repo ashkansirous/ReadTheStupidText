@@ -2,6 +2,8 @@
 
 **Product:** Dino
 
+**Starts after:** Slice 498 (the new app icon everywhere, docs/plan/slices/498-dino-new-app-icon-everywhere.md).
+
 *Planned 2026-11-28 by plan-cleanup, not started.*
 
 **Touches:** `tools/dino/promo/youtube/**`, `.github/workflows/` (one test step)
