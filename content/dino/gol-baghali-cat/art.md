@@ -5,7 +5,7 @@ ones"), author Ashkan Sirous, credit "A picture book from Dino: Kids Books & Sto
 is not settled, see `docs/books/gol-baghali-cat/original.md`). `storyBy`: `"traditional"`, `retold: true`, **provisional** until the owner
 says whether the song has a known writer (a 2021 recording "Ye Gorbe bud" by Soudabeh Salem may be it; see original.md).
 
-**Status (2026-12-01): `transcribed` round 3 (Mama on page 1, the basket of greens on page 6, the name spelled Golbaghali; round 2 fixed pages 4, 6, 8, 10, 11, 13).** English and Farsi written; no other translation, no audio, no pictures. Every page, the cover
+**Status (2026-12-02): `transcribed` round 5 (refrains: the narrator's step sound, then her shoe line on pages 3, 5, 7, 9, 11, 13; page 13 picture matches; round 3 added Mama on page 1, the basket of greens on page 6 and the name Golbaghali; round 2 fixed pages 4, 6, 8, 10, 11, 13).** English and Farsi written; no other translation, no audio, no pictures. Every page, the cover
 and the back cover need a new picture.
 
 **14 pages**, one action each (`dino-storytelling` skill).
@@ -134,7 +134,7 @@ There are no other characters: no people, birds or other animals in any picture.
 | 10 | Late morning, by the jub: Golbaghali (1) stands with all four paws in the jub, the shallow clear stream by the street (paw-deep), a few droplets splashing up, her blue shoes wet, mouth in a little "oh no" O, surprised, not upset. 1 character | new |
 | 11 | Late morning, in the alley near the corner grocery: Golbaghali (1) walks in dripping-wet **blue** shoes, little splashes under her paws and a trail of wet paw prints behind her, singing. 1 character | new |
 | 12 | Midday, inside the grocery: the grocer (1, the goat) leans over the counter and hands Golbaghali (1) the small bottle of milk; she reaches up for it, smiling, wet blue shoes. 2 characters | new |
-| 13 | Afternoon, in the home courtyard: Golbaghali (1) kneels by a small tin tub of cool soapy water and lifts the fourth shoe out, clean and white, singing happily, soap bubbles floating; the other three white shoes on the step beside her, her paws bare. 1 character | new |
+| 13 | Afternoon, in the home courtyard: Golbaghali (1), in four clean **white** shoes, happily trots and dances round the small tin tub of cool soapy water, singing, music notes and soap bubbles floating in the air (no letters). 1 character | new |
 | 14 | Golden late afternoon, on the courtyard steps: four clean **white** shoes stand drying in a row in the sun; Golbaghali (1) is curled up asleep beside them on a soft cushion, the milk bottle by her. 1 character | new |
 | Back cover | Bedtime style (`prompts.md`), the evening after: the top two thirds a calm, soft dusk sky with a few small stars and a pale crescent moon, the whole middle open for the credit lines; at the bottom edge, on the courtyard step by the blue door, four white shoes in a row and Golbaghali (1) asleep curled beside them, a geranium pot at one side. 1 character, no words, no lamps or flames | new |
 
