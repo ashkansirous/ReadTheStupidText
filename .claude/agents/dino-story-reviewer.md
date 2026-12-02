@@ -73,9 +73,11 @@ picture's **small copy** (`<name>.small.jpg`, 896x1200; the app copy in `content
 
 ## Report
 
-At most 15 lines, no tables. First line: `PASS` or `FAIL: n pages`. Then one line per failed page:
+At most 15 lines, no tables, the closing `passed:` line (full mode) included. First line: `PASS` or `FAIL: n pages`. Then one line per failed page:
 `page N (text|picture|consistency): what is wrong; what it should be instead`, specific enough to hand
 straight to the writer or illustrator. Then at most 3 lines of non-blocking suggestions. Don't repeat the
 story or describe pages that pass.
+
+**Loggable (Slice 495, SKILL.md *Picture log*).** In full mode keep each failed page's line self-contained (the `what is wrong` part is the text the coordinator logs as `review-fail`'s `reason`, one line per page) and name the pages you checked that pass in one closing line (`passed: 1, 2, 4 ...`), so the coordinator can log `review-pass` for them. You change nothing and write no log yourself.
 
 **Board (Slice 431; skip it when the brief has no `Board parent:` and `Board step:`).** Report under the step the brief names, with `node ~/.claude/skills/run-wave/board.mjs report-progress --key "<Board parent>" --under-step "<Board step>" --steps "<label>" --step-active "<label>" --step-process "<label>|<key>"` at the start, and `node ~/.claude/skills/run-wave/board.mjs report-progress --key "<Board parent>" --under-step "<Board step>" --steps "<label>" --step-done "<label>" --step-process "<label>|<key>" --counts "findings=<number of failed pages>"` at the end (0 on `PASS`; the end report repeats `--steps` and `--step-process`: without a step list the plugin sends nothing). Process key: `story/text-review` in text mode, `book/review` in full mode. Use the step id and label the brief gives (a rerun has its own, such as `-r2`). Run these commands in the Bash tool (the `~` is only expanded there). A board error is ignored: it never changes or delays the verdict.

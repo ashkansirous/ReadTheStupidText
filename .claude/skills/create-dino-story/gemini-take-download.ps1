@@ -19,7 +19,10 @@ param(
   [switch]$UserAskedRedo,   # Slice 447: only when the user named this page; without it a page on art.md's "## Accepted by the user" list is refused
   [int]$FreshSeconds = 120,   # how old a download may be; gemini-step.ps1 collect raises it for a recovery that spans minutes
   [string]$BackupFolder = '',   # Slice 447: where a replaced picture is copied (the working folder's previous/); see Get-BackupFolder in accepted-pages.ps1 for the default
-  [string]$DownloadsFolder = ''   # tests point this at an empty temp folder; default is the user's Downloads
+  [string]$DownloadsFolder = '',   # tests point this at an empty temp folder; default is the user's Downloads
+  # Picture log (Slice 495): called alone with -Stem and -Page it logs a `saved` line; gemini-step.ps1 save logs its own, so it passes none of these.
+  [string]$Stem = '', [string]$Page = '', [string]$Group = '', [string]$Account = '', [string]$Model = '',
+  [string]$Chat = '', [string]$Attachments = '', [string]$Prompt = '', [string]$PromptFile = '', [string]$Reason = ''
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
@@ -156,4 +159,21 @@ catch {
   throw "Saving $target failed ($($_.Exception.Message)); the picture is at $where$kept"
 }
 if (-not $Untouched) { Remove-Item -LiteralPath $download.FullName }
+
+# Slice 495: one `saved` line in the book's picture log. Fails open: an error here is one warning line, never a failed save.
+function Write-PictureLog([string]$savedFile) {
+  if ($Stem -xor $Page) { Write-Host 'LOG NOTE: no picture-log line written (-Stem and -Page are both needed)'; return }
+  if (-not $Stem -and -not $Page) { return }
+  try {
+    $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path   # this checkout, never the caller's folder
+    $fields = @{ Stem = $Stem; Page = $Page; Event = 'saved'; Group = $Group; Account = $Account; Model = $Model; Chat = $Chat
+      Attachments = $Attachments; Prompt = $Prompt; PromptFile = $PromptFile; File = $savedFile; Reason = $Reason; By = 'illustrator'; Root = $root }
+    $global:LASTEXITCODE = 0
+    $line = & (Join-Path $root 'tools\dino\picture-log.ps1') 'add' @fields 6>&1 2>&1
+    if ($LASTEXITCODE -ne 0) { Write-Host "LOG WARNING: picture-log add exited $($LASTEXITCODE): $(($line | ForEach-Object { "$_" }) -join ' ')" }
+  }
+  catch { Write-Host "LOG WARNING: picture log not written: $($_.Exception.Message)" }
+  finally { $global:LASTEXITCODE = 0 }   # a failed log call must not change this script's own exit code
+}
+Write-PictureLog $(if ($script:smallCopyFailed) { $script:savedPath } elseif ($Untouched) { [System.IO.Path]::ChangeExtension($target, $download.Extension.ToLowerInvariant()) } else { $target })
 if ($script:smallCopyFailed) { Write-Host "SAVED $script:savedPath; small copy failed: $script:smallCopyReason"; exit 2 }

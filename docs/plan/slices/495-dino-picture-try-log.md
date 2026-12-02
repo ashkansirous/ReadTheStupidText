@@ -1,7 +1,7 @@
 # Slice 495 — Dino: one log line for every picture try
 **Product:** Dino
 
-*Planned.* The owner, 2026-12-02 (Golbaghali Kitten, after many redraws): "do we have enough information to look at what went wrong and optimize the illustrator skill so that it changes it prompt so that gemini would not do the same mistake again? I assume we need to know the prompts, the model and what went wrong. anything else?" Approved the same day ("agree with all the suggestions. build it"): from now on each try gets one line in a log for its book.
+*Built 2026-12-02 (not merged); the live illustrator run is not yet verified.* The owner, 2026-12-02 (Golbaghali Kitten, after many redraws): "do we have enough information to look at what went wrong and optimize the illustrator skill so that it changes it prompt so that gemini would not do the same mistake again? I assume we need to know the prompts, the model and what went wrong. anything else?" Approved the same day ("agree with all the suggestions. build it"): from now on each try gets one line in a log for its book.
 
 **Touches:** `tools/dino/picture-log.ps1` (new), `.claude/skills/create-dino-story/gemini-take-download.ps1`, `.claude/skills/create-dino-story/gemini-step.ps1`, `.claude/skills/create-dino-story/SKILL.md` (a short *Picture log* section), `.claude/agents/dino-story-illustrator.md`, `.claude/agents/dino-story-reviewer.md` (findings returned in a loggable form), `tests/` only if a PowerShell test harness exists for these scripts, this file.
 
@@ -11,15 +11,34 @@ Today only a free-text "why earlier tries failed" note per page survives (art.md
 
 ## Work
 
-- [ ] `docs/books/<stem>/picture-log.jsonl`: one JSON object per line, committed with the book's PR (never inside `content/dino/<stem>/`, so the store upload never sees it). Fields: `time` (UTC ISO), `stem`, `page` (`cover`, `back-cover`, a page number, or a sheet name such as `lineup`), `try` (1, 2, ... per page across the whole book), `group` (lock owner, e.g. `r8`), `account` (the Gemini email), `model` (the picker's name, e.g. `Hydrogen`), `chat` (`new` / `same`), `attachments` (file names pasted), `prompt` (the exact text sent), `event` (`refused`, `saved`, `check-pass`, `check-fail`, `review-pass`, `review-fail`, `owner-accept`, `owner-reject`, `installed`), `file` (candidate path), `reason` (why it failed, or Gemini's refusal text), `by` (`illustrator`, `reviewer`, `owner`, `coordinator`).
-- [ ] `tools/dino/picture-log.ps1 add -Stem <stem> -Page <p> -Event <e> [...]`: appends one line (UTF-8, LF, append-only, a lock so two illustrators never interleave half lines); `show -Stem <stem> [-Page <p>]` prints a page's history. Refuses an unknown `event`.
-- [ ] `gemini-step.ps1` logs `prompt`, `attachments`, `account`, `model` and `chat` at Send (it already has the prompt and the tab), and `saved` at save; `gemini-take-download.ps1` logs `saved` when called alone. A refusal ("can't edit images", a policy refusal, 1095) is logged as `refused` with Gemini's reply in `reason`.
-- [ ] The illustrator logs `check-pass` / `check-fail` with its reason after each step-5 check, and `installed` in finish mode. The coordinator logs the reviewer's per-page findings (`review-pass` / `review-fail`) from its report and the owner's chat decisions (`owner-accept` / `owner-reject` with the owner's words); Slice 496's page logs its own clicks.
-- [ ] SKILL.md *Picture log*: what is logged, by whom, and that a book PR commits the log. The illustrator and reviewer agent files point to it.
-- [ ] Backfill this book: `gol-baghali-cat`'s log starts from its `r*/checks.md` rows and today's owner decisions (page 11 accepted, back cover rejected), with `prompt` empty where it is not known.
+- [x] `docs/books/<stem>/picture-log.jsonl`: one JSON object per line, committed with the book's PR (never inside `content/dino/<stem>/`, so the store upload never sees it). Fields: `time` (UTC ISO), `stem`, `page` (`cover`, `back-cover`, a page number, or a sheet name such as `lineup`), `try` (1, 2, ... per page across the whole book), `group` (lock owner, e.g. `r8`), `account` (the Gemini email), `model` (the picker's name, e.g. `Hydrogen`), `chat` (`new` / `same`), `attachments` (file names pasted), `prompt` (the exact text sent), `event` (`refused`, `saved`, `check-pass`, `check-fail`, `review-pass`, `review-fail`, `owner-accept`, `owner-reject`, `installed`), `file` (candidate path), `reason` (why it failed, or Gemini's refusal text), `by` (`illustrator`, `reviewer`, `owner`, `coordinator`).
+- [x] `tools/dino/picture-log.ps1 add -Stem <stem> -Page <p> -Event <e> [...]`: appends one line (UTF-8, LF, append-only, a lock so two illustrators never interleave half lines); `show -Stem <stem> [-Page <p>]` prints a page's history. Refuses an unknown `event`.
+- [x] `gemini-step.ps1` logs `saved` (with `prompt`, `attachments`, `account`, `model` and `chat`, when the illustrator passes them) at save and per recovered picture at `collect`, and `refused` with the same fields; nothing is logged at send, so a prompt sent in a chat that dies before `save` or `refused` leaves no trace; `gemini-take-download.ps1` logs `saved` when called alone. A refusal ("can't edit images", a policy refusal, 1095) is logged as `refused` with Gemini's reply in `reason`.
+- [x] The illustrator logs `check-pass` / `check-fail` with its reason after each step-5 check, and `installed` in finish mode. The coordinator logs the reviewer's per-page findings (`review-pass` / `review-fail`) from its report and the owner's chat decisions (`owner-accept` / `owner-reject` with the owner's words); Slice 496's page logs its own clicks.
+- [x] SKILL.md *Picture log*: what is logged, by whom, and that a book PR commits the log. The illustrator and reviewer agent files point to it.
+- [x] Backfill this book: `gol-baghali-cat`'s log starts from its `r*/checks.md` rows and today's owner decisions (page 11 accepted, back cover rejected), with `prompt` empty where it is not known.
 
 ## Decisions
 
 - A log per book in `docs/books/<stem>/`, not one global file: book PRs run in parallel and each edits only its own book (CLAUDE.md, *Parallel work*).
 - JSON lines, not Markdown: Slice 497 reads thousands of tries, and a script, not a person, writes them.
 - No old prompts are dug out of Gemini's chat history (owner's approved answer: "the log plus the old notes"); Slice 497's first run reads the 14 books' existing check notes instead.
+
+*Changed while building:* `gemini-step.ps1` also got a `refused` verb (a refusal is logged with Gemini's reply in `reason`). Nothing is logged at send: a prompt sent in a chat that dies before `save` or `refused` leaves no trace. The reviewer agent ends its report with a `passed:` line, counted inside its 15-line cap. `.claude/skills/create-dino-story/picture-log.test.mjs` holds 47 node tests for `picture-log.ps1`. The `gol-baghali-cat` backfill is 57 lines from its `r*/checks.md` rows plus today's owner decisions.
+
+*From review:* high pass (picture-try-log-high.md, 10 findings read 10/10): 9 fixed, one left as is (below). Medium pass (picture-try-log-medium.md, 8 findings read 8/8): 5 fixed, three left as is (below).
+
+#### From review
+
+- Skipped #9 (`reviews/picture-try-log-high.md`): "The backfill gives all 57 lines the same invented time" - reconstructed: the old check notes carry only a date, so the backfill is date-only (same reason as medium #3).
+- Skipped #1 (`reviews/picture-try-log-medium.md`): "`refused` exits 0 even when the log write fails (Invoke-Refused prints REFUSED NOT logged via Stop-Step code 0)." - the slice fails open: a failed log write never fails the illustrator step.
+- Skipped #3 (`reviews/picture-try-log-medium.md`): "docs/books/gol-baghali-cat/picture-log.jsonl:1, low. All 57 backfilled lines share the fake time 2026-12-02T00:00:00Z and there are no `saved` lines." - the old check notes carry only a date, no times, so the backfill is date-only.
+- Skipped #6 (`reviews/picture-try-log-medium.md`): "Tests cover only picture-log.ps1." - test coverage of the step scripts is out of scope for this slice.
+
+#### For CLAUDE.md
+
+- `create-dino-story` illustrators log every picture try through `tools/dino/picture-log.ps1` (via `gemini-step.ps1 save/collect/refused`, `gemini-take-download.ps1`, and `add` for check and installed events) into `docs/books/<stem>/picture-log.jsonl`, committed with the book's PR; never inside `content/dino/<stem>/`. (Slice 495: docs/plan/slices/495-dino-picture-try-log.md)
+
+#### Not yet verified
+
+- [session] A live illustrator run writes real log lines (`saved`, `check-pass`/`check-fail`, `installed`); the next book's illustrator run proves it, and the coordinator checks the book's `picture-log.jsonl`.
