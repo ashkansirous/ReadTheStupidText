@@ -36,10 +36,10 @@ Today only a free-text "why earlier tries failed" note per page survives (art.md
 - Skipped #7 (`reviews/picture-try-log-check.md`): "docs/books/gol-baghali-cat/picture-log.jsonl, nit. All 57 backfilled lines share one invented time 2026-12-02T00:00:00Z, so ordering by time ties." - the high review settled "no times in the old notes" (same as high #9).
 - Medium #1 was fixed in the check round (check pass #3, `reviews/picture-try-log-check.md`): `refused` only writes the log, so it exits 1 when that write failed; `save` and `collect` still fail open.
 - Check pass 2 (`reviews/picture-try-log-check2.md`, 6 findings read 6/6): #1 fixed (a save with only one of -Stem/-Page prints a LOG WARNING), #3 fixed (SKILL.md documents `refused` exit 1); the rest left as is (below).
-- Skipped #2 (`reviews/picture-try-log-check2.md`): "A successful add swallows picture-log's PromptFile WARNING." - the line is still written with the reason `prompt-unreadable`, which the live page and lessons read.
-- Skipped #4 (`reviews/picture-try-log-check2.md`): "An empty readable -PromptFile overwrites a given -Prompt with ''." - the illustrator passes one or the other, never both.
-- Skipped #5 (`reviews/picture-try-log-check2.md`): "No tests for `refused` exit 1, save without -Stem, or the collect elseif." - test coverage of the step scripts is out of scope for this slice (as medium #6).
-- Skipped #6 (`reviews/picture-try-log-check2.md`): "A temp path with an apostrophe breaks the quoted command string." - test-only, the temp folder on this PC and CI has none.
+- Skipped #2 (`reviews/picture-try-log-check2.md`): "gemini-step.ps1:91, nit. Write-PictureLog shows captured output only on non-zero exit" - the line is still written with the reason `prompt-unreadable`, which the live page and lessons read.
+- Skipped #4 (`reviews/picture-try-log-check2.md`): "tools/dino/picture-log.ps1:85, nit. A readable but empty -PromptFile overwrites a given -Prompt with ''" - the illustrator passes one or the other, never both.
+- Skipped #5 (`reviews/picture-try-log-check2.md`): "picture-log.test.mjs:83, nit. The new relative-path test covers only direct `add`" - test coverage of the step scripts is out of scope for this slice (as medium #6).
+- Skipped #6 (`reviews/picture-try-log-check2.md`): "picture-log.test.mjs:87, nit. Command string single-quotes interpolated paths" - test-only, the temp folder on this PC and CI has none.
 - Skipped #6 (`reviews/picture-try-log-medium.md`): "Tests cover only picture-log.ps1." - test coverage of the step scripts is out of scope for this slice.
 
 #### For CLAUDE.md
