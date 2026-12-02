@@ -67,6 +67,7 @@ Open slices only. Finished slices (448 rows) are in [slices-done](docs/plan/note
 | 469 | Feedback loop 2026-11-27-0154 leftovers (secret-read guard and Play key rotation, bare-label questions, cancel flow on main, parked work only on disk, mirror staging, board step reports, sync-docs reads, VM and Chrome checks, context7 re-checks, Slice 439 token encryption) | planned; nothing built (checked 2026-11-28): items 3-5, 13-15 here; items 1, 2, 6-12 are chore branches in ClaudeSkills and agent-progress-board | | | [469-feedback-loop-2026-11-27-0154-leftovers.md](docs/plan/slices/469-feedback-loop-2026-11-27-0154-leftovers.md) |
 | 472 | Dino and shared: route the two unrouted response-body reads through OpenBodyAsync | planned | | | [472-dino-route-response-body-reads-through-openbodyasync.md](docs/plan/slices/472-dino-route-response-body-reads-through-openbodyasync.md) |
 | 478 | CI uploads to Play's internal track never cancel a submission in review | planned | | | [478-play-ci-never-cancels-review.md](docs/plan/slices/478-play-ci-never-cancels-review.md) |
+| 493 | Desktop test VM: the monthly refresh cleans Windows update leftovers and shrinks the 25 GB disk file | planned | | | [493-desktop-vm-refresh-cleanup.md](docs/plan/slices/493-desktop-vm-refresh-cleanup.md) |
 
 M3 starts with a listening page and waits on the user's listening verdicts. 154 (vowel marks) was dropped on 2026-11-03: store books get Gemini audio from plain text (Slice 246); the Three Little Pigs part (PR #470) stays. Decisions 155-159 (157 reverses 132).
 
