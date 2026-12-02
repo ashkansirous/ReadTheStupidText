@@ -1,7 +1,7 @@
 # Slice 495 — Dino: one log line for every picture try
 **Product:** Dino
 
-*Built 2026-12-02 (not merged); the live illustrator run is not yet verified.* The owner, 2026-12-02 (Golbaghali Kitten, after many redraws): "do we have enough information to look at what went wrong and optimize the illustrator skill so that it changes it prompt so that gemini would not do the same mistake again? I assume we need to know the prompts, the model and what went wrong. anything else?" Approved the same day ("agree with all the suggestions. build it"): from now on each try gets one line in a log for its book.
+*Built 2026-12-02, merged as PR #1509 (c23d15a8f); the live illustrator run is not yet verified.* The owner, 2026-12-02 (Golbaghali Kitten, after many redraws): "do we have enough information to look at what went wrong and optimize the illustrator skill so that it changes it prompt so that gemini would not do the same mistake again? I assume we need to know the prompts, the model and what went wrong. anything else?" Approved the same day ("agree with all the suggestions. build it"): from now on each try gets one line in a log for its book.
 
 **Touches:** `tools/dino/picture-log.ps1` (new), `.claude/skills/create-dino-story/gemini-take-download.ps1`, `.claude/skills/create-dino-story/gemini-step.ps1`, `.claude/skills/create-dino-story/SKILL.md` (a short *Picture log* section), `.claude/agents/dino-story-illustrator.md`, `.claude/agents/dino-story-reviewer.md` (findings returned in a loggable form), `tests/` only if a PowerShell test harness exists for these scripts, this file.
 
@@ -42,7 +42,7 @@ Today only a free-text "why earlier tries failed" note per page survives (art.md
 - Skipped #6 (`reviews/picture-try-log-check2.md`): "picture-log.test.mjs:87, nit. Command string single-quotes interpolated paths" - test-only, the temp folder on this PC and CI has none.
 - Skipped #6 (`reviews/picture-try-log-medium.md`): "Tests cover only picture-log.ps1." - test coverage of the step scripts is out of scope for this slice.
 
-#### For CLAUDE.md
+#### For CLAUDE.md (lifted 2026-12-02)
 
 - `create-dino-story` illustrators log every picture try through `tools/dino/picture-log.ps1` (via `gemini-step.ps1 save/collect/refused`, `gemini-take-download.ps1`, and `add` for check and installed events) into `docs/books/<stem>/picture-log.jsonl`, committed with the book's PR; never inside `content/dino/<stem>/`. (Slice 495: docs/plan/slices/495-dino-picture-try-log.md)
 
