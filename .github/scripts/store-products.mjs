@@ -20,6 +20,10 @@
  *   Google:    DINOREADER_PLAY_SERVICE_ACCOUNT_JSON (the service account's JSON text; it needs the Play Console permission to manage products)
  *   Microsoft: MS_SUBMISSION_TENANT_ID, MS_SUBMISSION_CLIENT_ID, MS_SUBMISSION_CLIENT_SECRET (an Entra app with the Manager role in Partner Center, NOT the Store collections app of the Worker),
  *              MS_STORE_APP_ID (Dino: Kids Books & Stories' Store ID)
+ *   Microsoft, only while Partner Center refuses the add-on list (it does once a subscription add-on exists; Slice 492):
+ *              MICROSOFT_TEMPLATE_ADDON_ID = the Store id of a published book add-on whose submission fields every new book copies (store-products-local.mjs defaults it to 9P7HG6S98TVG, the Goldilocks book add-on);
+ *              MICROSOFT_ADDON_IDS = optional JSON map product id -> Store id for add-ons that already exist, so a run (and --check-prices) can finish them,
+ *              e.g. {"uk.sirous.dinoreader.book.happy_birthday_seagull":"9P5GD121FLXG"}.
  *   PLAY_REGIONS_VERSION (optional, default below) names the Play region table the prices are built against.
  *
  * Coverage (what an API can do, and what is left for the user, printed at the end of every run):
@@ -97,6 +101,8 @@ const HTTP_SERVER_ERROR = 500;
 const APPLE_TERRITORY_MAX_PAGES = 10;
 const APPLE_API_ORIGIN = 'https://api.appstoreconnect.apple.com';
 const HTTP_NOT_FOUND = 404;
+const HTTP_BAD_REQUEST = 400;
+const MS_LIST_NOT_ALLOWED_CODE = 'NotAllowed';
 /** The one shared App Store review screenshot of every book product (Slice 416): a capture of the in-app Store screen. */
 export const REVIEW_SCREENSHOT_PATH = fileURLToPath(new URL('../../tools/dino/iap-review-screenshot.png', import.meta.url));
 const REVIEW_SCREENSHOT_NAME = 'iap-review-screenshot.png';
@@ -518,7 +524,23 @@ export function appleScreenshotCommitBody(screenshotId, bytes, type = 'inAppPurc
 /** The image the review screenshot is made of; a missing file is a clear message for this step, never a crash for the other books. */
 export function readReviewScreenshot(path = REVIEW_SCREENSHOT_PATH) {
     if (!existsSync(path)) throw new Error(`review screenshot: ${path} does not exist; capture the in-app Store screen there first (Slice 416)`);
-    return readFileSync(path);
+    const bytes = readFileSync(path);
+    const problem = reviewScreenshotSizeProblem(bytes);
+    if (problem !== null) throw new Error(`review screenshot: ${path} ${problem}`);
+    return bytes;
+}
+
+/** iPhone screenshot sizes (portrait, width x height) the App Store accepts for an in-app purchase review screenshot; the landscape swap is accepted too. 1080x2400 (an Android capture) is refused by Apple (Slice 492). */
+export const REVIEW_SCREENSHOT_SIZES = ['640x1136', '750x1334', '828x1792', '1125x2436', '1170x2532', '1179x2556', '1206x2622', '1242x2208', '1242x2688', '1284x2778', '1290x2796', '1320x2868'];
+const PNG_SIGNATURE = '89504e470d0a1a0a';
+const PNG_HEADER_BYTES = 24;
+
+/** Pure: null when the PNG's size is one Apple accepts; else the reason. */
+export function reviewScreenshotSizeProblem(bytes) {
+    if (bytes.length < PNG_HEADER_BYTES || bytes.subarray(0, 8).toString('hex') !== PNG_SIGNATURE) return 'is not a PNG file';
+    const [width, height] = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+    const accepted = REVIEW_SCREENSHOT_SIZES.some((size) => size === `${width}x${height}` || size === `${height}x${width}`);
+    return accepted ? null : `is ${width}x${height}; Apple accepts only ${REVIEW_SCREENSHOT_SIZES.join(', ')} (Slice 492)`;
 }
 
 /** PUTs one upload operation Apple handed out: its method, headers and the byte range it names. */
@@ -738,32 +760,48 @@ export function microsoftNextUrl(link) {
     return url.href;
 }
 
+/** Pure: true for the answer Partner Center gives to the add-on list once a subscription add-on exists (Slice 492): HTTP 400 `NotAllowed`, "API does not support in-app-product type: Subscription". */
+export function isAddOnListUnsupported(response) {
+    return response?.status === HTTP_BAD_REQUEST && response.json?.code === MS_LIST_NOT_ALLOWED_CODE;
+}
+
 async function microsoftExistingIds(token) {
-    const ids = new Set();
-    let next = `${MS_API}/inappproducts?top=100`;
-    while (next) {
-        const page = must(await microsoftRequest(token, 'GET', next), 'list add-ons');
-        addOnProductIds(page).forEach((id) => ids.add(id));
-        next = microsoftNextUrl(page['@nextLink']);
-    }
-    return ids;
+    return existingIdsOf(await microsoftAddOnMap(token)); // one list helper, so a refusal on any page is handled the same way (Slice 492)
+}
+
+/** Pure: the product ids of an add-on map as a Set that keeps the map's `listUnavailable` flag, so a refused or cut-short list is never read as a complete one (Slice 492 review #2). */
+export function existingIdsOf(addOns) {
+    return Object.assign(new Set(addOns.keys()), { listUnavailable: addOns.listUnavailable === true });
+}
+
+/** Pure: true when a 409 answer says the add-on already exists (`already exists` or `InvalidState` in its code or message); any other 409 is something else (Slice 492). */
+export function isAlreadyExistsConflict(response) {
+    return /already exists?|InvalidState/i.test(JSON.stringify(response?.json ?? ''));
+}
+
+function conflictWithoutList(response) {
+    if (isAlreadyExistsConflict(response)) return Outcome.Exists; // no list to check against (Slice 492): only an already-exists answer means the add-on is there
+    throw new Error(`create add-on: 409 ${JSON.stringify(response.json ?? '')}`); // Microsoft's own words; it may be a Partner Center feature the submission API does not support
 }
 
 /**
  * Creates one add-on unless the list already holds its product id. A 409 on the create is read once more against a fresh list (review #2: if the list's field did not match the first time, the add-on
  * is still found by its product id); only when it is still absent is the 409 reported as an unsupported Partner Center feature.
  */
-export async function createMicrosoftProduct(token, book, existing, storeAppId, { request = microsoftRequest, list = microsoftExistingIds } = {}) {
+export async function createMicrosoftProduct(token, book, existing, storeAppId, { request = microsoftRequest, list = microsoftExistingIds, listUnavailable = false, onCreated = () => {} } = {}) {
     const wanted = normalProductId(book.productId);
     if (existing.has(wanted)) return Outcome.Exists;
     if (book.kind === 'subscription') throw new Error(`${book.productId}: the submission API has no subscription add-on type; create it by hand in Partner Center (Slice 454)`);
     const response = await request(token, 'POST', `${MS_API}/inappproducts`, microsoftAddOnBody(book, storeAppId));
+    if (response.status === HTTP_CONFLICT && listUnavailable) return conflictWithoutList(response);
     if (response.status === HTTP_CONFLICT) {
         const fresh = await list(token);
         if (fresh.has(wanted)) return Outcome.Exists;
+        if (fresh.listUnavailable) return conflictWithoutList(response); // the re-check list was refused or cut short: behave as in no-list mode (review #2)
         throw new Error('create add-on: 409, the add-on or the app uses a Partner Center feature the submission API does not support');
     }
     must(response, 'create add-on');
+    onCreated(response.json?.id);
     return Outcome.Created;
 }
 
@@ -857,11 +895,13 @@ export function microsoftPriceProblem(live) {
 }
 
 /** Map of normalised product id -> add-on id, in the order Partner Center lists them (the order is not documented and not relied on). */
-async function microsoftAddOnMap(token, request = microsoftRequest) {
+export async function microsoftAddOnMap(token, request = microsoftRequest) {
     const ids = new Map();
     let next = `${MS_API}/inappproducts?top=100`;
     while (next) {
-        const page = must(await request(token, 'GET', next), 'list add-ons');
+        const response = await request(token, 'GET', next);
+        if (isAddOnListUnsupported(response)) return Object.assign(ids, { listUnavailable: true }); // Slice 492: no list; callers use the create answer and a given template id. Ids read on earlier pages stay.
+        const page = must(response, 'list add-ons');
         (page?.value ?? []).filter((addOn) => typeof addOn.productId === 'string').forEach((addOn) => ids.set(normalProductId(addOn.productId), addOn.id));
         next = microsoftNextUrl(page?.['@nextLink']);
     }
@@ -938,6 +978,50 @@ export async function completeMicrosoftBook(token, book, addOnId, { request, tem
     return { outcome: Outcome.Completed, message: `committed, now ${status}; certification takes hours, read the price later with --check-prices; ${where}` };
 }
 
+/** Pure: what to do by hand when the list is refused and the add-on already exists, so its Store id cannot be found by product id (Slice 492). */
+export function microsoftUnknownIdMessage(book, storeAppId) {
+    return `${book.productId}: Partner Center refuses the add-on list and the add-on already exists, so its id cannot be found. Open https://partner.microsoft.com/en-us/dashboard/products/${storeAppId}/overview, open the add-on, and set it by hand: price tier 1012 (USD 0.99), en-us listing, Durable.`;
+}
+
+/** Pure: the add-on WAS created but the answer gave no usable Store id and the list is refused; a rerun with its id in `MICROSOFT_ADDON_IDS` finishes it (Slice 492 review #1). */
+export function microsoftCreatedIdMissingMessage(book, storeAppId) {
+    return `${book.productId}: the add-on WAS created, but Microsoft's answer gave no Store id and the add-on list is refused. Open https://partner.microsoft.com/en-us/dashboard/products/${storeAppId}/addons , open the new add-on; the Store id is the last part of its link. Rerun with MICROSOFT_ADDON_IDS='{"${book.productId}":"<Store id>"}' and the run skips the create and finishes it.`;
+}
+
+/** Pure: the add-on map the template is read from. With no list, `MICROSOFT_TEMPLATE_ADDON_ID` (the Store id of any published book add-on) stands in for it. */
+export function microsoftTemplateMap(addOns, env = process.env) {
+    const id = env.MICROSOFT_TEMPLATE_ADDON_ID?.trim();
+    if (!addOns.listUnavailable || !id) return addOns;
+    return new Map([...addOns, [`${PACKAGE_NAME}.book.template-from-env`, id]]);
+}
+
+/** Pure: the Store ids given in `MICROSOFT_ADDON_IDS` (JSON map of product id -> Store id) as a map keyed by normalised product id; empty when unset. The error never carries the value. */
+export function microsoftKnownIds(env = process.env) {
+    const text = env.MICROSOFT_ADDON_IDS?.trim();
+    if (!text) return new Map();
+    let parsed;
+    try {
+        parsed = JSON.parse(text);
+    } catch {
+        // no-fallback: an unreadable value is reported at once, never ignored
+        throw new Error('MICROSOFT_ADDON_IDS is not valid JSON; expected {"<product id>": "<Store id>"}');
+    }
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('MICROSOFT_ADDON_IDS must be a JSON object of product id -> Store id');
+    return new Map(Object.entries(parsed).filter(([, id]) => typeof id === 'string' && id !== '').map(([productId, id]) => [normalProductId(productId), id]));
+}
+
+/** Pure: with the list refused, the add-on map plus the Store ids given in `MICROSOFT_ADDON_IDS`; with a list, the map as it is. */
+export function withKnownIds(addOns, env = process.env) {
+    if (!addOns.listUnavailable) return addOns;
+    return Object.assign(new Map([...addOns, ...microsoftKnownIds(env)]), { listUnavailable: true });
+}
+
+/** Pure: true when a published-book template can be found before a shell is made: a listed book add-on other than the one in hand, or `MICROSOFT_TEMPLATE_ADDON_ID` when the list is refused. */
+export function hasMicrosoftTemplateSource(addOns, productId, env = process.env) {
+    const bookPrefix = `${PACKAGE_NAME}.book.`;
+    return [...microsoftTemplateMap(addOns, env).keys()].some((key) => key.startsWith(bookPrefix) && key !== normalProductId(productId));
+}
+
 /** Pure: `fn` that runs once; every later call gets the first call's promise. A rejected run is forgotten (review #4), so one failed read does not fail every later book the same way. */
 export function memoisedOnce(fn) {
     let promise;
@@ -955,12 +1039,21 @@ export async function createMicrosoftBook(token, book, session, options = {}) {
     const { sleep = realSleep, log = console.log } = options;
     session.rateBudget ??= { waited: 0 }; // one 30-minute budget of 429 waits for the whole run
     const request = options.request ?? retryingMicrosoft(microsoftRequest, { log, budget: session.rateBudget });
-    session.addOns ??= await microsoftAddOnMap(token, request);
-    const shell = await createMicrosoftProduct(token, book, new Set(session.addOns.keys()), session.storeAppId, { request, list: async (t) => new Set((await microsoftAddOnMap(t, request)).keys()) });
-    if (shell === Outcome.Created) session.addOns = await microsoftAddOnMap(token, request);
-    const addOnId = session.addOns.get(normalProductId(book.productId));
-    if (addOnId === undefined) throw new Error('the add-on was created but is not in the add-on list yet; rerun');
-    session.template ??= memoisedOnce(() => microsoftTemplate(token, session.addOns, request, book.productId)); // read once per run; the template is a published add-on, never the book in hand
+    const env = options.env ?? process.env;
+    session.addOns ??= withKnownIds(await microsoftAddOnMap(token, request), env);
+    const listUnavailable = session.addOns.listUnavailable === true;
+    if (listUnavailable) log('    Microsoft will not list add-ons (a subscription add-on exists); carrying on without the list (Slice 492)');
+    const wanted = normalProductId(book.productId);
+    if (!session.addOns.has(wanted) && !hasMicrosoftTemplateSource(session.addOns, book.productId, env)) throw new Error(`${book.productId}: no published book add-on to copy the submission fields from${listUnavailable ? '; set MICROSOFT_TEMPLATE_ADDON_ID to the Store id of one' : ''}. Nothing was created.`); // before the shell, so a run never makes one it cannot finish
+    const shell = await createMicrosoftProduct(token, book, new Set(session.addOns.keys()), session.storeAppId, {
+        request, listUnavailable, onCreated: (id) => { if (id) log(`    created add-on ${book.productId}, Store id ${id}`); if (listUnavailable && id) session.addOns.set(wanted, id); },
+        list: async (t) => existingIdsOf(await microsoftAddOnMap(t, request)),
+    });
+    if (shell === Outcome.Created && !listUnavailable) session.addOns = await microsoftAddOnMap(token, request);
+    const addOnId = session.addOns.get(wanted);
+    if (addOnId === undefined && listUnavailable && shell === Outcome.Created) throw new Error(microsoftCreatedIdMissingMessage(book, session.storeAppId));
+    if (addOnId === undefined) throw new Error(listUnavailable ? microsoftUnknownIdMessage(book, session.storeAppId) : 'the add-on was created but is not in the add-on list yet; rerun');
+    session.template ??= memoisedOnce(() => microsoftTemplate(token, microsoftTemplateMap(session.addOns, env), request, book.productId)); // read once per run; the template is a published add-on, never the book in hand
     const done = await completeMicrosoftBook(token, book, addOnId, { request, template: session.template, sleep, log });
     return { outcome: shell === Outcome.Created ? Outcome.Created : done.outcome, message: done.message };
 }
@@ -973,7 +1066,8 @@ export async function checkMicrosoftPrices(books, addOns, fetchCatalog = fetchCa
     const results = [];
     for (const book of books) {
         const id = addOns.get(normalProductId(book.productId));
-        results.push({ book, storeId: id, ...(await priceProblemOf(id, fetchCatalog, sleep)) });
+        if (id === undefined && addOns.listUnavailable) results.push({ book, storeId: undefined, problem: null, unreadable: null, unknownId: true }); // the list is refused, so a missing id is not a missing add-on (Slice 492)
+        else results.push({ book, storeId: id, unknownId: false, ...(await priceProblemOf(id, fetchCatalog, sleep)) });
     }
     return results;
 }
@@ -1895,10 +1989,12 @@ function priceLabel(problem, unreadable) {
 
 /** `--check-prices`: read-only. Lists the add-ons, reads each book's public catalog price and prints one line per book; sets the exit code on any price that is not USD 0.99. */
 async function runPriceCheck(books) {
-    const addOns = await microsoftAddOnMap(await microsoftToken(), retryingMicrosoft(microsoftRequest, { log: console.log }));
+    const addOns = withKnownIds(await microsoftAddOnMap(await microsoftToken(), retryingMicrosoft(microsoftRequest, { log: console.log })));
     const results = await checkMicrosoftPrices(books, addOns);
-    for (const { book, storeId, problem, unreadable } of results) console.log(`  ${priceLabel(problem, unreadable)}: ${book.productId} (${storeId ?? 'no add-on'})${problem === null && unreadable === null ? ` USD ${PRICE_USD}` : `: ${problem ?? unreadable}`}`);
-    if (results.some((result) => result.problem !== null || result.unreadable !== null)) process.exitCode = 1; // an unreadable catalog is not a wrong price, but the check did not pass either
+    const unknown = results.filter((result) => result.unknownId);
+    if (unknown.length > 0) console.log(`  NOT CHECKED: Partner Center refuses the add-on list (a subscription add-on exists), so these books' Store ids are unknown: ${unknown.map((result) => result.book.productId).join(', ')}. Give them in MICROSOFT_ADDON_IDS as JSON {"<product id>": "<Store id>"}.`);
+    for (const { book, storeId, problem, unreadable } of results.filter((result) => !result.unknownId)) console.log(`  ${priceLabel(problem, unreadable)}: ${book.productId} (${storeId ?? 'no add-on'})${problem === null && unreadable === null ? ` USD ${PRICE_USD}` : `: ${problem ?? unreadable}`}`);
+    if (results.some((result) => result.unknownId || result.problem !== null || result.unreadable !== null)) process.exitCode = 1; // an unreadable catalog is not a wrong price, nor is an unknown id, but the check did not pass either
 }
 
 /** True when this module is the script node was started with; real paths are compared so a drive-letter case, slashes or a junction do not make `main` silently skip. */
