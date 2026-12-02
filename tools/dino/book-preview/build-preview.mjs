@@ -5,8 +5,8 @@
 // Pictures are copied under a content-hash name, so a rebuild leaves unchanged ones alone and prints only the new ones
 // (`changedPictures`): the republish uploads index.html, data.json and those. Prints one JSON line. Exit 1 when the book has no story.md.
 // changedPictures = pictures the page names that published.json does not list yet. published.json is written only by
-//   node tools/dino/book-preview/build-preview.mjs --mark-published <folder>
-// which the caller runs AFTER the Artifact publish succeeded; a failed publish leaves it alone, so the next build lists them again.
+//   node tools/dino/book-preview/build-preview.mjs --mark-published <folder> --pictures <changedPictures joined by commas>
+// (exactly the list the build printed and the publish sent; nothing else is marked) which the caller runs AFTER the Artifact publish succeeded; a failed publish leaves it alone, so the next build lists them again.
 // One writer at a time per book: build, publish and --mark-published run under `gemini-lock.ps1 Take <owner> -Lock <stem>-preview` (its own lock, not the Chrome/clipboard/Downloads one).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,10 +38,23 @@ function newestOf(files) {
   return found.length ? found.sort((a, b) => b.time - a.time)[0].file : '';
 }
 
-function workCandidates(workDir, name) {
+function workFolders(workDir) {
   if (!workDir || !fs.existsSync(workDir)) return [];
-  const folders = [workDir, ...fs.readdirSync(workDir, { withFileTypes: true }).filter(e => e.isDirectory() && e.name !== 'previous').map(e => path.join(workDir, e.name))];
-  return folders.flatMap(folder => [`${name}${SMALL_SUFFIX}`, `cand-${name}${SMALL_SUFFIX}`].map(file => path.join(folder, file)));
+  return [workDir, ...fs.readdirSync(workDir, { withFileTypes: true }).filter(e => e.isDirectory() && e.name !== 'previous').map(e => path.join(workDir, e.name))];
+}
+
+function workCandidates(workDir, name) {
+  return workFolders(workDir).flatMap(folder => [`${name}${SMALL_SUFFIX}`, `cand-${name}${SMALL_SUFFIX}`].map(file => path.join(folder, file)));
+}
+
+// `kept` is logged relative to the saved picture's folder (`tries/<page>-try<n>.jpg`; an older log holds an absolute path), so it is
+// looked up beside the recorded `file`, then in the working folder and its sub-folders; the first one that exists wins.
+function keptPaths(entry, workDir) {
+  const kept = entry.kept;
+  if (!kept) return [];
+  if (path.isAbsolute(kept)) return [kept];
+  const folders = [entry.file ? path.dirname(entry.file) : '', ...workFolders(workDir)].filter(Boolean);
+  return [folders.map(folder => path.join(folder, kept)).find(file => exists(file) || exists(smallOf(file))) || path.join(workDir || '.', kept)];
 }
 
 function bookPicture(bookDir, id) {
@@ -54,11 +67,12 @@ function bookPicture(bookDir, id) {
 // to another try's; the page's current picture, when its own file is gone (a passed picture is renamed to <page>.jpg), falls back
 // to the newest small copy in the working folder, then the book's installed picture.
 export function findPictureFile({ id, entry, strict, workDir, bookDir }) {
-  const recorded = entry ? [entry.kept, entry.fileReused ? '' : entry.file].filter(Boolean) : [];
+  const recorded = entry ? [...keptPaths(entry, workDir), entry.fileReused ? '' : entry.file].filter(Boolean) : [];
   const own = recorded.flatMap(file => [smallOf(file), file]).find(exists);
   if (own) return own;
-  // A try that recorded its own path, now gone from disk, shows no picture: never another try's copy under this try's status.
-  if (strict || (entry && (entry.fileReused || recorded.length))) return '';
+  // An earlier try (strict) whose own copy is gone shows no picture: never another try's copy under this try's status.
+  // The page's current picture falls through to the working folder and the book when its own file is gone.
+  if (strict) return '';
   return newestOf(workCandidates(workDir, id)) || (exists(bookPicture(bookDir, id)) ? bookPicture(bookDir, id) : '');
 }
 
@@ -80,12 +94,15 @@ function publishPicture(file, outDir, used) {
 // What the Artifact already holds: written only by markPublished, after the caller's publish succeeded.
 const publishedPictures = outDir => new Set(readJson(path.join(outDir, PUBLISHED_FILE), { pictures: [] }).pictures);
 
-// Records every picture data.json names as published. Call it only after the Artifact publish returned success.
-export function markPublished(outDir) {
-  const data = readJson(path.join(outDir, DATA_FILE), null);
-  if (!data) throw new Error(`no ${DATA_FILE} in ${outDir}`);
+// Records exactly the pictures the publish sent (the `changedPictures` the build printed). Call it only after the Artifact publish
+// returned success. A name that is not a picture file of this folder is refused, so a typo or another folder's list marks nothing.
+export function markPublished(outDir, pictures) {
+  if (!Array.isArray(pictures)) throw new Error('pass the pictures the publish sent (--pictures <name>,<name>)');
   const names = new Set(publishedPictures(outDir));
-  for (const page of data.pages) for (const p of [page.picture, ...page.tries.map(t => t.picture)]) if (p) names.add(p.name);
+  for (const name of pictures) {
+    if (!exists(path.join(outDir, name)) || path.posix.dirname(name) !== PICS_DIR) throw new Error(`${name} is not a picture of ${outDir}`);
+    names.add(name);
+  }
   writeAtomic(path.join(outDir, PUBLISHED_FILE), JSON.stringify({ pictures: [...names].sort() }));
   return { published: names.size };
 }
@@ -123,13 +140,13 @@ function parseArgs(argv) {
   return args;
 }
 
-function runMarkPublished(out) {
-  try { console.log(JSON.stringify(markPublished(path.resolve(out)))); } catch (error) { console.error(`build-preview: ${error.message}`); process.exit(1); }
+function runMarkPublished(out, pictures) {
+  try { console.log(JSON.stringify(markPublished(path.resolve(out), pictures === undefined ? undefined : pictures.split(',').filter(Boolean)))); } catch (error) { console.error(`build-preview: ${error.message}`); process.exit(1); }
 }
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
-  if (args['mark-published']) return runMarkPublished(args['mark-published']);
+  if (args['mark-published']) return runMarkPublished(args['mark-published'], args.pictures);
   if (!args.stem || !args.out) { console.error('usage: build-preview.mjs --stem <stem> --out <folder> [--work <folder>] [--book <folder>] [--log <file>] [--title <text>]'); process.exit(1); }
   const bookDir = path.resolve(args.book || path.join(REPO, 'content', 'dino', args.stem));
   const logFile = path.resolve(args.log || path.join(REPO, 'docs', 'books', args.stem, 'picture-log.jsonl'));

@@ -79,7 +79,7 @@ test('build: pictures copied once under a hash name, only new ones listed, data.
   const second = buildPreview(args);
   assert.deepEqual(second.changedPictures, first.changedPictures);   // nothing was reported published yet
   assert.equal(second.version, first.version);
-  markPublished(b.out);
+  markPublished(b.out, first.changedPictures);
   assert.deepEqual(buildPreview(args).changedPictures, []);
   fs.writeFileSync(path.join(b.work, 'r1', 'cand-1.small.jpg'), 'newer');
   assert.equal(buildPreview(args).changedPictures.length, 1);
@@ -91,13 +91,30 @@ test('Slice 496 #6: a failed publish (no mark) lists the pictures again; only a 
   const first = buildPreview(args);
   assert.equal(first.changedPictures.length >= 2, true);
   assert.deepEqual(buildPreview(args).changedPictures, first.changedPictures);
-  markPublished(b.out);
+  markPublished(b.out, first.changedPictures);
   assert.deepEqual(buildPreview(args).changedPictures, []);
   fs.writeFileSync(path.join(b.book, 'cover.jpg'), 'new-cover');
-  assert.equal(buildPreview(args).changedPictures.length, 1);
-  const cli = spawnSync('node', [SCRIPT, '--mark-published', b.out], { encoding: 'utf8' });
+  const second = buildPreview(args);
+  assert.equal(second.changedPictures.length, 1);
+  const cli = spawnSync('node', [SCRIPT, '--mark-published', b.out, '--pictures', second.changedPictures.join(',')], { encoding: 'utf8' });
   assert.equal(cli.status, 0, cli.stderr);
   assert.deepEqual(buildPreview(args).changedPictures, []);
+});
+
+test('Slice 496 review #6: --mark-published marks only the pictures the publish sent; a build in between stays unpublished', () => {
+  const b = makeBook();
+  const args = { stem: 'demo', bookDir: b.book, workDir: '', logFile: b.log, outDir: b.out };
+  const sent = buildPreview(args).changedPictures;
+  fs.writeFileSync(path.join(b.book, 'cover.jpg'), 'cover-built-after-the-publish');
+  const later = buildPreview(args).changedPictures.filter(name => !sent.includes(name));
+  assert.equal(later.length, 1);
+  markPublished(b.out, sent);
+  assert.deepEqual(buildPreview(args).changedPictures, later);
+  assert.throws(() => markPublished(b.out), /--pictures/);
+  assert.throws(() => markPublished(b.out, ['pics/nope.jpg']), /not a picture/);
+  assert.throws(() => markPublished(b.out, ['data.json']), /not a picture/);
+  const bare = spawnSync('node', [SCRIPT, '--mark-published', b.out], { encoding: 'utf8' });
+  assert.equal(bare.status, 1);
 });
 
 test('Slice 496 #3: $-patterns in the story, a reason or the title stay literal; every title marker is filled', () => {
@@ -173,14 +190,46 @@ test('Slice 496 review #4: accept 2 then a stale reject of try 1 keeps try 2; ac
   assert.equal(groupTries(noTry, '11').length, 1);
 });
 
-test('Slice 496 review #6: a try whose recorded copy is gone shows no picture, not the working folder\'s newest', () => {
+test('Slice 496 review #6: an earlier try whose recorded copy is gone shows no picture, not the working folder\'s newest', () => {
   const b = makeBook();
   fs.writeFileSync(path.join(b.work, 'r1', 'cand-1.small.jpg'), 'other-try-picture');
   const gone = path.join(b.work, 'r1', 'tries', '1-try1.jpg');
-  fs.writeFileSync(b.log, logLine(1, 1, 'saved', { kept: gone }) + '\n');
+  fs.writeFileSync(b.log, [logLine(1, 1, 'saved', { kept: gone }), logLine(1, 2, 'saved')].join('\n') + '\n');
   buildPreview({ stem: 'demo', bookDir: b.book, workDir: b.work, logFile: b.log, outDir: b.out });
   const page = JSON.parse(fs.readFileSync(path.join(b.out, 'data.json'), 'utf8')).pages.find(p => p.id === '1');
-  assert.equal(page.picture, null);
+  assert.equal(page.tries[0].picture, null);
+});
+
+test('Slice 496 check #1: the current picture whose own file is gone falls back to the working folder, then the installed picture', () => {
+  const b = makeBook();
+  const gone = path.join(b.work, 'r1', 'tries', '1-try1.jpg');
+  fs.writeFileSync(b.log, logLine(1, 1, 'saved', { kept: gone, file: path.join(b.work, 'r1', 'cand-1.jpg') }) + '\n');
+  const args = { stem: 'demo', bookDir: b.book, workDir: b.work, logFile: b.log, outDir: b.out };
+  const shown = () => {
+    buildPreview(args);
+    const page = JSON.parse(fs.readFileSync(path.join(b.out, 'data.json'), 'utf8')).pages.find(p => p.id === '1');
+    return page.picture ? fs.readFileSync(path.join(b.out, page.picture.name), 'utf8') : null;
+  };
+  assert.equal(shown(), 'page1-bytes');
+  fs.writeFileSync(path.join(b.work, 'r1', 'cand-1.small.jpg'), 'working-copy');
+  assert.equal(shown(), 'working-copy');
+});
+
+test('Slice 496 check #3: a relative `kept` (tries/<name>) is found beside the saved file, and in the working folder after a move', () => {
+  const b = makeBook();
+  const tries = path.join(b.work, 'r1', 'tries');
+  fs.mkdirSync(tries, { recursive: true });
+  fs.writeFileSync(path.join(tries, '1-try1.small.jpg'), 'relative-copy');
+  const args = { stem: 'demo', bookDir: b.book, workDir: b.work, logFile: b.log, outDir: b.out };
+  const shown = () => {
+    buildPreview(args);
+    const page = JSON.parse(fs.readFileSync(path.join(b.out, 'data.json'), 'utf8')).pages.find(p => p.id === '1');
+    return fs.readFileSync(path.join(b.out, page.tries[0].picture.name), 'utf8');
+  };
+  fs.writeFileSync(b.log, logLine(1, 1, 'saved', { kept: 'tries/1-try1.jpg', file: path.join(b.work, 'r1', 'cand-1.jpg') }) + '\n');
+  assert.equal(shown(), 'relative-copy');
+  fs.writeFileSync(b.log, logLine(1, 1, 'saved', { kept: 'tries/1-try1.jpg', file: 'C:/old-machine/work/r1/cand-1.jpg' }) + '\n');
+  assert.equal(shown(), 'relative-copy');
 });
 
 test('a script tag in the story text cannot close the inline data', () => {

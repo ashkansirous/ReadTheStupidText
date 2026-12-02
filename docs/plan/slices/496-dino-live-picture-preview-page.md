@@ -45,10 +45,12 @@ On 2026-12-02 the owner had to say in chat that page 11 (failed by the checker) 
 
 - `D:/ReadTheStupidText-worktrees/reviews/s496-high.md` (11 findings, all fixed)
 - `D:/ReadTheStupidText-worktrees/reviews/s496-medium.md` (8 findings, all fixed)
+- `D:/ReadTheStupidText-worktrees/reviews/s496-check.md` (6 findings, 4 fixed, 2 skipped)
+- `D:/ReadTheStupidText-worktrees/reviews/s496-check2.md` (4 findings, all skipped with reasons)
 
 #### From review
 
-*Skipped:* no findings skipped.
+*Skipped:* #4 and #5 of `s496-check.md` (below).
 
 - Fixed #1 (`reviews/s496-high.md`): the page no longer re-renders on focusout; a rebuild waits while a note is focused or a pointer is down.
 - Fixed #2: `gemini-take-download.ps1 -From <file>` installs a copy of a saved local picture (accepted-page guard, `previous/` backup, small copy); SKILL.md installs the log row's `kept` file with it and writes the `art.md` row only after the install succeeded.
@@ -69,6 +71,16 @@ On 2026-12-02 the owner had to say in chat that page 11 (failed by the checker) 
 - Fixed #6 (`reviews/s496-medium.md`): a try that recorded its own path, now gone, shows no picture (no fallback to the working folder or book); test added.
 - Fixed #7 (`reviews/s496-medium.md`): the page shows only clicks Claude has not handled yet, so no stale "You rejected this" beside Accept; ignored clicks (set `handled`) disappear.
 - Fixed #8 (`reviews/s496-medium.md`): SKILL.md ignores an accept of the try already accepted or installed, and moves an existing accepted row for the page to `## Withdrawn acceptances` before installing another try.
+- Fixed #1 (`reviews/s496-check.md`): `findPictureFile` returns '' only for an earlier (strict) try; the page's current picture whose own file is gone falls through to the working folder, then the installed picture; test added (the older "gone copy" test now checks the earlier try).
+- Fixed #2 (`reviews/s496-check.md`): `picture-log.ps1` removes the pending copy (`Remove-PendingCopy`) in the `finally` of `Add-Line` and when the copy itself fails; test with an unwritable log.
+- Fixed #3 (`reviews/s496-check.md`): `kept` is logged as `tries/<page>-try<n>.jpg`, relative to the saved picture's folder; the builder looks beside the recorded `file`, then in the working folder and its sub-folders (an older absolute `kept` still works); SKILL.md says where to find it; tests added.
+- Skipped #4 (`reviews/s496-check.md`): "Test uses os.tmpdir() while script uses [System.IO.Path]::GetTempPath(); can differ (TEMP vs TMP, TMPDIR) and fail spuriously." - test-only; both resolve to the same %TEMP% on this machine, and the tests pass.
+- Skipped #5 (`reviews/s496-check.md`): "Different -Lock names that sanitize to the same string share one lock file; the 10-minute stale window only holds if long publishes Touch, nothing enforces or warns." - the lock names are fixed `<stem>-preview` strings, and every caller Touches during long publishes per SKILL.md.
+- Fixed #6 (`reviews/s496-check.md`): `--mark-published <folder> --pictures <changedPictures>` marks only the pictures the publish sent (refuses a name that is not a `pics/` file of the folder, and a call with no list); SKILL.md and the illustrator agent pass the list; tests added.
+- Skipped #1 (`reviews/s496-check2.md`): "tools/dino/book-preview/build-preview.mjs:87, important (narrow). The page's current try, when it is an older try" - needs a log row with no `kept` copy; every try logged from this slice on keeps its own `tries/<page>-try<n>.jpg`, so only logs written before it can hit it. Watch for it on the first real book (*Not yet verified*).
+- Skipped #2 (`reviews/s496-check2.md`): "tools/dino/picture-log.ps1:100, nit. Save-TryCopy renames the copy to tries/<page>-try<n>.jpg before the log line is appended" - an orphaned copy in the working folder is harmless (never shown without a log row) and the next try of that number overwrites it.
+- Skipped #3 (`reviews/s496-check2.md`): "tools/dino/book-preview/build-preview.mjs:142, nit. --mark-published reads strict pairs" - SKILL.md and the illustrator agent already skip the call when the changed list is empty.
+- Skipped #4 (`reviews/s496-check2.md`): "tools/dino/book-preview/build-preview.mjs:54, nit. A relative kept is searched in every working sub-folder" - needs a stale `file` plus the same page and try number in another group's folder; groups split pages, so the names don't repeat.
 
 #### For CLAUDE.md
 

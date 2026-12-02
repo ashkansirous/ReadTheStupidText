@@ -97,7 +97,11 @@ function Copy-TryAside {
     if (Test-Path -LiteralPath $small -PathType Leaf) { Copy-Item -LiteralPath $small -Destination (Join-Path $folder "$temp.small.jpg") -Force; $aside.HasSmall = $true }
     return $aside
   }
-  catch { Write-Host "picture-log: NOTE no kept copy of this try (the log line has no kept): $($_.Exception.Message)"; return $null }
+  catch {
+    if ($aside) { Remove-PendingCopy $aside }
+    Write-Host "picture-log: NOTE no kept copy of this try (the log line has no kept): $($_.Exception.Message)"
+    return $null
+  }
 }
 
 function Save-TryCopy($aside, [int]$tryNumber) {
@@ -107,7 +111,7 @@ function Save-TryCopy($aside, [int]$tryNumber) {
     $kept = Join-Path $aside.Folder ($name + $aside.Ext)
     Move-Item -LiteralPath (Join-Path $aside.Folder ($aside.Temp + $aside.Ext)) -Destination $kept -Force
     if ($aside.HasSmall) { Move-Item -LiteralPath (Join-Path $aside.Folder "$($aside.Temp).small.jpg") -Destination (Join-Path $aside.Folder "$name.small.jpg") -Force }
-    return $kept
+    return "tries/$name$($aside.Ext)"   # relative to the saved picture's folder, so the log survives a moved checkout (Slice 496 review)
   }
   catch { Write-Host "picture-log: NOTE no kept copy of this try (the log line has no kept): $($_.Exception.Message)"; return '' }
 }
@@ -166,7 +170,17 @@ function Add-Line {
     finally { $stream.Dispose() }
     Write-Host "LOGGED $Stem page $Page try $tryNumber $Event"
   }
-  finally { if ($held) { $mutex.ReleaseMutex() }; $mutex.Dispose() }
+  finally {
+    if ($held) { $mutex.ReleaseMutex() }
+    $mutex.Dispose()
+    Remove-PendingCopy $aside
+  }
+}
+
+# A pending copy not consumed by Save-TryCopy (the lock timed out, or the line was never written) must not stay in tries/.
+function Remove-PendingCopy($aside) {
+  if (-not $aside) { return }
+  Get-ChildItem -LiteralPath $aside.Folder -Filter "$($aside.Temp)*" -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 }
 
 function Show-Page {
