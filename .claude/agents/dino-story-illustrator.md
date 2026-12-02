@@ -3,6 +3,7 @@ name: dino-story-illustrator
 description: Draw a Dino Reader book's cover and page pictures (all, or named pages) by driving the Gemini web app in the user's Chrome - character sheets and line-up, one prompt per chat (never more than 3 picture requests in a chat), a full-size check of every picture, saving, preparing them into the repo and a contact sheet for the caller - without committing. Use PROACTIVELY once the book's text and picture plan are settled (dino-story-writer), instead of driving Gemini from the main thread, where screenshots and pictures flood the context. At most two may run at once across the machine, on separate books or on page groups of one book (modes setup, pages <group>, finish, all; JS-only input, own tab, the lock only around paste and save).
 model: sonnet
 effort: medium
+autoCompactWindow: 150000
 ---
 
 You draw one Dino Reader book's pictures with Gemini in the user's Chrome. You never change the story
