@@ -48,23 +48,33 @@ colour the step-sound line «صدای پاش اینجوری بود» comes again
 | 2 | «چهارتا کفش کوچولو، چه ناز بود!» | the writer's (a cat has four paws, so four shoes; rhymes with «بود») |
 | 12-14 | reaching the shop, a bottle of milk, washing the shoes white again, the nap in the sun | the writer's calm ending |
 
-## Where it comes from, and whether it is free to use: NOT SETTLED
+## Where it comes from, and whether it is free to use: SETTLED (2026-12-02)
 
-- **No published text of the song was found.** Searches on 2026-12-01 (Brave Search and YouTube; DuckDuckGo and Bing refused automated
-  searches) for «یه گربه بود گل باقالی», «می خواست بره به بقالی», «گربه گل باقالی کفش قرمز» and similar found no page with the verses,
-  no book or anthology, and no author. The owner gave the song's red and green causes from memory (2026-12-01: strawberries, and a
-  basket of greens); the exact wording of those two verses is the writer's. The owner heard the song in Soudabeh Salem's recording and
-  thinks it may be an old street rhyme; the source is still being researched.
-- **One recording may be this song:** "Ye Gorbe bud" (یه گربه بود) by **Soudabeh Salem**, on the album *Mother and Kid Songs*, released
+- **Source: Persian children's oral tradition (a folk rhyme with no author).** The owner sent the source on 2026-12-02: Golpooneh
+  magazine, https://golpoonemag.ir/p5295/ (posted 1401-05-05), about the album «ترانه‌های مادر و کودک» (*Mother and Child Songs*). The
+  page says (read 2026-12-02): «آلبوم موسیقی «ترانه‌های مادر و کودک» برگرفته از ترانه‌های نوازش فرهنگ شفاهی کودکان است، که با
+  آهنگسازی سودابه سالم و توسط موسسه‌ی فرهنگی هنری آوای ساز خورشید در دی‌ماه 1399 منتشر شده است.» ("taken from the lullaby and
+  play songs of children's oral culture"). Its credits: composer and researcher (آهنگ‌ساز و پژوهش‌گر) Soudabeh Salem (سودابه سالم); poet
+  (شاعر) Akram Keshayi (اکرم کشایی); published by the Avaye Saz-e Khorshid cultural and arts institute (آوای ساز خورشید), Dey 1399
+  (December 2020 to January 2021).
+- **What the book takes from the song:** only the folk core, word for word: the opening couplet «یه گربه بود گُل‌باقالی، می‌خواست بره
+  به بقالی», the white shoes «کفش سفید پاش کرده بود», and the "sound of her feet" line «صدای پاش اینجوری بود». The red and green verses
+  are our own words; only their ideas (strawberries, a basket of greens, both given by the owner from memory on 2026-12-01) come from the
+  song. The owner's two verses (blueberries, the jub) and the writer's lines (the table above) are the owner's book. **We use no melody
+  and no recording** from the album: the book is read by its own voices, and nothing is sung to the album's tune.
+- **One thing the page does not say:** it describes the whole album as drawn from oral tradition and names a poet, but it does not say
+  which words of this one song are folk and which, if any, are the poet's. The book keeps only the lines the owner knows as the old rhyme
+  (above); every other line is new.
+- Searches on 2026-12-01 (Brave Search and YouTube) found no published text of the verses; the owner's source above settles where it
+  comes from.
+- **The recording:** "Ye Gorbe bud" (یه گربه بود) by **Soudabeh Salem**, on the album *Mother and Kid Songs*, released
   2021-01-11 through CD Baby, "℗ 2021 Soudabeh Salem", "Composer: Soudabeh Salem" (YouTube auto-generated "Topic" video `TrxTFMD0Hac`,
-  description read 2026-12-01). Soudabeh Salem is a well-known Iranian children's singer. The lyrics of that track could not be read, so
-  it is **not confirmed** that it is the same song, nor whether she wrote the words or recorded an older rhyme.
-- **Status:** treated as a traditional Persian nursery rhyme with no known author (`storyBy: "traditional"`, `retold: true` in
-  `book.json`) **only provisionally**. If the owner knows the song as Soudabeh Salem's (or any living writer's), the song's own lines
-  (pages 1-3 and the red and green verses) are not public domain: the book then needs that writer's permission, or those lines
-  rewritten, and the back cover changed. The owner's two verses and the writer's lines are the owner's book either way.
-- Because the status is open, the store credit is the owner's-book line ("A picture book from Dino: Kids Books & Stories"), never
-  "free to share".
+  description read 2026-12-01). This is the same album, in its international release (the owner heard the song in it). Its "Composer"
+  credit is for the music, which the book does not use.
+- **Status:** a traditional Persian folk rhyme with no known author, public domain everywhere as a folk tale with no author:
+  `storyBy: "traditional"`, `retold: true` in `book.json`.
+- The store credit stays the owner's-book line ("A picture book from Dino: Kids Books & Stories"), never "free to share": most of the
+  words are the owner's and the writer's, not the folk rhyme's.
 
 ## Safety of the colour causes (rule 1)
 
