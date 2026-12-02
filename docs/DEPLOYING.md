@@ -59,7 +59,9 @@ Dashboard settings for Workers Builds (Workers & Pages -> `readthestupidtext` ->
 Settings -> Builds):
 
 - Git repository: `ashkansirous/ReadTheStupidText`, production branch `main`.
-- Build command: empty. Deploy command: `npx wrangler deploy`. Root directory: `/`.
+- Build command: empty. Deploy command: `npx wrangler deploy`. Root directory: `/`. The CRLF check on `site/`
+  (`node worker/check-site-eol.mjs`) still runs on every `wrangler deploy`, Workers Builds included, because both
+  wrangler configs carry it as `build.command` (Slice 501).
 - **Build watch paths** (include): `worker/**`, `site/**`, `wrangler.jsonc`,
   `package.json`, `package-lock.json`. A push that only touches `src/**` or the
   other docs does not trigger a build.
@@ -124,7 +126,7 @@ deploy attaches the domain, which takes seconds; HTTPS answered within ~10 s.
    `/privacy`, `/privacy.html` return 200 with the security headers; `/nope` returns 404.
 2. **Switch the hostname.** Delete the `readthestupidtext` CNAME in the Cloudflare
    dashboard (DNS → Records), then immediately run `npm run deploy` (= the CRLF check +
-   `npx wrangler deploy`, real config), which attaches the custom domain. Verify
+   `npx wrangler deploy`, real config; wrangler runs the same check again through `build.command`), which attaches the custom domain. Verify
    `https://readthestupidtext.sirous.uk/` and `/privacy.html`: the response has a
    `cf-ray` header and no `server: GitHub.com`, and the bodies are byte-identical to the
    Pages copies. Compare against the committed LF blobs on `origin/main`, **not** the
@@ -227,4 +229,4 @@ A linked home that holds a Dino subscription plays the paid books; the Worker as
 
 ## Deploying from Windows
 
-A Windows checkout with `core.autocrlf=true` writes `site/` with CRLF line endings, which would upload different bytes than git (and than Workers Builds on Linux). `npm run deploy` runs `worker/check-site-eol.mjs` first and refuses; fix with `git -c core.autocrlf=false checkout -- site/`.
+A Windows checkout with `core.autocrlf=true` writes `site/` with CRLF line endings, which would upload different bytes than git (and than Workers Builds on Linux). `npm run deploy` runs `worker/check-site-eol.mjs` first and refuses, and every plain `wrangler deploy` (Workers Builds included) runs it too through `build.command` in both wrangler configs; fix with `git -c core.autocrlf=false checkout -- site/`.

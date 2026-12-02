@@ -14,7 +14,7 @@ and the back cover need a new picture.
 
 The Persian children's song «یه گربه بود گل باقالی»: a patchy cat walks to the grocer's; her white shoes turn red, then green; after each
 colour the step-sound line comes again. The owner added two verses: blueberries turn the shoes blue, then a jub (street water channel) makes
-them wet and the step sound becomes «شالاپ شالاپ». For little ones: very simple words, lots of repetition, a song that **both the narrator
+them wet and the step sound becomes «شَلَپ شَلَپ شَلَپ». For little ones: very simple words, lots of repetition, a song that **both the narrator
 and the cat sing**, rhyming in every language, and the question-and-answer game ("What colour did her shoes turn? Blue!") kept for kids to
 shout along. The Farsi is the source; the English is a rhyming translation of it.
 
@@ -27,7 +27,7 @@ the narrator and can only be re-voiced as **one** character with an `as` line en
 an English speech verb (`src/Dino/DinoReader.Core/EnglishRules.cs`), and a tag on its own line before the quote is attributed to that
 speaker (Love from Seagull Island's speaker-first format, PR #1493; this book's `dump-sentences` gives every quote to Golbaghali).
 
-So the song goes **call and answer**: the narrator sings the verse and the sound of her feet («تَق تَق», on the wet page «شالاپ شالاپ»);
+So the song goes **call and answer**: the narrator sings the verse and the sound of her feet («تَق تَق», on the wet pages «شَلَپ شَلَپ شَلَپ»);
 then, on the refrain pages, the tag "Golbaghali sang:" stands on its own line and the cat sings her love line for her shoes (owner,
 2026-12-02). The cat never sings the step sound. She also sings her own line on pages 1 and 12. Farsi
 reads «گُل‌باقالی خوند: «...»» with no ‖ entries (no dialogue line needs a join: `speaker-first-lines` wrote 0, `check-speaker-first`
@@ -36,11 +36,17 @@ passes).
 **For the voice pass:** the narrator's style and the cat's direction should ask for a gentle, sing-song nursery-rhyme delivery (sung, not
 read), the same tune on every refrain.
 
-## Refrains (identical every time, only the colour changes)
+## Refrains (the song line repeats with the colour; the shoe-sound line varies by page as listed below)
 
-- Narrator, pages 3, 5, 7, 9, 13: "And this was the sound of her feet on the street: tap-tap, tap-tap!" / «صدای پاش اینجوری بود: تَق تَق، تَق تَق!»
-- Narrator, page 11 (wet shoes, the owner's line): "And this was the sound of her feet on the street: splish-splash!" / «صدای پاش اینجوری
-  بود: شالاپ شالاپ!»
+- The shoe sound (owner, 2026-12-02, after hearing the Farsi audio): the first time says "this is how it sounded", later times "it went"; the
+  wet shoes change the sound, and the shoes are still wet after the wash. Each wording is its own English sentence, because translations are matched
+  sentence by sentence.
+  - Narrator, page 3: "And this was the sound of her feet on the street: tap, tap, tap!" / «صدای پاش این‌جوری بود: تَق تَق تَق!»
+  - Narrator, pages 5, 7, 9: "And her feet on the street went: tap, tap, tap!" / «صدای پاش می‌اومد: تَق تَق تَق!»
+  - Narrator, page 11 (just got wet): "And now her feet on the street went like this: squish, squish, squish!" / «صدای پاش این‌جوری شد: شَلَپ شَلَپ شَلَپ!»
+  - Narrator, page 13 (still wet from the wash): "And her feet on the street went: squish, squish, squish!" / «صدای پاش می‌اومد: شَلَپ شَلَپ شَلَپ!»
+- Farsi only (owner, 2026-12-02): after the colour on pages 4, 6, 8 (not 10) the narrator adds «ناراحت شد؟ نه! گریه کرد؟ نه!»; after "white
+  again" on page 13 (the wash page) «خوشحال شد؟ بَـــله! خندید؟ بَـــله!»; the last purr is «خُرخُر، خُرخُر، خُرخُر.»
 - Cat, every refrain page: "Golbaghali sang:" / «گُل‌باقالی خوند:», then the shoes of that moment: "My white shoes! I love them so!"
   «کفش سفیدم! دوسش دارم!» (pages 3 and 13), "My red shoes! ..." «کفش قرمزم! دوسش دارم!» (5), "My green shoes! ..." «کفش سبزم! دوسش دارم!»
   (7), "My blue shoes! ..." «کفشم آبیه! دوسش دارم!» (9, the owner's wording), "My wet shoes! ..." «کفش خیس من! دوسش دارم!» (11, the owner's wording «کفش خیس
@@ -52,7 +58,7 @@ read), the same tune on every refrain.
   echoes it (ریز/قرمز and تمیز/سبز on a z, بلوبری/آبی).
 
 Rhymes: English alley/Golbaghali, door/before (page 1), neat/feet, feet/street, street/no/toe, doo/new (page 13), row/slow; the cat's "I love them so!" answers "oh no!/toe" and "slow". Farsi: باقالی/بقالی (song), داد/شاد (page 1), بود/بود (song, and page 2's
-«چه ناز بود»), آب/شالاپ (owner's verse), صابون/اولشون (page 13), آفتاب/خواب (page 14). No ALL-CAPS anywhere.
+«چه ناز بود»), آب/شَلَپ (owner's verse), صابون/اولشون (page 13), آفتاب/خواب (page 14). No ALL-CAPS anywhere.
 
 ## Gentle story (rule 1, Decision 130)
 
@@ -77,7 +83,7 @@ never speak, so they are not in `characters` or `cast`.
 
 ## Names in the Farsi (glossary, `docs/books/fa-glossary.md`)
 
-Golbaghali is «گُل‌باقالی» (Gol-bāghāli) on every page; the sound «تَق» carries its vowel mark (tagh). «شالاپ»، «بقالی»، «سفیدم» and «دوسش دارم» are plain, as
+Golbaghali is «گُل‌باقالی» (Gol-bāghāli) on every page; the sound «تَق» carries its vowel mark (tagh), and so does «شَلَپ» (shalap). «بقالی»، «سفیدم» and «دوسش دارم» are plain, as
 the owner wrote them. Titles (owner, 2026-12-01): English "Golbaghali Kitten" (`book.json` `title`); Farsi «یه گربه بود گُل‌باقالی» (the song's
 first line), ages 2-5. `titles.json` is written with the other 13 translations, after `text-approved`; the Farsi title goes in it then.
 

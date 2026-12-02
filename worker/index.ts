@@ -30,6 +30,7 @@ import { createSubscriptionSource } from "./entitlements/subscription";
 import type { SubscriptionSource } from "./entitlements/subscription";
 import type { EntitlementEnv } from "./entitlements/types";
 import { handleBookLink, isBookLinkPath } from "./book-links";
+import { LEGACY_REDIRECT_STATUS, legacyHostRedirect } from "./legacy-host-redirect.mjs";
 import { handleSonos, isSonosPath } from "./sonos";
 import { handleSonosReporting, isSonosReportingPath } from "./sonos-reporting";
 import { handleAlexa, isAlexaPath } from "./alexa";
@@ -198,6 +199,9 @@ function serveStats(request: Request, url: URL, env: StatsEnv, site: ResolvedSit
 async function serveAsset(request: Request, env: Env & StatsEnv & NinjalogEnv, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   if (isHiddenDinoPath(url.hostname, url.pathname)) return new Response("Not found", { status: 404 });
+  // Slice 501: the old Dino host's home and download pages moved to elinsoft.co.uk/dino (permanent); everything else there keeps serving.
+  const moved = legacyHostRedirect(url.hostname, url.pathname);
+  if (moved !== null) return Response.redirect(moved, LEGACY_REDIRECT_STATUS);
   const redirect = canonicalRedirect(url.hostname, url.pathname, url.search);
   if (redirect !== null) return Response.redirect(new URL(redirect, url).toString(), 302);
   const site = resolveSite(url.hostname, url.pathname);

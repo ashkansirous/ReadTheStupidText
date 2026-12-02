@@ -5,7 +5,7 @@ Golbaghali sang:
 ---
 She put on white shoes, so shiny and neat. Four little shoes on four little feet!
 ---
-And this was the sound of her feet on the street: tap-tap, tap-tap!
+And this was the sound of her feet on the street: tap, tap, tap!
 
 Golbaghali sang:
 "My white shoes! I love them so!"
@@ -14,7 +14,7 @@ As she was walking along, her feet went into the strawberries by the shed!
 
 What colour did her shoes turn? Red!
 ---
-And this was the sound of her feet on the street: tap-tap, tap-tap!
+And her feet on the street went: tap, tap, tap!
 
 Golbaghali sang:
 "My red shoes! I love them so!"
@@ -23,7 +23,7 @@ As she was walking along, her feet went into a basket of the freshest greens you
 
 What colour did her shoes turn? Green!
 ---
-And this was the sound of her feet on the street: tap-tap, tap-tap!
+And her feet on the street went: tap, tap, tap!
 
 Golbaghali sang:
 "My green shoes! I love them so!"
@@ -32,7 +32,7 @@ As she was walking along, her feet went into a big bowl of blueberries, all fres
 
 What colour did her shoes turn? Blue!
 ---
-And this was the sound of her feet on the street: tap-tap, tap-tap!
+And her feet on the street went: tap, tap, tap!
 
 Golbaghali sang:
 "My blue shoes! I love them so!"
@@ -41,7 +41,7 @@ As she was walking along, her feet went into the stream by the street, oh no!
 
 Her shoes got all wet, from heel to toe!
 ---
-And this was the sound of her feet on the street: splish-splash!
+And now her feet on the street went like this: squish, squish, squish!
 
 Golbaghali sang:
 "My wet shoes! I love them so!"
@@ -53,7 +53,7 @@ Golbaghali sang:
 ---
 Back home, she gave her shoes a scrub in the tub. Rub-a-dub-dub, rub-a-dub-doo! Now all four were white again, as good as new!
 
-And this was the sound of her feet on the street: tap-tap, tap-tap!
+And her feet on the street went: squish, squish, squish!
 
 Golbaghali sang:
 "My white shoes! I love them so!"
