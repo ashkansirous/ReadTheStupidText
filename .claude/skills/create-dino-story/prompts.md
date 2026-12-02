@@ -34,45 +34,47 @@ bottom 32% is calm scene (<grass, flowers, floor or water>) with no character or
 never a plain empty strip. <SIZE>
 ```
 
-## Back cover (Slice 359)
+## Back cover (Slice 359; full scene, owner 2026-12-02)
 
-One picture per book, no words in it; the reader lays the credits over its middle. Paste the line-up. The user
-liked three styles (2026-11-13): **bedtime** (fits a story's end; Lion and Mouse uses it), **frame** (funny) and
-**picnic**. Pick the one that fits the book; the user says if they want other options.
+One picture per book, no words in it; the reader lays the credits over its middle. Paste the line-up and the
+book's place sheet. **The back cover is a whole picture, never half a picture** (owner, 2026-12-02, Golbaghali
+Kitten: "the image should not be half! it should have a proper background"): a real place from the book fills it
+edge to edge (a house, a wall, a door, a tree, a window, a room), with no empty sky, plain wash or faded half.
+The credits need a calm middle, not an empty one: the middle third is quiet background (a house wall, a big tree
+trunk, a hillside, a tablecloth), never a character and never busy detail. The characters are small and sit in a
+corner or along one edge. The user liked three moods (2026-11-13): **bedtime** (fits a story's end), **frame**
+(funny) and **picnic**; pick the one that fits the book, always as a full scene.
 
 ```
-The pasted picture is the cast of a children's picture book: keep the characters exactly as shown. <Name 1:
-look, what they wear and do NOT wear>, <Name 2: ...>. Draw a single back-cover picture for the end of the book.
-<STYLE> Portrait 3:4. Exactly <k> characters, each appearing once, no other animals or people, normal numbers of
-arms, hands, legs and paws. Nobody is hurt; no teeth showing. No text, letters, numbers, words, signs or writing
-anywhere. IMPORTANT LAYOUT: the whole middle of the picture (roughly the central 40 to 60 percent of the height,
-full width) must be calm, open and empty of characters and detail, because text will be laid over it. Put the
-characters and details only around the edges as described. <SCENE> <SIZE>
+The pasted pictures are the cast and a place from a children's picture book: keep them exactly as shown.
+<Name 1: look, what they wear and do NOT wear>, <Name 2: ...>. Draw a new picture-book illustration for the
+back cover of the book. <STYLE> Portrait 3:4. Exactly <k> characters, each appearing once, no other animals or
+people, normal numbers of arms, hands, legs and paws. Nobody is hurt; no teeth showing. No text, letters,
+numbers, words, signs or writing anywhere. IMPORTANT LAYOUT: a full, finished scene that fills the whole picture
+from edge to edge, with real background everywhere (no empty sky, no plain wash, no faded or blank area). The
+middle third of the picture is calm, simple background such as a plain house wall or a big tree, with no
+character and no small busy detail, because text will be laid over it. The characters are small and only in a
+corner or along one edge, as described. <SCENE> <SIZE>
 ```
 
-`<SCENE>`, one of (Lion and Mouse wording; swap in the book's characters, place and props):
+`<SCENE>`, one of (swap in the book's characters, place and props):
 
-- **Bedtime:** Scene: night time, an epilogue. The top two thirds of the picture is a calm deep-blue night sky
-  with a few small soft stars and a pale crescent moon near the top corner, and the whole middle stays quiet and
-  open. At the bottom edge, in soft dim grass under moonlight, the Lion is curled up asleep with his eyes closed
-  and a peaceful smile, his crown resting beside his head, and the tiny Mouse is snuggled asleep in his mane. Both
-  fully inside the bottom fifth of the picture.
-- **Frame:** Scene: a gentle daytime frame, an epilogue by the river. Two slim trees stand at the left and right
-  edges of the picture, and the old soft brown rope fishing net from the story (big square holes, hanging loosely
-  like a hammock, no hooks, no floats) hangs between their upper branches across the very top edge like a garland,
-  with some rope draped down the sides. The Lion peeks in cheerfully from the left edge, half behind a tree, and
-  the Mouse peeks in from the right edge, half behind the other tree, both smiling at the viewer. A little river
-  grass and flowers along the bottom edge. The whole middle of the picture is plain soft pale sky-and-meadow wash,
-  quiet and open.
-- **Picnic:** Scene: a warm sunny afternoon, an epilogue after the story. At the very bottom edge of the picture
-  Lion and Mouse sit together on a red-and-white checked picnic blanket in the soft golden grass, sharing a small
-  pile of red strawberries; the Mouse holds one berry and laughs, the Lion smiles with a berry on his paw. Their
-  whole bodies stay inside the bottom fifth of the picture, with nothing cut off. Above them the whole middle and
-  top of the picture is plain soft pale blue sky with just a faint watercolour wash and one or two tiny faint
-  clouds, no characters.
+- **Bedtime:** Scene: the evening after, an epilogue in the book's home place. The house (wall, door, window, a
+  small tree or vine) fills the picture, the paving or grass runs to the bottom edge, and a soft dusk sky with a
+  few small stars and a pale crescent moon shows only above the roof, never more than the top quarter. The
+  characters are asleep, curled up small in the bottom-left or bottom-right corner, wholly inside the bottom
+  fifth.
+- **Frame:** Scene: a gentle daytime frame, an epilogue in the book's main outdoor place. Two trees stand at the
+  left and right edges with a prop from the story hanging between their branches across the top; a meadow,
+  riverbank or garden fills the space between them down to the bottom edge, its middle a calm stretch of grass
+  or water. The characters peek in from the left and right edges, half behind the trees.
+- **Picnic:** Scene: a warm afternoon, an epilogue after the story. A garden, hillside or courtyard from the book
+  fills the picture, a tree or a wall behind; at the very bottom edge the characters sit small on a checked
+  picnic blanket sharing a treat, wholly inside the bottom fifth.
 
 Four-legged animals stay on four legs (a "walking away" sample had the Lion upright on two legs). The bottom-strip
-rule (prompt 32%, check 27%) does not apply to a back cover; its open area is the middle.
+rule (prompt 32%, check 27%) does not apply to a back cover. **Check on the small copy:** no blank sky, wash or
+faded area covers more than about a quarter of the picture, and no character is in the middle third.
 
 ## Page
 
