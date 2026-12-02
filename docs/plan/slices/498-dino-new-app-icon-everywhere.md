@@ -1,7 +1,7 @@
 # Slice 498 — Dino: the new app icon everywhere (app, stores, site, promo media)
 **Product:** Dino
 
-*Planned 2026-12-02. Built on branch feat/498-dino-new-icon (PR #1515, not merged); items 7 (videos) and 9 are open, see Outstanding / Watch and Not yet verified at the end.* The owner: "I want to change all the places I used the old logo. in the app store, google play, windows partners, my own website, the apps logo, the pages in the app that has the logo and basically anything else that used the old one. this should be top priority cause if I dont update it firts, when I run all waves later, it would build my teasars and youtube videos with the old icon and all work will go to shit".
+*Planned 2026-12-02. Items 1-8 merged as PR #1515 (bf5f9cb79); the preview videos were re-run 2026-12-02 (Watch done); item 9 (stores) is open, prepared only, waiting on the owner's own go.* The owner: "I want to change all the places I used the old logo. in the app store, google play, windows partners, my own website, the apps logo, the pages in the app that has the logo and basically anything else that used the old one. this should be top priority cause if I dont update it firts, when I run all waves later, it would build my teasars and youtube videos with the old icon and all work will go to shit".
 
 **Top priority:** the next wave builds this before any promo or YouTube slice. Slices 435 and 473 carry `**Starts after:** Slice 498`.
 
@@ -67,7 +67,7 @@ High pass (`review-high.md`) and medium pass (`review-medium.md`), both at the w
 
 ## Outstanding / Watch
 
-- **Watch (iPhone/iPad preview videos):** After PR #1515 merges, run `gh workflow run store-screenshots.yml -f media=clips` so the iPhone/iPad preview videos (`store/index.html`, the `variants/ipad.html` end card) show the new icon; check them with media-review.
+- **Watch (iPhone/iPad preview videos): done 2026-12-02.** The clips were re-run with the new icon and both previews rendered (`iphone-preview.mp4` 886x1920, 20 s, 27.9 MB; `ipad-preview.mp4` 1600x1200, 20 s, 27.9 MB). media-review passed both: the new icon shows in the header (about 6.7 s and 13-16 s) and on the end card (16-20 s), no old "Book hug" tile, 0 black frames. The renders are local and gitignored (`tools/dino/promo/store/out/`); nothing was committed.
 - **Side finding (not this slice's work):** On the VM, the Dino run against the Slice 498 branch MSIX failed `dino-onboarding-keys` ("Dino Reader window did not open (waited 30 s)") and the 10 checks after it; `dino-window` passed. Cause not known: check whether origin/main's MSIX fails the same way (Slice 391 fixed this check once before). Log: `D:\ReadTheStupidText-worktrees\reviews\498-vm\vm.log`.
 - Item 9 (stores) stays open: its store lines are written after the merge, prepared only, pushed only when the owner asks in that turn (store-publishing rule).
 
