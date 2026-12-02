@@ -82,7 +82,8 @@ function Assert-Owner { if (-not $Owner) { Stop-Step 'FAILED: -Owner is required
 # Slice 495: one picture-log line for this try. Fails open: any error is one LOG WARNING line, never a failed save.
 function Write-PictureLog([string]$event, [string]$file = '', [string]$pageOverride = '') {
   $pageToLog = if ($pageOverride) { $pageOverride } else { $Page }
-  if (-not $Stem -or -not $pageToLog) { Write-Host "LOG NOTE: no picture-log line written (-Stem and -Page are both needed; add the $event line with picture-log.ps1)"; return $false }
+  if (-not $Stem -and -not $pageToLog) { return $false }   # silent: a save without -Stem/-Page keeps its old output; collect prints its own note
+  if (-not $Stem -or -not $pageToLog) { Write-Host 'LOG WARNING: give both -Stem and -Page to log this try; nothing was logged'; return $false }
   try {
     $root = (Resolve-Path (Join-Path $here '..\..\..')).Path   # this checkout, never the caller's folder
     $fields = @{ Stem = $Stem; Page = $pageToLog; Event = $event; Group = $Group; Account = $Account; Model = $Model; Chat = $Chat
@@ -98,7 +99,8 @@ function Write-PictureLog([string]$event, [string]$file = '', [string]$pageOverr
 function Invoke-Refused {
   if (-not $Stem -or -not $Page) { Stop-Step 'FAILED: -Stem and -Page are required' }
   $logged = Write-PictureLog 'refused'
-  Stop-Step $(if ($logged) { "REFUSED logged for $Stem page $Page" } else { "REFUSED NOT logged for $Stem page $Page (see the LOG WARNING line)" }) 0
+  if ($logged) { Stop-Step "REFUSED logged for $Stem page $Page" 0 }
+  Stop-Step "REFUSED NOT logged for $Stem page $Page (see the LOG WARNING line)" 1
 }
 
 function Test-Usage {
@@ -188,7 +190,7 @@ function Invoke-Collect {
   $pageList = @($Page -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })   # collect: one page per picture, or one page for all
   $pageMismatch = $pageList.Count -gt 1 -and $pageList.Count -ne $sizes.Count
   if ($pageMismatch) { Write-Host "LOG NOTE: -Page lists $($pageList.Count) pages for $($sizes.Count) pictures, so nothing is logged for this collect; add each saved line with picture-log.ps1" }
-  if (-not ($Stem -and $pageList.Count)) { Write-Host 'LOG NOTE: collect with no -Stem and -Page writes no picture-log lines; the illustrator adds each saved line with picture-log.ps1' }
+  elseif (-not ($Stem -and $pageList.Count)) { Write-Host 'LOG NOTE: collect with no -Stem and -Page writes no picture-log lines; the illustrator adds each saved line with picture-log.ps1' }
   try {
     for ($i = 0; $i -lt $sizes.Count; $i++) {
       $target = "$Path-$($i + 1).jpg"

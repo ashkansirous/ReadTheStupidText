@@ -71,6 +71,28 @@ test('an unreadable -PromptFile still logs the line, with an empty prompt and a 
   assert.equal(row.reason, 'r; prompt-unreadable');
 });
 
+test('an unreadable -PromptFile keeps the -Prompt that was given', { skip }, () => {
+  const root = newRoot();
+  const added = run(root, 'add', ['-Page', '3', '-Event', 'saved', '-Prompt', 'given text', '-PromptFile', path.join(root, 'missing.txt')]);
+  assert.equal(added.status, 0, added.stdout + added.stderr);
+  const [row] = rows(root);
+  assert.equal(row.prompt, 'given text');
+  assert.equal(row.reason, 'prompt-unreadable');
+});
+
+test('a relative -PromptFile is resolved against the PowerShell location after Set-Location', { skip }, () => {
+  const root = newRoot();
+  const folder = path.join(root, 'work');
+  fs.mkdirSync(folder);
+  fs.writeFileSync(path.join(folder, 'p.txt'), 'from the file');
+  const command = `Set-Location -LiteralPath '${folder}'; & '${SCRIPT}' add -Stem demo -Root '${root}' -Page 3 -Event saved -PromptFile p.txt`;
+  const added = spawnSync('pwsh', ['-NoProfile', '-Command', command], { encoding: 'utf8' });
+  assert.equal(added.status, 0, added.stdout + added.stderr);
+  const [row] = rows(root);
+  assert.equal(row.prompt, 'from the file');
+  assert.equal(row.reason, '');
+});
+
 test('a non-numeric or missing try on an old line is skipped for numbering with a warning', { skip }, () => {
   const root = newRoot();
   fs.mkdirSync(path.dirname(logPath(root)), { recursive: true });

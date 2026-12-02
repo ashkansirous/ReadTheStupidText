@@ -83,11 +83,14 @@ function New-LogLine([int]$tryNumber) {
   $sent = $Prompt
   $why = $Reason
   if ($PromptFile) {
-    try { $sent = [System.IO.File]::ReadAllText($PromptFile, $utf8) }
+    try {
+      # A relative path means relative to PowerShell's location, not the .NET process folder.
+      $promptPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($PromptFile)
+      $sent = [System.IO.File]::ReadAllText($promptPath, $utf8)
+    }
     catch {
-      $sent = ''
       $why = (@($Reason, 'prompt-unreadable') | Where-Object { $_ }) -join '; '
-      Write-Host "picture-log: WARNING could not read -PromptFile '$PromptFile', logged with an empty prompt: $($_.Exception.Message)"
+      Write-Host "picture-log: WARNING could not read -PromptFile '$PromptFile', logged with the -Prompt given (empty if none): $($_.Exception.Message)"
     }
   }
   $files = @($Attachments -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })

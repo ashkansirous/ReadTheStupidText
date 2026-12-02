@@ -24,15 +24,22 @@ Today only a free-text "why earlier tries failed" note per page survives (art.md
 - JSON lines, not Markdown: Slice 497 reads thousands of tries, and a script, not a person, writes them.
 - No old prompts are dug out of Gemini's chat history (owner's approved answer: "the log plus the old notes"); Slice 497's first run reads the 14 books' existing check notes instead.
 
-*Changed while building:* `gemini-step.ps1` also got a `refused` verb (a refusal is logged with Gemini's reply in `reason`). Nothing is logged at send: a prompt sent in a chat that dies before `save` or `refused` leaves no trace. The reviewer agent ends its report with a `passed:` line, counted inside its 15-line cap. `.claude/skills/create-dino-story/picture-log.test.mjs` holds 47 node tests for `picture-log.ps1`. The `gol-baghali-cat` backfill is 57 lines from its `r*/checks.md` rows plus today's owner decisions.
+*Changed while building:* `gemini-step.ps1` also got a `refused` verb (a refusal is logged with Gemini's reply in `reason`). Nothing is logged at send: a prompt sent in a chat that dies before `save` or `refused` leaves no trace. The reviewer agent ends its report with a `passed:` line, counted inside its 15-line cap. `.claude/skills/create-dino-story/picture-log.test.mjs` holds 9 node tests for `picture-log.ps1`. The `gol-baghali-cat` backfill is 57 lines from its `r*/checks.md` rows plus today's owner decisions.
 
-*From review:* high pass (picture-try-log-high.md, 10 findings read 10/10): 9 fixed, one left as is (below). Medium pass (picture-try-log-medium.md, 8 findings read 8/8): 5 fixed, three left as is (below).
+*From review:* high pass (picture-try-log-high.md, 10 findings read 10/10): 9 fixed, one left as is (below). Medium pass (picture-try-log-medium.md, 8 findings read 8/8): 6 fixed (#1 in the check round), two left as is (below). Check pass (picture-try-log-check.md, 7 findings read 7/7): 5 fixed, two left as is (below).
 
 #### From review
 
 - Skipped #9 (`reviews/picture-try-log-high.md`): "The backfill gives all 57 lines the same invented time" - reconstructed: the old check notes carry only a date, so the backfill is date-only (same reason as medium #3).
-- Skipped #1 (`reviews/picture-try-log-medium.md`): "`refused` exits 0 even when the log write fails (Invoke-Refused prints REFUSED NOT logged via Stop-Step code 0)." - the slice fails open: a failed log write never fails the illustrator step.
 - Skipped #3 (`reviews/picture-try-log-medium.md`): "docs/books/gol-baghali-cat/picture-log.jsonl:1, low. All 57 backfilled lines share the fake time 2026-12-02T00:00:00Z and there are no `saved` lines." - the old check notes carry only a date, no times, so the backfill is date-only.
+- Skipped #6 (`reviews/picture-try-log-check.md`): "gemini-step.ps1:82 and gemini-take-download.ps1, nit. Write-PictureLog is duplicated; Invoke-Collect is over 30 lines." - style only, no behaviour fault.
+- Skipped #7 (`reviews/picture-try-log-check.md`): "docs/books/gol-baghali-cat/picture-log.jsonl, nit. All 57 backfilled lines share one invented time 2026-12-02T00:00:00Z, so ordering by time ties." - the high review settled "no times in the old notes" (same as high #9).
+- Medium #1 was fixed in the check round (check pass #3, `reviews/picture-try-log-check.md`): `refused` only writes the log, so it exits 1 when that write failed; `save` and `collect` still fail open.
+- Check pass 2 (`reviews/picture-try-log-check2.md`, 6 findings read 6/6): #1 fixed (a save with only one of -Stem/-Page prints a LOG WARNING), #3 fixed (SKILL.md documents `refused` exit 1); the rest left as is (below).
+- Skipped #2 (`reviews/picture-try-log-check2.md`): "A successful add swallows picture-log's PromptFile WARNING." - the line is still written with the reason `prompt-unreadable`, which the live page and lessons read.
+- Skipped #4 (`reviews/picture-try-log-check2.md`): "An empty readable -PromptFile overwrites a given -Prompt with ''." - the illustrator passes one or the other, never both.
+- Skipped #5 (`reviews/picture-try-log-check2.md`): "No tests for `refused` exit 1, save without -Stem, or the collect elseif." - test coverage of the step scripts is out of scope for this slice (as medium #6).
+- Skipped #6 (`reviews/picture-try-log-check2.md`): "A temp path with an apostrophe breaks the quoted command string." - test-only, the temp folder on this PC and CI has none.
 - Skipped #6 (`reviews/picture-try-log-medium.md`): "Tests cover only picture-log.ps1." - test coverage of the step scripts is out of scope for this slice.
 
 #### For CLAUDE.md
