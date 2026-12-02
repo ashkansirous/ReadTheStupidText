@@ -21,8 +21,7 @@ Dino Reader also has a
 (never a global `RuntimeIdentifier`; rules in `Platforms/Windows/CLAUDE.md` and `.github/CLAUDE.md`).
 
 **What it is (Batch 10):** a kids' book reader, a second MAUI app sharing `Mobile.Shared` plus Domain/Application on Android and iOS
-(Windows also gets Documents, through Infrastructure); `DinoReader.Core` holds the pure dialogue logic. Icons ("Book hug") live in `docs/design/dino-reader/icons/`: copy, never
-redraw. Screens are the mocks in `docs/design/dino-reader/` (`Dino Reader v2.dc.html` plus one file per later batch; the
+(Windows also gets Documents, through Infrastructure); `DinoReader.Core` holds the pure dialogue logic. Every app icon copy is made by `node tools/dino/icon/make-icons.mjs` from `src/Dino/Branding/dino-icon-full.png` (Slice 498): never hand-edit or redraw one, change the source or the script and re-run it. Screens are the mocks in `docs/design/dino-reader/` (`Dino Reader v2.dc.html` plus one file per later batch; the
 index is that folder's README): read visual values (colours, sizes, copy, layout) from them, never guess, never call
 `DesignSync` for them. (Decisions 72-82, `docs/plan/slices/58-67`)
 

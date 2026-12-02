@@ -49,8 +49,8 @@
     <Application Id="App"
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
-      <!-- Tile and splash art are the ready-made "Book hug" set copied from docs/design/dino-reader/icons/windows
-           (never regenerated); the background is the icon's gradient start colour. -->
+      <!-- Tile and splash art are made by tools/dino/icon/make-icons.mjs from src/Dino/Branding/dino-icon-full.png
+           (never regenerated); the splash background is the fixed SPLASH_BACKGROUND colour in make-icons.mjs, not the icon's gradient start. -->
       <uap:VisualElements
         DisplayName="Dino: Kids Books &amp; Stories"
         Description="Dino: Kids Books &amp; Stories reads picture-book stories aloud with the audio that comes with each book"
