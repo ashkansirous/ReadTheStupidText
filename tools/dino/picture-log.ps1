@@ -22,6 +22,7 @@ param(
   [string]$PromptFile = '',   # the exact text sent, read as UTF-8 (use it for a multi-line prompt)
   [string]$File = '',
   [string]$Reason = '',
+  [string]$ReasonFile = '',   # Slice 496: the reason read as UTF-8 from this file (an owner's note is never put on a command line); wins over -Reason
   [ValidateSet('illustrator', 'reviewer', 'owner', 'coordinator')][string]$By = 'illustrator',
   [string]$Root = '',
   [switch]$Full
@@ -79,7 +80,43 @@ function Get-NextTry([string]$path) {
   return [Math]::Max($highest, 1)
 }
 
-function New-LogLine([int]$tryNumber) {
+# Slice 496: every try of a page is saved at the same path (cand-<page>.jpg), so a `saved` line also keeps this try's own copy of the
+# picture (and its .small.jpg) in a tries/ folder beside it, named with the try number, and logs the copy as `kept`. Fails open: '' and a warning.
+#   The slow copy runs BEFORE the log mutex is taken (to temp names); inside the mutex, once the try number is known, it is only renamed.
+function Copy-TryAside {
+  if ($Event -ne 'saved' -or -not $File) { return $null }
+  try {
+    $source = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($File)
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { Write-Host "picture-log: NOTE no kept copy: $source does not exist"; return $null }
+    $folder = Join-Path ([System.IO.Path]::GetDirectoryName($source)) 'tries'
+    New-Item -ItemType Directory -Force -Path $folder | Out-Null
+    $temp = "$Page-pending-$([guid]::NewGuid().ToString('N'))"
+    $aside = [pscustomobject]@{ Folder = $folder; Ext = [System.IO.Path]::GetExtension($source); Temp = $temp; HasSmall = $false }
+    Copy-Item -LiteralPath $source -Destination (Join-Path $folder ($temp + $aside.Ext)) -Force
+    $small = [System.IO.Path]::ChangeExtension($source, '.small.jpg')
+    if (Test-Path -LiteralPath $small -PathType Leaf) { Copy-Item -LiteralPath $small -Destination (Join-Path $folder "$temp.small.jpg") -Force; $aside.HasSmall = $true }
+    return $aside
+  }
+  catch {
+    if ($aside) { Remove-PendingCopy $aside }
+    Write-Host "picture-log: NOTE no kept copy of this try (the log line has no kept): $($_.Exception.Message)"
+    return $null
+  }
+}
+
+function Save-TryCopy($aside, [int]$tryNumber) {
+  if (-not $aside) { return '' }
+  try {
+    $name = "$Page-try$tryNumber"
+    $kept = Join-Path $aside.Folder ($name + $aside.Ext)
+    Move-Item -LiteralPath (Join-Path $aside.Folder ($aside.Temp + $aside.Ext)) -Destination $kept -Force
+    if ($aside.HasSmall) { Move-Item -LiteralPath (Join-Path $aside.Folder "$($aside.Temp).small.jpg") -Destination (Join-Path $aside.Folder "$name.small.jpg") -Force }
+    return "tries/$name$($aside.Ext)"   # relative to the saved picture's folder, so the log survives a moved checkout (Slice 496 review)
+  }
+  catch { Write-Host "picture-log: NOTE no kept copy of this try (the log line has no kept): $($_.Exception.Message)"; return '' }
+}
+
+function New-LogLine([int]$tryNumber, $aside) {
   $sent = $Prompt
   $why = $Reason
   if ($PromptFile) {
@@ -93,12 +130,18 @@ function New-LogLine([int]$tryNumber) {
       Write-Host "picture-log: WARNING could not read -PromptFile '$PromptFile', logged with the -Prompt given (empty if none): $($_.Exception.Message)"
     }
   }
+  if ($ReasonFile) {
+    try { $why = [System.IO.File]::ReadAllText($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ReasonFile), $utf8).Trim() }
+    catch { Write-Host "picture-log: WARNING could not read -ReasonFile '$ReasonFile', logged with the -Reason given: $($_.Exception.Message)" }
+  }
   $files = @($Attachments -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
   $row = [ordered]@{
     time = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'); stem = $Stem; page = (Get-PageValue $Page); try = $tryNumber
     group = $Group; account = $Account; model = $Model; chat = $Chat; attachments = $files; prompt = $sent
     event = $Event; file = $File; reason = $why; by = $By
   }
+  $kept = Save-TryCopy $aside $tryNumber
+  if ($kept) { $row.kept = $kept }
   ($row | ConvertTo-Json -Compress -Depth 4)
 }
 
@@ -106,13 +149,14 @@ function New-LogLine([int]$tryNumber) {
 function Add-Line {
   $path = Get-LogPath
   New-Item -ItemType Directory -Force -Path ([System.IO.Path]::GetDirectoryName($path)) | Out-Null
+  $aside = Copy-TryAside
   $mutex = New-Object System.Threading.Mutex($false, $lockName)
   $held = $false
   try {
     try { $held = $mutex.WaitOne($lockWaitMilliseconds) } catch [System.Threading.AbandonedMutexException] { $held = $true }
     if (-not $held) { Stop-Log "could not get the log lock in $($lockWaitMilliseconds / 1000) s" }
     $tryNumber = if ($Try -gt 0) { $Try } else { Get-NextTry $path }
-    $bytes = $utf8.GetBytes((New-LogLine $tryNumber) + "`n")
+    $bytes = $utf8.GetBytes((New-LogLine $tryNumber $aside) + "`n")
     $stream = New-Object System.IO.FileStream($path, [System.IO.FileMode]::OpenOrCreate, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::Read)
     try {
       if ($stream.Length -gt 0) {
@@ -126,7 +170,17 @@ function Add-Line {
     finally { $stream.Dispose() }
     Write-Host "LOGGED $Stem page $Page try $tryNumber $Event"
   }
-  finally { if ($held) { $mutex.ReleaseMutex() }; $mutex.Dispose() }
+  finally {
+    if ($held) { $mutex.ReleaseMutex() }
+    $mutex.Dispose()
+    Remove-PendingCopy $aside
+  }
+}
+
+# A pending copy not consumed by Save-TryCopy (the lock timed out, or the line was never written) must not stay in tries/.
+function Remove-PendingCopy($aside) {
+  if (-not $aside) { return }
+  Get-ChildItem -LiteralPath $aside.Folder -Filter "$($aside.Temp)*" -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 }
 
 function Show-Page {

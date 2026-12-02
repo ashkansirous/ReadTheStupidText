@@ -113,3 +113,44 @@ test('concurrent adds give consecutive tries and whole lines', { skip }, async (
   assert.deepEqual(codes, Array(count).fill(0));
   assert.deepEqual(rows(root).map(row => row.try).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6]);
 });
+
+test('Slice 496: a saved line keeps this try\'s own copy (and small copy) as `kept`, so a later try at the same path cannot replace it', { skip }, () => {
+  const root = newRoot();
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'picture-work-'));
+  const file = path.join(work, 'cand-7.jpg');
+  for (const [tryNo, text] of [[1, 'FIRST'], [2, 'SECOND']]) {
+    fs.writeFileSync(file, text);
+    fs.writeFileSync(path.join(work, 'cand-7.small.jpg'), `${text}-small`);
+    const added = run(root, 'add', ['-Page', '7', '-Event', 'saved', '-File', file]);
+    assert.equal(added.status, 0, added.stdout + added.stderr);
+    assert.equal(rows(root).at(-1).try, tryNo);
+  }
+  const [one, two] = rows(root);
+  // Check #3: `kept` is relative to the saved picture's folder, never a machine path.
+  assert.equal(one.kept, 'tries/7-try1.jpg');
+  assert.equal(two.kept, 'tries/7-try2.jpg');
+  const at = row => path.join(work, row.kept);
+  assert.equal(fs.readFileSync(at(one), 'utf8'), 'FIRST');
+  assert.equal(fs.readFileSync(at(one).replace(/\.jpg$/, '.small.jpg'), 'utf8'), 'FIRST-small');
+  assert.equal(fs.readFileSync(at(two), 'utf8'), 'SECOND');
+  // Review #5: the copy is made before the log lock to a temp name and renamed inside it; no temp copy is left behind.
+  assert.deepEqual(fs.readdirSync(path.dirname(at(one))).filter(name => name.includes('pending')), []);
+});
+
+test('Slice 496 check #2: when the log line cannot be written, the pending copy in tries/ is removed', { skip }, () => {
+  const root = newRoot();
+  fs.mkdirSync(logPath(root), { recursive: true });   // a folder where the log file should be: the write fails
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'picture-work-'));
+  const file = path.join(work, 'cand-8.jpg');
+  fs.writeFileSync(file, 'PICTURE');
+  fs.writeFileSync(path.join(work, 'cand-8.small.jpg'), 'small');
+  run(root, 'add', ['-Page', '8', '-Event', 'saved', '-File', file]);
+  assert.deepEqual(fs.readdirSync(path.join(work, 'tries')), []);
+});
+
+test('Slice 496: a saved line for a file that is gone is still logged, without `kept`', { skip }, () => {
+  const root = newRoot();
+  const added = run(root, 'add', ['-Page', '7', '-Event', 'saved', '-File', path.join(os.tmpdir(), 'no-such-picture-496.jpg')]);
+  assert.equal(added.status, 0, added.stdout + added.stderr);
+  assert.equal('kept' in rows(root)[0], false);
+});
