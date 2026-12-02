@@ -25,6 +25,7 @@ Open slices only. Finished slices (448 rows) are in [slices-done](docs/plan/note
 
 | # | Slice | Status | PR | Story | File |
 | --- | --- | --- | --- | --- | --- |
+| 500 | Dino: see how long children stay (install-age ranges up to years), which listen this is per phone, trial/paid/expired on every row, long-term daily totals and a "Staying with you" stats view | planned | | | [500-dino-retention-buckets.md](docs/plan/slices/500-dino-retention-buckets.md) |
 | 499 | Dino: the illustrator hands Gemini driving to a Haiku agent, fewer turns per picture | planned | | | [499-illustrator-haiku-drawer.md](docs/plan/slices/499-illustrator-haiku-drawer.md) |
 | 498 | Dino: the new app icon everywhere (Android, iOS, Windows, in-app, site, promo media; store pages prepared). Top priority, before 435 and 473 | in progress (items 1-8 merged; item 9, the stores, prepared only, nothing sent: waits on the owner's own go) | #1515 | | [498-dino-new-app-icon-everywhere.md](docs/plan/slices/498-dino-new-app-icon-everywhere.md) |
 | 494 | Dino: a book's back cover can thank someone, in the reading language (first use: Golbaghali Kitten thanks Soudabeh Salem for the music, with "search Ye Gorbe Bud") | planned | | | [494-dino-back-cover-thanks-line.md](docs/plan/slices/494-dino-back-cover-thanks-line.md) |
