@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "narrator": {
+    "voice": "Sulafat",
+    "style": "a warm, lilting, sing-song storyteller voice for young children, like reading a nursery rhyme"
+  },
+  "characters": {
+    "Golbaghali": {
+      "voice": "Zephyr",
+      "style": "a young, bright, bouncy little girl's voice for young children",
+      "direction": "sing-song and playful, like a happy nursery rhyme chant"
+    }
+  }
+}

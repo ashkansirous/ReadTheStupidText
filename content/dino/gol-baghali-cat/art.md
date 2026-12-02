@@ -71,6 +71,8 @@ never speak, so they are not in `characters` or `cast`.
 
 - **Golbaghali = `kitten`** (Curious Kitten, "tiny and purry", bf_lily, Small): a little girl cat who sings; Female, Child, Bright +
   Bouncy. The only speaker, so no clash.
+- **Clip voices (owner picks, 2026-12-02, `voices.md`):** narrator English Hali, narrator Farsi Sulafat; Golbaghali Zephyr in both languages.
+  English cast `audio-cast.json`, Farsi cast `audio-cast.fa.json`.
 - The grocer (silent), suggestion only if he ever gets a line: `bear` (Grandpa Bear, "deep and kind"; Male, Old, Warm + Soft).
 
 ## Names in the Farsi (glossary, `docs/books/fa-glossary.md`)
@@ -101,6 +103,10 @@ anywhere. Portrait 3:4. Every page: the bottom 32% is scene, every character who
   with a blue cap he hands her (plain, no label or writing).
 
 Sizes: Golbaghali about knee-high to the goat; the goat a grown-up's height.
+
+**Saved sheets (2026-12-02, awaiting the owner's approval; originals only, `characters/`):** `golbaghali.jpg` (all pages),
+`mama.jpg` (page 1), `grocer.jpg` (page 12), `lineup.jpg` (the line-up to paste on every page; drawn as one row, not rescaled).
+Place sheets: `place-home.jpg` (pages 1-2, 13-14, back cover), `place-alley.jpg` (cover, pages 3-11).
 
 There are no other characters: no people, birds or other animals in any picture.
 
@@ -147,7 +153,37 @@ There are no other characters: no people, birds or other animals in any picture.
       bottom 32% is alley stones, courtyard tiles or shop floor).
 - [x] Each character's look is fixed in the line-up, not invented per page (the shoe colour per page is listed above).
 
+## Back-cover thanks (owner, 2026-12-02; moves into `book.json` `thanksByLanguage` when Slice 494 is built)
+
+The owner asked for the text now and for Slice 494's code later ("if it is planned, it is good enough! you just add the fucking text"). It is kept here, not in `book.json`, because today's BookBuilder rejects the unknown field and every audio and check tool stops on it. Slice 494's build copies this block into `book.json` as is.
+
+```json
+{
+  "en": "With thanks to Soudabeh Salem, who composed the music for this old rhyme and brought it to children's hearts. Listen to her song: search for \"Ye Gorbe Bud\".",
+  "ar": "مع الشكر لسودابه سالم، التي لحّنت هذه الأنشودة القديمة وأوصلتها إلى قلوب الأطفال. استمعوا إلى أغنيتها: ابحثوا عن «Ye Gorbe Bud».",
+  "da": "Tak til Soudabeh Salem, som komponerede musikken til dette gamle rim og bragte det ind i børnenes hjerter. Lyt til hendes sang: søg efter »Ye Gorbe Bud«.",
+  "de": "Mit Dank an Soudabeh Salem, die die Musik zu diesem alten Kinderreim komponiert und ihn in die Herzen der Kinder gebracht hat. Hör dir ihr Lied an: Such nach „Ye Gorbe Bud“.",
+  "es": "Gracias a Soudabeh Salem, que compuso la música de esta vieja rima y la llevó al corazón de los niños. Escucha su canción: busca «Ye Gorbe Bud».",
+  "fa": "با سپاس از سودابه سالم که برای این ترانه‌ی قدیمی آهنگ ساخت و آن را به دل بچه‌ها رساند. آهنگش را گوش کنید: «یه گربه بود» را جستجو کنید.",
+  "fi": "Kiitos Soudabeh Salemille, joka sävelsi tämän vanhan lorun ja toi sen lasten sydämiin. Kuuntele hänen laulunsa: hae nimellä ”Ye Gorbe Bud”.",
+  "fr": "Merci à Soudabeh Salem, qui a composé la musique de cette vieille comptine et l'a portée jusqu'au cœur des enfants. Écoutez sa chanson : cherchez « Ye Gorbe Bud ».",
+  "ja": "このふるいわらべうたにメロディーをつけ、こどもたちのこころにとどけてくれたソウダベ・サーレムさんに、かんしゃをこめて。うたをきいてみてね。「Ye Gorbe Bud」でけんさくしてね。",
+  "nb": "Takk til Soudabeh Salem, som komponerte musikken til dette gamle rimet og brakte det inn i barnas hjerter. Hør sangen hennes: søk etter «Ye Gorbe Bud».",
+  "nl": "Met dank aan Soudabeh Salem, die de muziek bij dit oude rijmpje componeerde en het in de harten van kinderen bracht. Luister naar haar lied: zoek op ‘Ye Gorbe Bud’.",
+  "pt": "Com agradecimento a Soudabeh Salem, que compôs a música desta cantiga antiga e a levou ao coração das crianças. Ouça a música dela: procure por “Ye Gorbe Bud”.",
+  "ru": "Спасибо Судабе Салем, которая сочинила музыку к этому старинному стишку и донесла его до детских сердец. Послушайте её песню: найдите «Ye Gorbe Bud».",
+  "sv": "Tack till Soudabeh Salem, som komponerade musiken till den här gamla ramsan och förde den till barnens hjärtan. Lyssna på hennes sång: sök efter ”Ye Gorbe Bud”.",
+  "zh": "感谢苏达贝·萨勒姆为这首古老的童谣谱曲，把它送进了孩子们的心里。听听她的歌吧：搜索“Ye Gorbe Bud”。"
+}
+```
+
 ## Check results
 
 | Page | File | Result | Notes |
 |---|---|---|---|
+| sheets | golbaghali.jpg | accepted | Calico, four white shoes, yellow bag; front/side/back + 3 faces. |
+| sheets | mama.jpg | accepted | Grey, white chest and paws, lavender scarf and apron, upright, no shoes. |
+| sheets | grocer.jpg | accepted | Old grey goat, beard, horns, round glasses, green apron; the drawing added dark trousers. |
+| line-up | lineup.jpg | accepted on try 2 | Try 1 had two ghost goat heads at the top; try 2 clean, three characters, sizes right. |
+| place | place-home.jpg | accepted | No characters, no text, no pool; blue door, geraniums, steps, gate. |
+| place | place-alley.jpg | accepted | No characters, no text; jub, strawberries, basket, blueberry bowl, grocery at the end. |

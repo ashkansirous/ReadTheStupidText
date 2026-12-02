@@ -24,3 +24,4 @@ The `dino-story-writer` uses this list for every Farsi translation, and adds to 
 | English | Use | Never | Why |
 |---|---|---|---|
 | sailor | ملوان | بحری | «بحری» is not Farsi (owner, 2026-11-30) |
+| scrub, rub (washing) | soft bubbly sound words: کف، حُباب، شَلَپ («کف کف کف، شَلَپ شَلَپ شَلَپ») | سابید، می‌سابه، سابیدن (any form of سابیدن) | "no! سابید is not cute in farsi! do not use the word" (owner, 2026-12-02, gol-baghali-cat) |

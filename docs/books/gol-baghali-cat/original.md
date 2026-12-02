@@ -51,6 +51,7 @@ with the shoes' colour of that moment (owner, 2026-12-02).
 | 1, 12 | the cat's other sung lines («گُل‌باقالی خوند: ...»: «بقالی، بقالی، می‌رم به بقالی!», «یه شیشه شیر واسه گُل‌باقالی!») | the writer's (the owner asked for the narrator and the cat both to sing) |
 | 2 | «چهارتا کفش کوچولو، چه ناز بود!» | the writer's (a cat has four paws, so four shoes; rhymes with «بود») |
 | 12-14 | reaching the shop, a bottle of milk, washing the shoes white again, the nap in the sun | the writer's calm ending |
+| 13 | «کف کف کف، شَلَپ شَلَپ شَلَپ، حُبابا اومدن بیرون!» (was «سابید و سابید و سابید!», then «سابید و سابید، کف کرد و کف کرد، حُبابا پریدن بیرون!») | the writer's, **changed twice at the owner's ask** (2026-12-02: first "is not poetic, not beautiful, no nothing! not even rhymes! but the english does! fix it", then "no! سابید is not cute in farsi! do not use the word"); two echoing halves of soft bubble sounds like "rub-a-dub-dub, rub-a-dub-doo", rhyming «بیرون» with «صابون» before it and «اولشون» after it |
 
 ## Where it comes from, and whether it is free to use: SETTLED (2026-12-02)
 
