@@ -25,6 +25,7 @@ Open slices only. Finished slices (448 rows) are in [slices-done](docs/plan/note
 
 | # | Slice | Status | PR | Story | File |
 | --- | --- | --- | --- | --- | --- |
+| 500 | Dino: see how long children stay (install-age ranges up to years), which listen this is per phone, trial/paid/expired on every row, long-term daily totals and a "Staying with you" stats view | planned | | | [500-dino-retention-buckets.md](docs/plan/slices/500-dino-retention-buckets.md) |
 | 499 | Dino: the illustrator hands Gemini driving to a Haiku agent, fewer turns per picture | planned | | | [499-illustrator-haiku-drawer.md](docs/plan/slices/499-illustrator-haiku-drawer.md) |
 | 494 | Dino: a book's back cover can thank someone, in the reading language (first use: Golbaghali Kitten thanks Soudabeh Salem for the music, with "search Ye Gorbe Bud") | planned | | | [494-dino-back-cover-thanks-line.md](docs/plan/slices/494-dino-back-cover-thanks-line.md) |
 | 435 | Dino: YouTube channel, the four free books read aloud in 15 languages | planned (built in part, #1423 and #1429: items 1-3, item 5's text and item 4's first unlisted upload, video Fjo-TUF3EoU; left: item 8 (elinsoft.co.uk/dino, credits line, logo, re-render), item 4's thumbnail and playlist, item 9 (73 spoken clips through the Gemini Batch API), then items 6-7; no owner step left) | [#1429](https://github.com/ashkansirous/ReadTheStupidText/pull/1429) | | [435-dino-youtube-read-aloud-channel.md](docs/plan/slices/435-dino-youtube-read-aloud-channel.md) |
