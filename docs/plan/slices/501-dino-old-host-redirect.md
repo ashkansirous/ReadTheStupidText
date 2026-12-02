@@ -23,12 +23,14 @@ Installed apps, Alexa, Sonos, CI and printed books all call dinoreader.sirous.uk
 
 ## Verification
 
-- `node --test worker/*.test.mjs` passes, and `node worker/check-configs.mjs` still passes.
-- After the merge, the Workers Builds deploy succeeds, then live: `curl -sI https://dinoreader.sirous.uk/` shows `301` and `location: https://elinsoft.co.uk/dino`; `curl -s -o /dev/null -w '%{http_code}' https://dinoreader.sirous.uk/api/app-config` gives 200, `/privacy` gives 200, and `https://dino.elinsoft.co.uk/` gives 200.
+*Done 2026-12-02 (live results under *Built*).*
+
+- [x] `node --test worker/*.test.mjs` passes, and `node worker/check-configs.mjs` still passes.
+- [x] After the merge, the Workers Builds deploy succeeds, then live: `curl -sI https://dinoreader.sirous.uk/` shows `301` and `location: https://elinsoft.co.uk/dino`; `curl -s -o /dev/null -w '%{http_code}' https://dinoreader.sirous.uk/api/app-config` gives 200, `/privacy` gives 200, and `https://dino.elinsoft.co.uk/` gives 200.
 
 ## Built
 
-*Built 2026-12-02, not yet merged; live checks above run after the merge.*
+*Built 2026-12-02, merged as PR #1522 (d280b5302), verified live 2026-12-02 21:26 GMT after the Workers Builds deploy: `https://dinoreader.sirous.uk/` gives 301 `Location: https://elinsoft.co.uk/dino`; `/download/android` gives 301 to the same; `/api/app-config` 200; `/privacy` 200; `https://dino.elinsoft.co.uk/` 200; `https://elinsoft.co.uk/dino` 200.*
 
 - `worker/legacy-host-redirect.mjs` (+ `.d.mts`): pure `legacyHostRedirect`. `worker/index.ts` `serveAsset` returns `Response.redirect(target, 301)` after `isHiddenDinoPath` and before `canonicalRedirect`. Unit and source-pinning tests in `worker/legacy-host-redirect.test.mjs`. `build.command` `node worker/check-site-eol.mjs` in `wrangler.jsonc` and `wrangler.workers-dev.jsonc`. The deploy lines in `worker/CLAUDE.md` and `docs/DEPLOYING.md` are fixed.
 
@@ -43,10 +45,6 @@ Installed apps, Alexa, Sonos, CI and printed books all call dinoreader.sirous.uk
 - High pass (`D:/ReadTheStupidText-worktrees/review-501-high.md`): findings fixed. Left on purpose: `build.command` also runs before `wrangler dev` (harmless); the Support URL stays because it still works through the redirect-free `/privacy` and similar paths.
 - Medium pass (`D:/ReadTheStupidText-worktrees/review-501-medium.md`): no blocking findings; 5 nits left: in-product links in `site/dino/sonos-link.html:34,41` and `site/index.html:206` still use the old host (one extra 301 hop); 301 applies to all methods and drops the query (only home and download paths, GET pages); the order test uses `indexOf` on the whole file; `worker-configuration.d.ts` and `worker/book-links.test.mjs` still carry the old `BOOK_LINK_TARGET` literal; `build.command` runs on every `wrangler dev` and deploy.
 
-#### For CLAUDE.md
+#### For CLAUDE.md (lifted 2026-12-02)
 
 - (`worker/CLAUDE.md`) `dinoreader.sirous.uk` home and `/download` paths 301 to `https://elinsoft.co.uk/dino`; every API, privacy, sonos, alexa, book and `/dino/*` file path keeps serving on the old host because installed apps call it. (Slice 501: docs/plan/slices/501-dino-old-host-redirect.md)
-
-#### Not yet verified
-
-- [chrome] After the merge and Workers Builds deploy: the live `curl` checks in *Verification* (301 and `location` on `/`, 200 on `/api/app-config`, `/privacy` and `dino.elinsoft.co.uk/`), run by this session.

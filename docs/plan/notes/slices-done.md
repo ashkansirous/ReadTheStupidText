@@ -328,6 +328,8 @@ Rows moved out of `plan.md`'s status table once a slice is `built` or `verified`
 | 495 | Dino: one log line for every picture try (prompt, model, account, attachments, result, reviewer and owner decisions) | built (2026-12-02; live illustrator run in unverified.md) | #1509 | | [495-dino-picture-try-log.md](../slices/495-dino-picture-try-log.md) |
 | 496 | Dino: a live preview page while a book is drawn, with Accept and Reject and a strip of earlier tries | built (2026-12-02; real publish and Accept/Reject round in unverified.md) | #1514 | | [496-dino-live-picture-preview-page.md](../slices/496-dino-live-picture-preview-page.md) |
 | 497 | Dino: a lessons skill that improves the illustrator's prompts every two weeks, merged directly | built (2026-12-02; task DinoPictureLessons registered) | #1516 | | [497-dino-picture-lessons-skill.md](../slices/497-dino-picture-lessons-skill.md) |
+| 498 | Dino: the new app icon everywhere (Android, iOS, Windows, in-app, site, promo media; store pages prepared) | built (items 1-8 #1515; item 9 stores prepared 2026-12-02, device checks in unverified.md) | #1515 | | [498-dino-new-app-icon-everywhere.md](../slices/498-dino-new-app-icon-everywhere.md) |
+| 501 | Dino: dinoreader.sirous.uk home and download pages move to elinsoft.co.uk/dino (301) | verified (live 2026-12-02) | #1522 | | [501-dino-old-host-redirect.md](../slices/501-dino-old-host-redirect.md) |
 
 ## Shared
 
