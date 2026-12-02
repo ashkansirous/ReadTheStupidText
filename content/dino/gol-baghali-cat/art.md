@@ -55,7 +55,7 @@ Rhymes: English alley/Golbaghali, door/before (page 1), neat/feet, feet/street, 
 
 ## Gentle story (rule 1, Decision 130)
 
-- Colour causes: squashed tiny strawberries in a strawberry patch by a shed (song), a basket of fresh greens and herbs (song), a bowl of blueberries on a doorstep (owner), a shallow
+- Colour causes (nothing looks ruined; only her shoes change colour): tiny strawberries in a strawberry patch by a shed (song), a basket of fresh greens and herbs (song), a bowl of blueberries on a doorstep (owner), a shallow
   jub only paw-deep (owner). Nothing hot, sharp or harmful; the cat is surprised, never hurt or upset.
 - The washing (page 13) is in a small tub of **cool** soapy water outdoors; no tap, kettle or stove, no steam.
 - The milk is a cold bottle; nobody drinks or eats on any page.
@@ -123,12 +123,12 @@ There are no other characters: no people, birds or other animals in any picture.
 | Cover | Sunny morning, in the alley: Golbaghali (1) trots towards us on all fours in four **white** shoes, yellow bag on her side, mouth open singing happily; the corner grocery small at the far end. 1 character | new |
 | 1 | Sunny morning, in the home courtyard: Golbaghali (1) skips happily out of the blue front door onto the top courtyard step, bag on her side, singing, while Mama (1) stands in the doorway behind her and waves. Her four little white shoes wait on the step beside her (she puts them on in page 2). 2 characters | new |
 | 2 | Morning, on the courtyard steps: Golbaghali (1) sits and pulls the fourth little **white** shoe onto a back paw; the other three paws already wear white shoes. 1 character | new |
-| 3 | Morning, in the alley near her gate: Golbaghali (1) walks on all fours in four **white** shoes, head up, singing happily and proudly looking at her shoes, two or three small musical notes in the air (no letters). 1 character | new |
-| 4 | Morning, in the alley by the strawberry patch next to a little wooden shed: Golbaghali (1) stands with all four paws among tiny squashed strawberries, red juice on all four shoes, looking down in surprise. 1 character | new |
+| 3 | Morning, in the alley near her gate: Golbaghali (1) walks on all fours in four **white** shoes, head up, singing, with a proud glance down at her shoes, two or three small musical notes in the air (no letters). 1 character | new |
+| 4 | Morning, in the alley by the strawberry patch next to a little wooden shed: Golbaghali (1) stands with all four paws among tiny strawberries, all four shoes now red, looking down in surprise. Nothing looks ruined or sad: the strawberry patch stays neat and whole; only her shoes change colour. 1 character | new |
 | 5 | Morning, further along the alley, the strawberry patch behind her: Golbaghali (1) walks happily in four **red** shoes, singing. 1 character | new |
-| 6 | Late morning, in the alley by a doorway: Golbaghali (1) stands with all four paws in a wide, low wicker basket full of fresh green herbs and leafy greens set on the ground, a few leaves stuck to her shoes, her shoes now green, looking down, curious. 1 character | new |
+| 6 | Late morning, in the alley by a doorway: Golbaghali (1) stands with all four paws in a wide, low wicker basket full of fresh green herbs and leafy greens set on the ground, a few leaves stuck to her shoes, her shoes now green, looking down, curious. Nothing looks ruined or sad: the basket stays neat and full; only her shoes change colour. 1 character | new |
 | 7 | Late morning, further along the alley, the basket of greens behind her: Golbaghali (1) walks happily in four **green** shoes, singing. 1 character | new |
-| 8 | Late morning, at a doorstep: Golbaghali (1) has stepped with all four paws into a big wide bowl of blueberries on the step, berries bouncing out, her shoes now blue, eyes wide. 1 character | new |
+| 8 | Late morning, at a doorstep: Golbaghali (1) has stepped with all four paws into a big wide bowl of blueberries on the step, her shoes now blue, eyes wide. Nothing looks ruined or sad: the bowl stays neat and full, no berries spilled; only her shoes change colour. 1 character | new |
 | 9 | Late morning, further along the alley, the doorstep behind her: Golbaghali (1) walks happily in four **blue** shoes, singing. 1 character | new |
 | 10 | Late morning, by the jub: Golbaghali (1) stands with all four paws in the jub, the shallow clear stream by the street (paw-deep), a few droplets splashing up, her blue shoes wet, mouth in a little "oh no" O, surprised, not upset. 1 character | new |
 | 11 | Late morning, in the alley near the corner grocery: Golbaghali (1) walks in dripping-wet **blue** shoes, little splashes under her paws and a trail of wet paw prints behind her, singing. 1 character | new |

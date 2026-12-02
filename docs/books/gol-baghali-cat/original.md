@@ -79,6 +79,6 @@ with the shoes' colour of that moment (owner, 2026-12-02).
 
 ## Safety of the colour causes (rule 1)
 
-Red: squashed little strawberries in a strawberry patch by a little shed against the alley wall. Green: a basket of fresh greens and herbs on the ground (the song's). Blue: a bowl of blueberries on a
+Red: little strawberries in a strawberry patch by a little shed against the alley wall. Green: a basket of fresh greens and herbs on the ground (the song's). Blue: a bowl of blueberries on a
 doorstep (the owner's). Wet: a shallow jub (the narrow street water channel), only paw-deep (the owner's). Nothing hot, sharp or
 harmful; nobody is hurt, and the cat washes her shoes white again at home.
