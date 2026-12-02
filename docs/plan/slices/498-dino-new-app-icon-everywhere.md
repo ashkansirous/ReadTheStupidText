@@ -5,11 +5,13 @@
 
 **Top priority:** the next wave builds this before any promo or YouTube slice. Slices 435 and 473 carry `**Starts after:** Slice 498`.
 
-**Touches:** `src/Dino/Branding/dino-icon-full.png`, `tools/dino/icon/` (new), `src/Dino/DinoReader.App/Platforms/Android/Resources/mipmap-*/ic_launcher*`, `src/Dino/DinoReader.App/Platforms/iOS/Resources/Assets.xcassets/AppIcon.appiconset/*`, `src/Dino/DinoReader.App/Platforms/Windows/Assets/*.png`, `src/Dino/DinoReader.App/Resources/Images/dino_icon.png`, `src/Dino/DinoReader.App/Resources/Images/dino_wait.png`, `site/dino/icon.png`, `docs/DEPLOYING.md`, `tools/dino/promo/store/assets/images/dino-icon.png`, `tools/dino/promo/linkedin/*/assets/images/dino-icon.png`, `tools/dino/promo/store/variants/*`, `tests/Dino/DinoReader.Tests/` (an icon check), this file.
+**Touches:** `src/Dino/Branding/dino-icon-full.png` (new), `tools/dino/icon/` (new), `src/Dino/DinoReader.App/Platforms/Android/Resources/mipmap-*/ic_launcher*`, `src/Dino/DinoReader.App/Platforms/iOS/Resources/Assets.xcassets/AppIcon.appiconset/*`, `src/Dino/DinoReader.App/Platforms/Windows/Assets/*.png`, `src/Dino/DinoReader.App/Resources/Images/dino_icon.png`, `src/Dino/DinoReader.App/Resources/Images/dino_wait.png`, `site/dino/icon.png`, `docs/DEPLOYING.md`, `tools/dino/promo/store/assets/images/dino-icon.png`, `tools/dino/promo/linkedin/*/assets/images/dino-icon.png`, `tools/dino/promo/store/variants/*`, `tests/Dino/DinoReader.Tests/` (an icon check), this file.
 
 ## The new icon
 
 `src/Dino/Branding/dino-icon-full.png`: 1254x1254, RGB with no transparency. The owner made it in ChatGPT on 2026-12-02 from the old "Book hug" dino, with the legs and tail back inside the frame. It becomes the one source for every copy below; `docs/design/dino-reader/icons/` stays as history. The art fills the frame almost to the edges (the hat near the top, the tail touching the right edge low down), so a circle or rounded-corner crop cuts parts off.
+
+The picture is not in git yet: the plan PR stays docs-only, so item 1 adds it, copied byte for byte from the owner's file in the primary checkout (`D:\ReadTheStupidText\src\Dino\Branding\dino-icon-full.png`, untracked, 1,785,333 bytes), and the reviewed slice PR carries it.
 
 ## Decisions
 
