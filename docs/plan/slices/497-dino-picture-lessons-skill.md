@@ -1,7 +1,7 @@
 # Slice 497 — Dino: a lessons skill that improves the illustrator's prompts every two weeks
 **Product:** Dino
 
-*Claimed 2026-12-02, branch feat/dino-picture-lessons.*
+*Built 2026-12-02, merged as PR #1516 (9b206c6b0); the task is registered, its first scheduled run is not yet seen.*
 
 *Planned.* The owner, 2026-12-02: "have generated images for at least 17 books ... do we have enough information to look at what went wrong and optimize the illustrator skill so that it changes it prompt so that gemini would not do the same mistake again? ... can we make a skill out of it and run it once a week/2 weeks". Approved the same day ("agree with all the suggestions. build it"): every two weeks on this PC, changes merged directly, a short note of what changed and why.
 
@@ -17,10 +17,10 @@ Gemini repeats the same mistakes book after book (a cat too big, paws hidden or 
 - [x] It groups failures by kind and counts them per model and account, and pairs each kind with the prompt wording on the tries that passed after it failed. The owner's overrules (`owner-accept` of a failed try, `owner-reject` of a passed one) count most: they show where the checker and the owner disagree.
 - [x] It rewrites `gemini-lessons.md` (each mistake: how often, since when, the wording that fixes it, the source tries) and changes `prompts.md`'s templates and the illustrator's check list where a fix is clear. It never weakens a hard rule (nobody hurt, no scarf, accepted pages untouched, the two-illustrator cap).
 - [x] It ships as a normal docs PR that merges on its own (`ship-branch`, `+semver: none`), and the owner gets a short note: what changed and why, with the counts. The note goes on a board card; nothing is sent outside.
-- [ ] Runs every two weeks on this PC: a Windows scheduled task, created by `tools/dino/picture-lessons/install-task.ps1`, starts `claude -p` headless in a fresh worktree of `origin/main` (the detached start used by `run-all-waves`). A run that finds no new tries makes no PR and says so on its card.
-  - registered by the coordinator after merge (install-task.ps1), then ticked in the index pass.
+- [x] Runs every two weeks on this PC: a Windows scheduled task, created by `tools/dino/picture-lessons/install-task.ps1`, starts `claude -p` headless in a fresh worktree of `origin/main` (the detached start used by `run-all-waves`). A run that finds no new tries makes no PR and says so on its card.
+  - registered 2026-12-02, task DinoPictureLessons, next run 2026-12-16 03:00 (schtasks /query).
 - [x] First run done by this slice, on the 14 books' notes and Golbaghali Kitten's log; its PR is the first `gemini-lessons.md`.
-- [ ] `CLAUDE.md` *Where the rules live* names the skill and agent (the line is under `#### For CLAUDE.md` below; the index pass lifts it, a feature branch does not edit `CLAUDE.md`).
+- [x] `CLAUDE.md` *Where the rules live* names the skill and agent (the line is under `#### For CLAUDE.md` below; the index pass lifts it, a feature branch does not edit `CLAUDE.md`).
 
 ## Decisions
 
@@ -34,7 +34,7 @@ Built 2026-12-02. `tools/dino/picture-lessons/collect.mjs` (+ 10 tests) prints t
 First run 2026-12-02 (`collect.mjs --first-run`, `Last run: 2026-12-02T13:50:36Z`): 54 logged tries from gol-baghali-cat (25 passed, 20 failed, 9 refused; 7 refusals on `elinsoftuk`, no model on any line) plus 15 books' `art.md` notes and 2 owner overrules; `gemini-lessons.md` now holds 12 lessons; `prompts.md` gained `<FULL BLEED>` (Cover, Page, Back cover), left-to-right places, `<MARKINGS>`, `<COUNTED PROPS>` and blank labels in the Page template, and a Words-only page template; SKILL.md step 5 and the illustrator's check gained scarf, one-sided-marking and counted-things lines. The collector's keyword kinds first mislabelled two checker notes ("no scarf" as `scarf`, "text-only:" as `text-in-picture`); the review round fixed it (negations dropped, whole words only) and the counts in the lessons file were redone.
 Before the first scheduled run: the task's `run.ps1` is read from the primary checkout, so this PR must be merged and the primary fast-forwarded first; the Golbaghali log has no prompts and times of `2026-12-02T00:00:00Z`.
 
-#### For CLAUDE.md
+#### For CLAUDE.md (lifted 2026-12-02)
 
 Add to *Where the rules live* (the index pass lifts it): `- `.claude/skills/picture-lessons/SKILL.md` — every two weeks (scheduled task `DinoPictureLessons`, `tools/dino/picture-lessons/install-task.ps1`) repo agent `picture-lessons` (Opus) reads the picture logs, rewrites `.claude/skills/create-dino-story/gemini-lessons.md` and fixes the illustrator's prompts; its docs PR merges on its own, the note goes on a board card (Slice 497).`
 

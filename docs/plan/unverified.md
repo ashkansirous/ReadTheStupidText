@@ -76,6 +76,12 @@ Every slice's open Not yet verified checks, newest slice first. A line leaves wh
 
 ## Dino Reader
 
+### Slice 496: Dino: a live preview page while a book is drawn, with Accept and Reject ([slice](slices/496-dino-live-picture-preview-page.md))
+- [session] One Accept and one Reject clicked by a test run, read, acted on and cleared, and a real publish of the page with the Artifact tool, including that the open page picks up a republished `data.json` within 30 s and that a click lands in the `db` store. Run by the coordinator on the next book drawn.
+
+### Slice 495: Dino: one log line for every picture try ([slice](slices/495-dino-picture-try-log.md))
+- [session] A live illustrator run writes real log lines (`saved`, `check-pass`/`check-fail`, `installed`); the next book's illustrator run proves it, and the coordinator checks the book's `picture-log.jsonl`.
+
 ### Slice 492: Dino: a new book's sale product reaches Apple and Microsoft again ([slice](slices/492-dino-book-sale-product-apple-screenshot-and-microsoft-addons.md))
 - [session] That a fresh create's answer carries the Store id in `id` (no new add-on was created since the change). The next book's step 7b run reads it.
 - [session] `--check-prices` for Happy Birthday Seagull after certification, from 2026-12-03: `MICROSOFT_ADDON_IDS='{"uk.sirous.dinoreader.book.happy_birthday_seagull":"9P5GD121FLXG"}' node .github/scripts/store-products-local.mjs --check-prices`.
