@@ -41,6 +41,8 @@ Read first, in full: `.claude/skills/create-dino-story/SKILL.md` (rule 1 and the
   book's text and its own pictures, not only its look: every character whole and the same as in the book (outfit, size, kind), the props and places the story has (a chest the size and fullness the book shows, a troll whole), characters at the
   sizes they have in the book, no words or numbers anywhere, nobody hurt or scary, the right number of characters, four-legged animals on four legs, and the middle of the picture calm and open because the reader lays the credits over it. List each fault as a page-less "back cover picture" finding.
 
+**No character ever wears a scarf (owner, 2026-12-02: "no character will ever have a scarf").** Any headscarf, neck scarf, shawl, veil, kerchief or bandana on any character, in a picture or in an `art.md` look or prompt, is a failed page (text mode: a failed `art.md` line), always, whatever else passes.
+
 ## Pictures (full mode only)
 
 Before viewing or reviewing a book's high-res files, fetch them: they are ~130-byte LFS pointers until then. Run the command from the comment in `.lfsconfig`: `git lfs pull --include "content/dino/<book>/high-res/**" --exclude ""`.

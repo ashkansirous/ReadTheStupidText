@@ -192,7 +192,7 @@ Create `content/dino/<stem>/art.md` with:
 - The house style line (Decision 126): `Children's picture book illustration, soft watercolour and
   coloured pencil, warm gentle colours, simple rounded shapes, no text or letters anywhere.`
 - One line per character: species, size relative to the others, clothes and colours, one prop.
-  Name the distinguishing detail of each look-alike (three pigs: hat, scarf, dungarees, beanie).
+  Name the distinguishing detail of each look-alike (three pigs: hat, bow tie, dungarees, beanie). **No character ever wears a scarf** of any kind (headscarf, neck scarf, shawl, veil, kerchief, bandana; owner, 2026-12-02: "no character will ever have a scarf"): the writer never writes one, the illustrator never draws one, the reviewer fails any.
 - One scene per page: who is in it (with a count), what they do, where, time of day.
 - A table for the check results (step 5).
 
@@ -355,7 +355,7 @@ Record each pass in the art record table (page, attempt number, why earlier atte
      below, then `window.__geminiHealth()` and `window.__modelLabel()`. **Model check:** `__modelLabel()` returns the mode picker's label (the
      button whose aria-label reads "Open mode picker, currently Hydrogen") and must be `Hydrogen` (4 Hydrogen, the only image model unless the owner says otherwise). A
      different label (Auto, Neon, anything else) or `NO PICKER` = stop, set the picker to 4 Hydrogen, check again, and send no prompt
-     before it matches. A character's look never gets a headscarf, veil or other religious or cultural dress the owner didn't ask for (owner, 2026-12-02, Golbaghali Kitten's Mama: "why the fuck the mom has a fucking headscarf"); the writer leaves heads bare unless the story needs a hat, and the illustrator rejects a sheet or page that adds one. A page saying "Limit reached" = switch to the other Gemini Pro account (the owner's own or `elinsoftuk`, from the account name at the bottom left; owner, 2026-12-02) and start a new chat there; stop and report both reset times only when both accounts are out. Health `CAPTCHA` or `HUNG` = stop and report.
+     before it matches. No character ever wears a scarf of any kind, nor a veil or other religious or cultural dress the owner didn't ask for (owner, 2026-12-02: "no character will ever have a scarf"); a sheet or page that shows one is rejected. A page saying "Limit reached" = switch to the other Gemini Pro account (the owner's own or `elinsoftuk`, from the account name at the bottom left; owner, 2026-12-02) and start a new chat there; stop and report both reset times only when both accounts are out. Health `CAPTCHA` or `HUNG` = stop and report.
   2. `pwsh .claude/skills/create-dino-story/gemini-step.ps1 prepare -Owner <owner> -Picture <line-up>[,<place sheet>]` (usage check, lock
      Take, clipboard; two files go on the clipboard as a file list so one ctrl+v may attach both). From here the lock is HELD: release it
      (`gemini-step.ps1 release -Owner <owner>`) on every path out, including a stop or a failure. The lock goes stale 180 s after Take, so do step 3
