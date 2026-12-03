@@ -25,6 +25,7 @@ Open slices only. Finished slices (448 rows) are in [slices-done](docs/plan/note
 
 | # | Slice | Status | PR | Story | File |
 | --- | --- | --- | --- | --- | --- |
+| 502 | Dino: mark store test purchases (Play license tester, Apple sandbox) with a test flag so they go to the beta dataset, never counted as sales | planned | | | [502-dino-test-purchase-flag.md](docs/plan/slices/502-dino-test-purchase-flag.md) |
 | 500 | Dino: see how long children stay (install-age ranges up to years), which listen this is per phone, trial/paid/expired on every row, long-term daily totals and a "Staying with you" stats view | planned | | | [500-dino-retention-buckets.md](docs/plan/slices/500-dino-retention-buckets.md) |
 | 499 | Dino: the illustrator hands Gemini driving to a Haiku agent, fewer turns per picture | planned | | | [499-illustrator-haiku-drawer.md](docs/plan/slices/499-illustrator-haiku-drawer.md) |
 | 494 | Dino: a book's back cover can thank someone, in the reading language (first use: Golbaghali Kitten thanks Soudabeh Salem for the music, with "search Ye Gorbe Bud") | planned | | | [494-dino-back-cover-thanks-line.md](docs/plan/slices/494-dino-back-cover-thanks-line.md) |
