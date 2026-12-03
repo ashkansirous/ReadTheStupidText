@@ -77,7 +77,7 @@ TEHTY LAPSILLE
 
 ## App Store description (live since 2026-11-15, locale fi; read from App Store Connect 2026-11-27, equal to what was sent)
 
-Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://dinoreader.sirous.uk/privacy.html`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
+Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
 Dino Book Reader lukee kuvakirjojen satuja ääneen 3-9-vuotiaille lapsille, ja jokaisella hahmolla on eri ääni. Kertoja kertoo tarinan, ja susi, possut ja piparkakkumies puhuvat kukin omalla äänellään.
 
@@ -108,7 +108,7 @@ TEHTY LAPSILLE
 - Valinnainen anonyymi käyttölaskenta ilman nimiä tai tunnisteita, joka voidaan kytkeä pois Asetuksissa (aikuisten lukon takana).
 
 Käyttöehdot: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Tietosuojakäytäntö: https://dinoreader.sirous.uk/privacy.html
+Tietosuojakäytäntö: https://elinsoft.co.uk/dino/privacy
 
 ## What's new 1.133.1 (App Store, pushed 2026-11-18 to the editable version, read back equal)
 

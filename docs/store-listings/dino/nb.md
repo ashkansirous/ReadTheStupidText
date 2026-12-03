@@ -77,7 +77,7 @@ LAGET FOR BARN
 
 ## App Store description (live since 2026-11-15, locale no; read from App Store Connect 2026-11-27, equal to what was sent)
 
-Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://dinoreader.sirous.uk/privacy.html`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
+Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
 Dino Book Reader leser bildebokhistorier høyt for barn fra 3 til 9 år, med en ulik stemme til hver figur. Fortelleren forteller historien, og ulven, grisene og pepperkakemannen snakker hver med sin egen stemme.
 
@@ -108,7 +108,7 @@ LAGET FOR BARN
 - Valgfri anonym bruksstatistikk uten navn eller identifikatorer, som kan slås av i Innstillinger (bak de voksnes lås).
 
 Bruksvilkår: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Personvernerklæring: https://dinoreader.sirous.uk/privacy.html
+Personvernerklæring: https://elinsoft.co.uk/dino/privacy
 
 ## What's new 1.133.1 (App Store, pushed 2026-11-18 to the editable version, read back equal)
 

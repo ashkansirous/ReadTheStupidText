@@ -149,7 +149,7 @@ submission steps.
 
 ## Landing site
 
-The landing page and privacy policy live in `site/` and are served by a Cloudflare Worker; `npm run dev` previews them, `npm run deploy` publishes. The Dino: Kids Books & Stories site is `https://dinoreader.sirous.uk` (privacy page: `https://dinoreader.sirous.uk/privacy`). See `docs/DEPLOYING.md`.
+The landing page and privacy policy live in `site/` and are served by a Cloudflare Worker; `npm run dev` previews them, `npm run deploy` publishes. The Dino: Kids Books & Stories site is `https://elinsoft.co.uk/dino` (privacy page: `https://elinsoft.co.uk/dino/privacy`); `https://dinoreader.sirous.uk` redirects there and still serves the apps' API. See `docs/DEPLOYING.md`.
 
 ## Privacy
 

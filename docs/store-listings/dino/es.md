@@ -77,7 +77,7 @@ HECHA PARA NIÑOS
 
 ## App Store description (live since 2026-11-15, locale es-ES (es-ES and es-MX hold the same text); read from App Store Connect 2026-11-27, equal to what was sent)
 
-Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://dinoreader.sirous.uk/privacy.html`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
+Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
 Dino Book Reader lee en voz alta cuentos de libros ilustrados a niños de 3 a 9 años, con una voz diferente para cada personaje. El narrador cuenta la historia, y el lobo, los cerditos y el hombrecito de jengibre hablan cada uno con su propia voz.
 
@@ -108,7 +108,7 @@ HECHA PARA NIÑOS
 - Contadores de uso anónimos opcionales, sin nombres ni identificadores, que se desactivan en Ajustes (tras el control para adultos).
 
 Términos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Política de privacidad: https://dinoreader.sirous.uk/privacy.html
+Política de privacidad: https://elinsoft.co.uk/dino/privacy
 
 ## What's new 1.133.1 (App Store, pushed 2026-11-18 to the editable version, read back equal)
 

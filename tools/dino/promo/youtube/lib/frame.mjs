@@ -4,8 +4,8 @@
 
 import { RTL_LANGUAGES } from './strings.mjs';
 
-export const SITE_ADDRESS = 'dinoreader.sirous.uk';
-export const SITE_URL = `https://${SITE_ADDRESS}/`;
+export const SITE_ADDRESS = 'elinsoft.co.uk/dino';
+export const SITE_URL = `https://${SITE_ADDRESS}`;
 export const PAGE_WIDTH = 1920;
 export const PAGE_HEIGHT = 1080;
 

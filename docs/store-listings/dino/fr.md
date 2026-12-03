@@ -79,7 +79,7 @@ CONÇU POUR LES ENFANTS
 
 ## App Store description (live since 2026-11-15, locale fr-FR; read from App Store Connect 2026-11-27, equal to what was sent)
 
-Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://dinoreader.sirous.uk/privacy.html`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
+Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
 Dino Book Reader lit à voix haute des histoires de livres illustrés aux enfants de 3 à 9 ans, avec une voix différente pour chaque personnage. Le narrateur raconte l'histoire, et le loup, les cochons et le bonhomme de pain d'épices parlent chacun avec leur propre voix.
 
@@ -110,7 +110,7 @@ CONÇU POUR LES ENFANTS
 - Compteurs d'utilisation anonymes facultatifs, sans nom ni identifiant, désactivables dans les Réglages (derrière la barrière parentale).
 
 Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Politique de confidentialité : https://dinoreader.sirous.uk/privacy.html
+Politique de confidentialité : https://elinsoft.co.uk/dino/privacy
 
 ## What's new 1.133.1 (App Store, pushed 2026-11-18 to the editable version, read back equal)
 

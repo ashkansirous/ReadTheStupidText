@@ -102,7 +102,7 @@ test('text never goes below the TV floor and shrinks with length', () => {
 
 test('cards carry the address, the QR only when given, and the grown-ups line', () => {
   const closing = closingStill({ language: 'de', backCoverUrl: 'x', credits: 'c', aiLine: 'a', grownUps: STRINGS.de.grownUps, qrSvg: '<svg></svg>' });
-  assert.match(closing, /dinoreader\.sirous\.uk/);
+  assert.match(closing, /elinsoft\.co\.uk\/dino/);
   assert.match(closing, /<svg>/);
   assert.match(closing, /Für Erwachsene/);
   assert.doesNotMatch(openingStill({ language: 'en', coverUrl: 'x', title: 'T', author: 'A', qrSvg: null }), /<svg/);

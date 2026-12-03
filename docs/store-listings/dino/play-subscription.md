@@ -1,6 +1,6 @@
 # Google Play listing: Dino: Kids Books & Stories (en-GB) - subscription version
 
-**Draft 2026-11-14 (Slice 291 item 10). Push only when Slice 384 (`docs/plan/slices/384-dino-subscription.md`) is live on Play; until then `play.md` is the live text.** Same as `play.md` except the payment paragraph and the privacy line. Plans from Slice 384 Decisions 2 and 5: £1.99 a month or £14.99 a year, 7-day free trial (once per store account), single books still sold and kept, free and bought books never affected. Play's subscription disclosures (price, period, trial conversion, cancel) live in the app's offer screen (`.claude/skills/store-listing/stores.md`, *Subscriptions*); this text must not contradict it. Re-check the privacy line against what Slice 384's Worker check really keeps before pushing. The App Store version must also link the Terms of Use (EULA) and the privacy policy (https://dinoreader.sirous.uk/privacy.html).
+**Draft 2026-11-14 (Slice 291 item 10). Push only when Slice 384 (`docs/plan/slices/384-dino-subscription.md`) is live on Play; until then `play.md` is the live text.** Same as `play.md` except the payment paragraph and the privacy line. Plans from Slice 384 Decisions 2 and 5: £1.99 a month or £14.99 a year, 7-day free trial (once per store account), single books still sold and kept, free and bought books never affected. Play's subscription disclosures (price, period, trial conversion, cancel) live in the app's offer screen (`.claude/skills/store-listing/stores.md`, *Subscriptions*); this text must not contradict it. Re-check the privacy line against what Slice 384's Worker check really keeps before pushing. The App Store version must also link the Terms of Use (EULA) and the privacy policy (https://elinsoft.co.uk/dino/privacy).
 
 ## Title (<= 30, 26 chars)
 
@@ -40,4 +40,4 @@ SAFE AND PRIVATE
 - No ads, and no account to create. Purchases and subscriptions live in your Google Play account; we store nothing about you, and the store's proof is checked and forgotten.
 - Buying, subscribing, settings, recording and backups sit behind a grown-ups gate.
 - Optional anonymous usage counts with no names or identifiers, switched off in Settings.
-- Privacy policy: https://dinoreader.sirous.uk/privacy.html
+- Privacy policy: https://elinsoft.co.uk/dino/privacy
