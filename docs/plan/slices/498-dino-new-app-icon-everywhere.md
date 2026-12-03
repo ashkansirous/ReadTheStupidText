@@ -69,7 +69,7 @@ High pass (`review-high.md`) and medium pass (`review-medium.md`), both at the w
 
 - **Watch (iPhone/iPad preview videos): done 2026-12-02.** The clips were re-run with the new icon and both previews rendered (`iphone-preview.mp4` 886x1920, 20 s, 27.9 MB; `ipad-preview.mp4` 1600x1200, 20 s, 27.9 MB). media-review passed both: the new icon shows in the header (about 6.7 s and 13-16 s) and on the end card (16-20 s), no old "Book hug" tile, 0 black frames. The renders are local and gitignored (`tools/dino/promo/store/out/`); nothing was committed.
 - **Side finding (not this slice's work):** On the VM, the Dino run against the Slice 498 branch MSIX failed `dino-onboarding-keys` ("Dino Reader window did not open (waited 30 s)") and the 10 checks after it; `dino-window` passed. Cause not known: check whether origin/main's MSIX fails the same way (Slice 391 fixed this check once before). Log: `D:\ReadTheStupidText-worktrees\reviews\498-vm\vm.log`.
-- Item 9 (stores) is done for this slice's work; the store follow-ups are Watch lines in plan.md *Outstanding work* (Play review result and the Play privacy URL after it, App Store 1.137.0 waiting for the owner's submit, Microsoft 1.137.1 in Certification and the privacy URL on the Properties page, the store screenshot re-shoot).
+- Item 9 (stores) is done for this slice's work; the store follow-ups are Watch lines in plan.md *Outstanding work* (Play review result and the Play privacy URL after it, App Store 1.137.0 waiting for the owner's submit, Microsoft 1.137.1 in Certification and draft Submission 120 holding the new privacy URL and website (saved, not submitted), the store screenshot re-shoot).
 
 #### For CLAUDE.md (lifted 2026-12-02)
 
