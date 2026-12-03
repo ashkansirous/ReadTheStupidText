@@ -44,7 +44,7 @@ creates the DNS record. If a record named `dinoreader` already exists, Cloudflar
 returned NXDOMAIN from 1.1.1.1 and 8.8.8.8, so there is none to remove. The Workers Builds
 watch paths already cover `worker/**`, `site/**` and `wrangler.jsonc`.
 
-**After the first deploy** the user pastes `https://dinoreader.sirous.uk/privacy` into Play
+**After the first deploy** the user pastes `https://elinsoft.co.uk/dino/privacy` into Play
 Console (Dino Reader, App content, Privacy policy). Fetch `/` and `/privacy` first and check
 the three security headers.
 

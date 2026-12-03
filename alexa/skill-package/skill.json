@@ -45,8 +45,8 @@
       "isExportCompliant": true,
       "containsAds": false,
       "locales": {
-        "en-GB": { "privacyPolicyUrl": "https://dinoreader.sirous.uk/privacy" },
-        "en-US": { "privacyPolicyUrl": "https://dinoreader.sirous.uk/privacy" }
+        "en-GB": { "privacyPolicyUrl": "https://elinsoft.co.uk/dino/privacy" },
+        "en-US": { "privacyPolicyUrl": "https://elinsoft.co.uk/dino/privacy" }
       }
     },
     "apis": {

@@ -77,7 +77,7 @@ GEMAAKT VOOR KINDEREN
 
 ## App Store description (live since 2026-11-15, locale nl-NL; read from App Store Connect 2026-11-27, equal to what was sent)
 
-Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://dinoreader.sirous.uk/privacy.html`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
+Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
 Dino Book Reader leest prentenboekverhalen voor aan kinderen van 3 tot 9 jaar, met een andere stem voor elk personage. De verteller vertelt het verhaal, en de wolf, de biggetjes en het peperkoekmannetje praten elk met hun eigen stem.
 
@@ -108,7 +108,7 @@ GEMAAKT VOOR KINDEREN
 - Optionele anonieme gebruikstellers zonder namen of identificatoren, uit te zetten in Instellingen (achter de volwassenenpoort).
 
 Gebruiksvoorwaarden: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacybeleid: https://dinoreader.sirous.uk/privacy.html
+Privacybeleid: https://elinsoft.co.uk/dino/privacy
 
 ## What's new 1.133.1 (App Store, pushed 2026-11-18 to the editable version, read back equal)
 

@@ -229,7 +229,7 @@ public static class SubscriptionAccess
 /// <summary>The links the subscription card shows beside its terms (Slice 384): Apple and Google require the terms of use and the privacy policy next to an auto-renewing subscription's price.</summary>
 public static class SubscriptionLinks
 {
-    public const string Privacy = "https://dinoreader.sirous.uk/privacy";
+    public const string Privacy = "https://elinsoft.co.uk/dino/privacy";
 
     private const string AppleTerms = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
     private const string GoogleTerms = "https://play.google.com/about/play-terms/";

@@ -77,7 +77,7 @@ Dino читает вслух истории из книжек с картинк�
 
 ## App Store description (live since 2026-11-15, locale ru; read from App Store Connect 2026-11-27, equal to what was sent)
 
-Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://dinoreader.sirous.uk/privacy.html`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
+Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
 Dino Book Reader читает вслух истории из книжек с картинками детям от 3 до 9 лет, и у каждого героя свой голос. Рассказчик ведёт историю, а волк, поросята и пряничный человечек говорят каждый своим голосом.
 
@@ -108,7 +108,7 @@ Dino Book Reader читает вслух истории из книжек с к�
 - Необязательный анонимный подсчёт использования без имён и идентификаторов; его можно отключить в Настройках (за замком для взрослых).
 
 Условия использования: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Политика конфиденциальности: https://dinoreader.sirous.uk/privacy.html
+Политика конфиденциальности: https://elinsoft.co.uk/dino/privacy
 
 ## What's new 1.133.1 (App Store, pushed 2026-11-18 to the editable version, read back equal)
 

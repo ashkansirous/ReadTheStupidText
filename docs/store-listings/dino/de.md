@@ -65,7 +65,7 @@ Promotional text (<= 170): Vorlesegeschichten für Kinder von 3 bis 9, mit einer
 
 What's new: none (first version 1.0).
 
-Description (<= 4,000), live since 2026-11-15 (locale de-DE, read from App Store Connect 2026-11-27, includes the subscription paragraph, purchase bullet and the Terms and Privacy Policy lines with `https://dinoreader.sirous.uk/privacy.html`):
+Description (<= 4,000), live since 2026-11-15 (locale de-DE, read from App Store Connect 2026-11-27, includes the subscription paragraph, purchase bullet and the Terms and Privacy Policy lines with `https://elinsoft.co.uk/dino/privacy`):
 
 Dino Book Reader liest Kindern von 3 bis 9 Jahren Bilderbuch-Geschichten vor, mit einer eigenen Stimme für jede Figur. Der Erzähler erzählt die Geschichte, und der Wolf, die Schweinchen und der Lebkuchenmann sprechen jeweils mit ihrer eigenen Stimme.
 
@@ -96,7 +96,7 @@ FÜR KINDER GEMACHT
 - Optionale anonyme Nutzungszählungen ohne Namen oder Kennungen, in den Einstellungen abschaltbar (hinter der Erwachsenensperre).
 
 Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Datenschutzerklärung: https://dinoreader.sirous.uk/privacy.html
+Datenschutzerklärung: https://elinsoft.co.uk/dino/privacy
 
 ## What's new 1.133.1 (App Store, pushed 2026-11-18 to the editable version, read back equal)
 

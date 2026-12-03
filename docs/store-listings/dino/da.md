@@ -77,7 +77,7 @@ LAVET TIL BØRN
 
 ## App Store description (live since 2026-11-15, locale da; read from App Store Connect 2026-11-27, equal to what was sent)
 
-Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://dinoreader.sirous.uk/privacy.html`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
+Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
 Dino Book Reader læser billedbogshistorier højt for børn på 3 til 9 år, med en forskellig stemme til hver figur. Fortælleren fortæller historien, og ulven, grisene og honningkagemanden taler hver med sin egen stemme.
 
@@ -108,7 +108,7 @@ LAVET TIL BØRN
 - Valgfri anonyme brugstællinger uden navne eller identifikatorer, som kan slås fra i Indstillinger (bag de voksnes lås).
 
 Brugsvilkår: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privatlivspolitik: https://dinoreader.sirous.uk/privacy.html
+Privatlivspolitik: https://elinsoft.co.uk/dino/privacy
 
 ## What's new 1.133.1 (App Store, pushed 2026-11-18 to the editable version, read back equal)
 

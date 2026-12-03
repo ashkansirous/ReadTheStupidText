@@ -52,7 +52,7 @@ MADE FOR KIDS
 - Optional anonymous usage counts with no names or identifiers, switched off in Settings (behind the grown-ups gate).
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy Policy: https://dinoreader.sirous.uk/privacy.html
+Privacy Policy: https://elinsoft.co.uk/dino/privacy
 
 (Basis: `site/dino/index.html` and `site/dino/privacy.html` as of 2026-11-13, and the app rules in `src/Dino/DinoReader.App/CLAUDE.md`. "Made for kids" is a heading only, not the App Store Kids Category.)
 
@@ -72,7 +72,7 @@ Privacy Policy: https://dinoreader.sirous.uk/privacy.html
 ## 5. appStoreReviewDetail
 
 Name Ashkan Sirous; email elinsoftuk@gmail.com; phone: from the private secrets store (`D:\secrets\dinoreader\secrets.env`, `APP_REVIEW_CONTACT_PHONE`), filled at apply time, never written in this repo; no demo account.
-Notes: "A children's picture-book reader with no sign-in and no ads. First launch: pick a language, then pick at least two books from the story store (internet needed; the books and their pre-made voices download from this project's own server, dinoreader.sirous.uk). Tap a book on the shelf to hear it read, with a different voice for every character. Settings, the story store, recording and backups are behind a grown-ups gate (hold a button, then answer a sum). A grown-up can buy extra stories at $0.99 each with in-app purchase (four stories are free); Restore Purchases is in the story store. A paid story is handed out only after our server has asked Apple that it was bought. The in-app purchase products are submitted for review with this version; use a sandbox Apple ID to try a purchase. The microphone is used only on the Record screen, when a grown-up records their own voice for a character; the recording stays on the device. The app does not use the camera or the photo library. Privacy policy: https://dinoreader.sirous.uk/privacy.html"
+Notes: "A children's picture-book reader with no sign-in and no ads. First launch: pick a language, then pick at least two books from the story store (internet needed; the books and their pre-made voices download from this project's own server, dinoreader.sirous.uk). Tap a book on the shelf to hear it read, with a different voice for every character. Settings, the story store, recording and backups are behind a grown-ups gate (hold a button, then answer a sum). A grown-up can buy extra stories at $0.99 each with in-app purchase (four stories are free); Restore Purchases is in the story store. A paid story is handed out only after our server has asked Apple that it was bought. The in-app purchase products are submitted for review with this version; use a sandbox Apple ID to try a purchase. The microphone is used only on the Record screen, when a grown-up records their own voice for a character; the recording stays on the device. The app does not use the camera or the photo library. Privacy policy: https://elinsoft.co.uk/dino/privacy"
 
 ## 6. Screenshots (not generated; applies to both apps)
 

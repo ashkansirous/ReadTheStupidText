@@ -77,7 +77,7 @@ Dino 为 3 至 9 岁的孩子朗读绘本故事，每个角色都有不同的声
 
 ## App Store description (live since 2026-11-15, locale zh-Hans; read from App Store Connect 2026-11-27, equal to what was sent)
 
-Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://dinoreader.sirous.uk/privacy.html`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
+Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
 Dino Book Reader 为 3 至 9 岁的孩子朗读绘本故事，每个角色都有不同的声音。旁白讲述故事，大灰狼、小猪和姜饼人各用自己的声音说话。
 
@@ -108,7 +108,7 @@ Dino Book Reader 为 3 至 9 岁的孩子朗读绘本故事，每个角色都有
 - 可选的匿名使用统计，不含姓名或标识符，可在设置中关闭（在家长锁后面）。
 
 使用条款： https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-隐私政策： https://dinoreader.sirous.uk/privacy.html
+隐私政策： https://elinsoft.co.uk/dino/privacy
 
 ## What's new 1.133.1 (App Store, pushed 2026-11-18 to the editable version, read back equal)
 

@@ -181,7 +181,7 @@ const okJson = (json) => ({ status: 200, ok: true, json });
 
 const MS = 'https://manage.devcenter.microsoft.com/v1.0/my';
 const TEMPLATE_SUBMISSION = {
-    id: 'tpl-sub', contentType: 'BookDownload', keywords: ['book'], lifetime: 'Forever', visibility: 'Private', privacyPolicyRequired: true, privacyPolicyUrl: 'https://dinoreader.sirous.uk/privacy',
+    id: 'tpl-sub', contentType: 'BookDownload', keywords: ['book'], lifetime: 'Forever', visibility: 'Private', privacyPolicyRequired: true, privacyPolicyUrl: 'https://elinsoft.co.uk/dino/privacy',
     pricing: { priceId: 'Base', isAdvancedPricingModel: true, marketSpecificPricings: { LB: 'NotAvailable', EH: 'NotAvailable' } },
 };
 const SEAGULL = { stem: 'seagull', title: 'Love from Seagull Island', productId: 'uk.sirous.dinoreader.book.seagull' };
@@ -218,7 +218,7 @@ test('Slice 411: the submission body sets Tier1012, the en-us listing with the f
     const body = microsoftSubmissionBody(SEAGULL, { id: 'sub1', status: 'PendingCommit', statusDetails: { errors: [] }, fileUploadUrl: 'x', pricing: { priceId: 'Base' } }, TEMPLATE_SUBMISSION);
     assert.deepEqual(body.pricing, { priceId: 'Tier1012', marketSpecificPricings: { LB: 'NotAvailable', EH: 'NotAvailable' }, sales: [] });
     assert.deepEqual(body.listings, { 'en-us': { title: 'Love from Seagull Island', description: 'A picture-book story in Dino.' } });
-    assert.deepEqual([body.contentType, body.lifetime, body.visibility, body.privacyPolicyRequired, body.privacyPolicyUrl], ['BookDownload', 'Forever', 'Private', true, 'https://dinoreader.sirous.uk/privacy']);
+    assert.deepEqual([body.contentType, body.lifetime, body.visibility, body.privacyPolicyRequired, body.privacyPolicyUrl], ['BookDownload', 'Forever', 'Private', true, 'https://elinsoft.co.uk/dino/privacy']);
     assert.deepEqual([body.id, body.targetPublishMode, 'status' in body, 'statusDetails' in body, 'fileUploadUrl' in body], ['sub1', 'Immediate', false, false, false]);
 });
 

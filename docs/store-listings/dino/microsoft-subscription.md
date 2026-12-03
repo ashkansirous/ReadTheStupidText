@@ -16,7 +16,7 @@ The "No ads, no in-app purchases" bullets of the live listing are already replac
 
 Feature line "No ads, no account, buy a story only if you want it" becomes "No ads, no account, subscribe or buy a story only if you want it". Feature line "Four free stories, the rest $0.99 each" becomes "Four free stories, a subscription for the rest".
 
-Privacy policy link (Partner Center > Properties): https://dinoreader.sirous.uk/privacy
+Privacy policy link (Partner Center > Properties): https://elinsoft.co.uk/dino/privacy
 
 ## Add-ons (made by `store-products.mjs`, then finished in Partner Center by hand)
 
