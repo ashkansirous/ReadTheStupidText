@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  APPS, LANGUAGES, languagesFor, buildListings, listingsFolder, findListingKey, mergeListings, parseDino, parseRtst, sectionBody, validateListing, labelValue,
+  APPS, DINO_WEBSITE_URL, LANGUAGES, languagesFor, buildListings, listingsFolder, findListingKey, mergeListings, parseDino, parseRtst, sectionBody, validateListing, labelValue, websiteFor,
 } from './store-listings.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -105,6 +105,38 @@ test('mergeListings changes only the four fields of built languages', () => {
   assert.equal(out.Listings.da.BaseListing.Title, 'T2');
   assert.equal(SUBMISSION.Listings.fr.BaseListing.Title, 'old');
   assert.deepEqual(out.Listings.da.BaseListing.Images, [{ A: 1 }]);
+});
+
+test('mergeListings sets the website on every listing when one is given, and never otherwise', () => {
+  const built = { fr: { baseListing: { title: 'T', shortDescription: 'S', description: 'D', keywords: ['k'] } } };
+  const { submission: out } = mergeListings(SUBMISSION, built, DINO_WEBSITE_URL);
+  assert.equal(out.Listings['en-us'].BaseListing.WebsiteUrl, 'https://elinsoft.co.uk/dino');
+  assert.equal(out.Listings.fr.BaseListing.WebsiteUrl, 'https://elinsoft.co.uk/dino');
+  assert.equal(out.Listings['en-us'].BaseListing.Title, 'Keep');
+  const { submission: none } = mergeListings(SUBMISSION, built);
+  assert.equal(none.Listings.fr.BaseListing.WebsiteUrl, undefined);
+});
+
+test('mergeListings skips null listings and listings without a BaseListing when setting the website', () => {
+  const sub = { Pricing: { PriceId: 'Free' }, Listings: { ar: null, de: { Other: 1 }, 'en-us': { BaseListing: { Title: 'Keep' } } } };
+  const { submission: out } = mergeListings(sub, {}, DINO_WEBSITE_URL);
+  assert.equal(out.Listings.ar, null);
+  assert.deepEqual(out.Listings.de, { Other: 1 });
+  assert.equal(out.Listings['en-us'].BaseListing.WebsiteUrl, DINO_WEBSITE_URL);
+});
+
+test('mergeListings sets the website with camelCase keys', () => {
+  const sub = { pricing: { priceId: 'Free' }, listings: { 'en-us': { baseListing: { title: 'Keep', websiteUrl: 'old' } } } };
+  const { submission: out } = mergeListings(sub, {}, DINO_WEBSITE_URL);
+  assert.equal(out.listings['en-us'].baseListing.websiteUrl, DINO_WEBSITE_URL);
+  assert.equal(out.listings['en-us'].baseListing.WebsiteUrl, undefined);
+});
+
+test('only Dino gets a website; RTST gets none', () => {
+  assert.equal(websiteFor(APPS.dino), DINO_WEBSITE_URL);
+  assert.equal(websiteFor(APPS.rtst), undefined);
+  const { submission: out } = mergeListings(SUBMISSION, {}, websiteFor(APPS.rtst));
+  assert.deepEqual(out.Listings, SUBMISSION.Listings);
 });
 
 test('Brazilian Portuguese goes to pt-br', () => {
