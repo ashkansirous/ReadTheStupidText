@@ -17,7 +17,7 @@ Stories read aloud to children aged 3 to 9, with a voice for every character and
 Keywords (<= 100 bytes, 100 bytes, no spaces after commas; no word repeated from the name or subtitle):
 storybook,storytime,read,aloud,audiobook,picture,narrated,toddler,preschool,children,fairy,bilingual
 
-Support URL: https://dinoreader.sirous.uk/
+Support URL: https://elinsoft.co.uk/dino
 Marketing URL: https://elinsoft.co.uk/dino
 What's new: none for the first version.
 
