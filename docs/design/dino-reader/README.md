@@ -1222,3 +1222,17 @@ script, regenerate the tables.
 | RR2 | Restored | 396 |
 | RR3 | Nothing found, and Redeem a code | 396 |
 | RR4 | "Bought it already?" | 396 |
+
+## Batch 51 mock — `Dino Reader Batch 51 Rate Dino.dc.html`
+
+- **Source:** claude.ai canvas "Dino Reader Slice 503 Rate Us" <https://claude.ai/artifact/868p7wH1ogqFDwtaLdQQ61>, file `project/Main.dc.html`.
+- **Copied:** 2026-12-04, read with the Artifact tool and copied byte for byte; only the `/_blob/` image links were pointed at the repo copies (`icons/ios/AppIcon-1024-light.png` and six covers under `assets/`).
+- **Covers:** Slice 503 (rate-us reminder for parents).
+- **User's prompt:** "here is the desing. update the plan. do not implement it now."
+
+| Frame | Screen | Line |
+|---|---|---|
+| 205 | Rate Dino Android | 31 |
+| 206 | Rate Dino iPhone | 58 |
+| 207 | Rate Dino dark | 85 |
+| 208 | Rate Dino Windows | 112 |
