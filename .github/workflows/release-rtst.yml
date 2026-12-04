@@ -13,7 +13,8 @@ name: release-rtst
 # changed both products starts both of them.
 #
 # Push `paths`: everything except what only Dino Reader reads (its app, Core, tests, book builder, GitVersion.dino.yml,
-# its workflows and scripts) and the store books (Slice 265: a book folder only ever runs `dino-store.yml`). A shared code
+# its workflows and scripts), the store books (Slice 265: a book folder only ever runs `dino-store.yml`) and `.claude/**`
+# (agent and skill config, read by no build target). A shared code
 # path (the engine, global.json, ...) is in both products' filters, so it starts both. ship-targets.test.mjs checks the
 # two filters against ship-targets.mjs (a Dino-only file starts no RTST run, an RTST-only file no Dino run).
 #
@@ -75,6 +76,8 @@ on:
       - '!.maestro/*/store-shot-ios-*.yaml'
       - '!.github/scripts/publish-store-books.mjs'
       - '!.github/scripts/r2-wrangler.mjs'
+      # Agent and skill config under .claude/ is read by no build target, so a .claude-only merge cuts no release.
+      - '!.claude/**'
   workflow_dispatch:
     inputs:
       force_all:
