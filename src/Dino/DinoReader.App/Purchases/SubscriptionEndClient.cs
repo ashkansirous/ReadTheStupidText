@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.Json;
 using DinoReader.Core;
+using Sirous.Reading.Application.Reading;
+using Sirous.Reading.Mobile.Shared.Usage;
 
 namespace DinoReader;
 
@@ -33,32 +35,14 @@ public sealed class SubscriptionEndClient : ISubscriptionEnd
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(new Uri(StoreClient.BaseAddress), Path));
             request.Headers.TryAddWithoutValidation(PurchaseProofs.HeaderName, proofHeader);
-            using HttpResponseMessage response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
-            return response.StatusCode == HttpStatusCode.OK ? Parse(await ReadBodyAsync(response, limit.Token)) : null;
+            using var response = new GuardedResponse(await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token));
+            return response.Message.StatusCode == HttpStatusCode.OK ? Parse(await CappedBodyReader.ReadAsync(response, Timeout, MaxBodyBytes, limit.Token)) : null; // Slice 472: through the guard (Slice 400)
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or IOException)
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or IOException or TimeoutException)
         {
             // no-fallback: no answer keeps the held record; BookPurchases reports one store fallback when the device was online
             return null;
         }
-    }
-
-    private static async Task<byte[]> ReadBodyAsync(HttpResponseMessage response, CancellationToken cancel)
-    {
-        await using Stream stream = await response.Content.ReadAsStreamAsync(cancel);
-        using var memory = new MemoryStream();
-        var buffer = new byte[1024];
-        int read;
-        while ((read = await stream.ReadAsync(buffer, cancel)) > 0)
-        {
-            memory.Write(buffer, 0, read);
-            if (memory.Length > MaxBodyBytes)
-            {
-                throw new JsonException("The subscription answer is too long.");
-            }
-        }
-
-        return memory.ToArray();
     }
 
     /// <summary>Reads <c>{ "state": "...", "expiresAt": "ISO time" | null }</c>; null for anything else.</summary>
