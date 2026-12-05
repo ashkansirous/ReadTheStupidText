@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { CHECK_FILE } from './lib/render-video.mjs';
 import { playlistTitle } from './lib/metadata.mjs';
 import { LANGUAGES } from './lib/strings.mjs';
-import { PRIVACY, accessToken, addToPlaylist, authorize, ensurePlaylist, insertBody, isQuotaExceeded, readBack, setPrivacy, setThumbnail, uploadVideo } from './lib/youtube.mjs';
+import { PRIVACY, accessToken, addToPlaylist, apiErrorDetail, authorize, ensurePlaylist, insertBody, isQuotaExceeded, playlistHasVideo, readBack, setPrivacy, setThumbnail, uploadVideo } from './lib/youtube.mjs';
 
 const EXIT_QUOTA_STOP = 2;
 const SKIPPED_PLAYLIST = 'skipped';
@@ -95,11 +95,35 @@ export function entryFor(record, language, hash) {
   return { entry: record[language], replaced: old.id };
 }
 
+const READBACK_TRIES = 4;
+const READBACK_PAUSE_MS = 1500;
+const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** playlistItems.list can lag the insert: the membership is read back a few times with a short pause before it counts as missing. */
+export async function listedAfterAdd(auth, playlistId, videoId, pause = sleepMs) {
+  for (let attempt = 1; attempt <= READBACK_TRIES; attempt++) {
+    if (await playlistHasVideo(auth, playlistId, videoId)) return true;
+    if (attempt < READBACK_TRIES) await pause(READBACK_PAUSE_MS);
+  }
+  return false;
+}
+
+/** The playlist step; when it throws, the thumbnail error held back until after it is printed first, so neither failure is hidden. */
+async function playlistStepKeepingThumbnailError(auth, item, privacy, videoId, thumbnailFailure) {
+  try {
+    return await playlistStep(auth, item, privacy, videoId);
+  } catch (error) {
+    if (thumbnailFailure) console.log(`THUMBNAIL ALSO FAILED ${item.language} ${videoId}: ${thumbnailFailure.message}`);
+    throw error;
+  }
+}
+
 /** The three steps run once each and are recorded after each, so a rerun never calls videos.insert twice and retries only what is missing. */
 export async function uploadOne(auth, item, privacy, entry, save) {
   if (!entry.id) { entry.id = await uploadVideo(auth, item.video, item.body); entry.privacy = privacy; save(); }
-  if (!entry.thumbnail) { await setThumbnail(auth, entry.id, item.thumbnail); entry.thumbnail = true; save(); }
-  if (!entry.playlist) { entry.playlist = await playlistStep(auth, item, privacy, entry.id); save(); }
+  const thumbnailFailure = entry.thumbnail ? null : await thumbnailStep(auth, item, entry, save);
+  if (!entry.playlist) { entry.playlist = await playlistStepKeepingThumbnailError(auth, item, privacy, entry.id, thumbnailFailure); save(); }
+  if (thumbnailFailure) throw thumbnailFailure; // playlist is done; a rerun retries only the thumbnail
   const back = await readBack(auth, entry.id);
   console.log(`UPLOADED ${item.language} ${entry.id} ${JSON.stringify(back)}`);
   if (back.privacy !== privacy) throw new Error(`${item.language} ${entry.id}: asked for ${privacy}, YouTube shows ${back.privacy}`);
@@ -107,14 +131,39 @@ export async function uploadOne(auth, item, privacy, entry, save) {
   save();
 }
 
-/** Puts the video in its language's playlist: true when added, SKIPPED_PLAYLIST when the playlist is public and the video is not (it is added when the video is published). */
-async function playlistStep(auth, item, privacy, videoId) {
+/**
+ * thumbnails.set. On success records it. On failure the API's own answer (status, reason, domain, message and the whole body) is
+ * printed and kept in the record as `thumbnailError`, so the cause is read, not guessed (Slice 435 item 4: the first call answered
+ * 403 "The thumbnail can't be set for the specified video"); a quota stop is rethrown as is. Returns the error to raise after the
+ * playlist step, or null.
+ */
+export async function thumbnailStep(auth, item, entry, save) {
+  try {
+    await setThumbnail(auth, entry.id, item.thumbnail);
+  } catch (error) {
+    if (isQuotaExceeded(error)) throw error;
+    const detail = apiErrorDetail(error);
+    entry.thumbnailError = detail;
+    save();
+    console.log(`THUMBNAIL FAILED ${item.language} ${entry.id}: HTTP ${detail.status} reason=${detail.reason} domain=${detail.domain} message=${detail.message}\nresponse body: ${detail.body}`);
+    return error;
+  }
+  entry.thumbnail = true;
+  delete entry.thumbnailError;
+  save();
+  return null;
+}
+
+/** Puts the video in its language's playlist: true when added, SKIPPED_PLAYLIST when the playlist is public and the video is not (it is added when the video is published). A video already listed is not inserted again (playlistItems.insert does not dedupe, so a rerun after a lagging read-back would double it); the membership is read back after the add. */
+export async function playlistStep(auth, item, privacy, videoId, pause = sleepMs) {
   const playlistId = await ensurePlaylist(auth, item.playlist, item.language, privacy);
   if (!playlistId) {
     console.log(`PLAYLIST SKIPPED ${item.language}: "${item.playlist}" is public and ${videoId} is ${privacy}; it joins the playlist when it is made public.`);
     return SKIPPED_PLAYLIST;
   }
-  await addToPlaylist(auth, playlistId, videoId);
+  if (!await playlistHasVideo(auth, playlistId, videoId)) await addToPlaylist(auth, playlistId, videoId);
+  if (!await listedAfterAdd(auth, playlistId, videoId, pause)) throw new Error(`${videoId} was added to playlist ${playlistId} but playlistItems.list does not list it`);
+  console.log(`PLAYLIST OK ${item.language}: ${videoId} is in "${item.playlist}" (${playlistId})`);
   return true;
 }
 
