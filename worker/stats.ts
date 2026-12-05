@@ -9,6 +9,7 @@
 
 import { DAY_MS, META_LAST_RUN, METRICS, Metric, PLATFORM_IDS, isoDay } from "./stats-rollup.ts";
 import type { MetricName, StatsEnv } from "./stats-rollup.ts";
+import { INSTALL_AGES, LISTEN_NUMBERS, NO_CONTEXT_FIELD, OLD_INSTALL_AGES, PLAN_STATES } from "./events.ts";
 
 export const STATS_API_PATH = "/api/stats";
 export const STATS_PAGE_PATH = "/stats";
@@ -146,6 +147,65 @@ export function toBookTotals(lines: readonly BookLine[]): BookTotals[] {
   return [...books.values()];
 }
 
+// ---- "Staying with you" (Slice 500) ----------------------------------------------------------------------------------------
+// The retention totals table (worker/stats-rollup.ts) read over the same range: app opens by install age and by plan state, listens by listen range. All three are totals of counts, never phones
+// (there is no id to count a phone by). Left out as `staying: null` when the table cannot be read (not created yet), so the rest of the dashboard still answers.
+
+export interface StayingRow {
+  readonly key: string;
+  readonly value: number;
+}
+
+export interface Staying {
+  readonly installAge: readonly StayingRow[];
+  readonly listenNo: readonly StayingRow[];
+  readonly planState: readonly StayingRow[];
+}
+
+interface RetentionLine { readonly event: string; readonly install_age: string; readonly listen_no: string; readonly plan_state: string; readonly value: number }
+
+const OPENED_EVENT = "app_opened";
+const LISTENED_EVENT = "book_listened";
+const AGE_ORDER: readonly string[] = [...INSTALL_AGES, ...OLD_INSTALL_AGES, NO_CONTEXT_FIELD];
+const LISTEN_ORDER: readonly string[] = [...LISTEN_NUMBERS, NO_CONTEXT_FIELD];
+const PLAN_ORDER: readonly string[] = [...PLAN_STATES, NO_CONTEXT_FIELD];
+
+function addTo(totals: Map<string, number>, key: string, value: number): void {
+  totals.set(key, (totals.get(key) ?? 0) + value);
+}
+
+/** A total per key, in the closed list's order (a key not on the list last). */
+function inOrder(totals: ReadonlyMap<string, number>, order: readonly string[]): StayingRow[] {
+  const rank = (key: string): number => (order.includes(key) ? order.indexOf(key) : order.length);
+  return [...totals.entries()].map(([key, value]) => ({ key, value })).sort((a, b) => rank(a.key) - rank(b.key) || a.key.localeCompare(b.key));
+}
+
+/** D1's retention lines folded into the three views; a line of another event, or without a name, is ignored. */
+export function toStaying(lines: readonly RetentionLine[]): Staying {
+  const [ages, listens, plans] = [new Map<string, number>(), new Map<string, number>(), new Map<string, number>()];
+  for (const line of lines) {
+    if (line.event === OPENED_EVENT) {
+      addTo(ages, line.install_age, line.value);
+      addTo(plans, line.plan_state, line.value);
+    } else if (line.event === LISTENED_EVENT) {
+      addTo(listens, line.listen_no, line.value);
+    }
+  }
+  return { installAge: inOrder(ages, AGE_ORDER), listenNo: inOrder(listens, LISTEN_ORDER), planState: inOrder(plans, PLAN_ORDER) };
+}
+
+const STAYING_SQL = "SELECT event, install_age, listen_no, plan_state, SUM(value) AS value FROM retention_stats WHERE day BETWEEN ? AND ? GROUP BY event, install_age, listen_no, plan_state";
+
+async function readStaying(db: D1Database, query: StatsQuery): Promise<Staying | null> {
+  try {
+    const result = await db.prepare(STAYING_SQL).bind(query.from, query.to).all<RetentionLine>();
+    return toStaying((result.results ?? []).filter((line) => typeof line.event === "string"));
+  } catch (error) {
+    console.error(`stats staying read failed: ${error instanceof Error ? error.message : String(error)}`);
+    return null;
+  }
+}
+
 function placeholders(count: number): string {
   return Array.from({ length: count }, () => "?").join(", ");
 }
@@ -181,6 +241,7 @@ async function readStats(db: D1Database, query: StatsQuery): Promise<Record<stri
     // Platforms that have any count in the table (whatever the filter), so the page can show a platform's chip as live once its rows exist.
     platforms: ((seen?.results ?? []) as { platform: string }[]).map((row) => row.platform).sort(),
     listensFrom: { day: LISTENS_SINCE_DAY, version: LISTENS_SINCE_VERSION },
+    staying: await readStaying(db, query), // Slice 500: null while retention_stats cannot be read
   };
 }
 

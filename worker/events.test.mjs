@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { FALLBACK_AREAS, FALLBACK_REASONS, isUnstampedVersion, MAX_EVENTS_PER_REQUEST, handleEvents, handleRtstEvents, isEventsPath, parseEvent, parseRtstEvent, toDataPoint, toRtstDataPoint } from "./events.ts";
+import { FALLBACK_AREAS, FALLBACK_REASONS, LISTEN_NUMBERS, PLAN_STATES, isUnstampedVersion, MAX_EVENTS_PER_REQUEST, handleEvents, handleRtstEvents, isEventsPath, parseEvent, parseRtstEvent, toDataPoint, toRtstDataPoint } from "./events.ts";
 
 const BOOK = "0123456789abcdef0123456789abcdef";
 const shelfEvent = {
@@ -38,7 +38,7 @@ test("a batch of valid counts is written, one data point each, and answered with
   assert.deepEqual(env.points[0], {
     indexes: ["book_opened"],
     blobs: ["book_opened", BOOK, "en", "shelf", "no", "1.42.0", "android", "2026-10-25", "", "none", "", "", "", "", "", "", "none", "none", "none", "none"],
-    doubles: [2, -1, -1, -1, -1, -1],
+    doubles: [2, -1, -1, -1, -1, -1, 0, 0],
   });
   assert.equal(env.points[1].blobs[4], "yes");
 });
@@ -133,7 +133,7 @@ test("only POST is answered", async () => {
 test("the path check and the parser agree on the shapes they accept", () => {
   assert.ok(isEventsPath("/api/events"));
   assert.ok(!isEventsPath("/api/events/"));
-  assert.deepEqual(parseEvent(shelfEvent), { ...shelfEvent, detail: "", session: "", seq: -1, count: -1, deviceCount: -1, seconds: -1, uiLang: "none", installAge: "none", launchNo: "none", sinceLaunch: -1, screen: "none" });
+  assert.deepEqual(parseEvent(shelfEvent), { ...shelfEvent, detail: "", session: "", seq: -1, count: -1, deviceCount: -1, seconds: -1, uiLang: "none", installAge: "none", launchNo: "none", listenNo: "none", planState: "none", sinceLaunch: -1, screen: "none" });
   assert.equal(parseEvent({ ...shelfEvent, language: "pt-BR" })?.language, "pt-BR");
   assert.equal(toDataPoint(shelfEvent).indexes.length, 1);
 });
@@ -453,7 +453,7 @@ test("Dino stamps the batch's country and device facts on every point as blob10-
   const response = await handleEvents(dinoPost({ schemaVersion: 1, device, events: [shelfEvent, ownEvent] }, "GB"), env, on);
   assert.equal(response.status, 204);
   for (const point of env.points) assert.deepEqual(point.blobs.slice(9, 15), ["GB", "15", "tablet", "arm64", "5-8", "4-6"]);
-  assert.deepEqual(env.points[0].doubles, [2, -1, -1, -1, -1, -1]);
+  assert.deepEqual(env.points[0].doubles, [2, -1, -1, -1, -1, -1, 0, 0]);
 });
 
 test("a batch with no device object is still written, with the device fields empty (an older build)", async () => {
@@ -674,7 +674,7 @@ test("a valid session id and sequence are written as blob16 and double2", async 
   await handleEvents(post({ events: [{ ...shelfEvent, session: SESSION, seq: 7 }, { ...shelfEvent, session: SESSION, seq: 0 }] }), env, on);
   assert.equal(env.points[0].blobs.length, 20);
   assert.equal(env.points[0].blobs[15], SESSION);
-  assert.deepEqual(env.points[0].doubles, [2, 7, -1, -1, -1, -1]);
+  assert.deepEqual(env.points[0].doubles, [2, 7, -1, -1, -1, -1, 0, 0]);
   assert.equal(env.points[1].doubles[1], 0);
 });
 
@@ -685,7 +685,7 @@ test("a malformed session id is dropped from the row, never the event", async ()
     await handleEvents(post({ events: [{ ...shelfEvent, session, seq: 3 }] }), env, on);
     assert.equal(env.points.length, 1, String(session));
     assert.equal(env.points[0].blobs[15], "", String(session));
-    assert.deepEqual(env.points[0].doubles, [2, -1, -1, -1, -1, -1], `${String(session)}: a sequence without a valid session is dropped too`);
+    assert.deepEqual(env.points[0].doubles, [2, -1, -1, -1, -1, -1, 0, 0], `${String(session)}: a sequence without a valid session is dropped too`);
   }
 });
 
@@ -702,7 +702,7 @@ test("a malformed sequence is dropped from the row and keeps the session id", as
 test("a count from a build without the fields still writes an empty session and sequence", () => {
   const point = toDataPoint(parseEvent(shelfEvent));
   assert.equal(point.blobs[15], "");
-  assert.deepEqual(point.doubles, [2, -1, -1, -1, -1, -1]);
+  assert.deepEqual(point.doubles, [2, -1, -1, -1, -1, -1, 0, 0]);
 });
 
 // ---- Who and when on every row (Slice 351) -----------------------------------------------------------------------------------
@@ -720,9 +720,39 @@ test("the who-and-when fields are written as blob17-blob19 and double6, blob20 i
 
 test("every closed install age and launch bucket is accepted, and a store_download carries them too", async () => {
   const download = { ...shelfEvent, name: "store_download", detail: "none" };
-  for (const installAge of ["first", "d0", "d1_7", "d8_30", "d31_plus"]) assert.equal(parseEvent({ ...download, installAge })?.installAge, installAge);
-  for (const launchNo of ["1", "2_5", "6_20", "21_plus"]) assert.equal(parseEvent({ ...download, launchNo })?.launchNo, launchNo);
+  for (const installAge of ["first", "d0", "d1_7", "d8_30", "m1_3", "m3_6", "m6_9", "m9_12", "y1", "y2", "y3", "y4", "y5_plus"]) assert.equal(parseEvent({ ...download, installAge })?.installAge, installAge);
+  for (const launchNo of ["1", "2", "3_5", "6_20", "21_100", "100_plus"]) assert.equal(parseEvent({ ...download, launchNo })?.launchNo, launchNo);
   assert.equal(parseEvent({ ...download, ...CONTEXT })?.uiLang, "fa");
+});
+
+// ---- Retention buckets (Slice 500) ---------------------------------------------------------------------------------------------
+
+test("the values an older build still sends (d31_plus, 2_5, 21_plus) stay accepted", () => {
+  const download = { ...shelfEvent, name: "store_download", detail: "none" };
+  assert.equal(parseEvent({ ...download, installAge: "d31_plus" })?.installAge, "d31_plus");
+  for (const launchNo of ["2_5", "21_plus"]) assert.equal(parseEvent({ ...download, launchNo })?.launchNo, launchNo);
+});
+
+test("the listen range and plan state are written as double7 and double8 codes, and the codes map back to the lists", async () => {
+  const env = recorder();
+  const listenNo = "21_100";
+  const planState = "trial_d3_5";
+  await handleEvents(post({ events: [{ ...shelfEvent, name: "book_listened", detail: "", listenNo, planState }] }), env, on);
+  const [point] = env.points;
+  assert.equal(point.doubles.length, 8);
+  assert.equal(LISTEN_NUMBERS[point.doubles[6] - 1], listenNo);
+  assert.equal(PLAN_STATES[point.doubles[7] - 1], planState);
+  assert.deepEqual(point.doubles.slice(6), [6, 3]);
+});
+
+test("every closed listen range and plan state is accepted, a missing or invalid one is none (code 0) and keeps the event", () => {
+  for (const listenNo of LISTEN_NUMBERS) assert.equal(parseEvent({ ...shelfEvent, listenNo })?.listenNo, listenNo);
+  for (const planState of PLAN_STATES) assert.equal(parseEvent({ ...shelfEvent, planState })?.planState, planState);
+  for (const bad of ["7", "trial", "", 4, null]) {
+    const event = parseEvent({ ...shelfEvent, listenNo: bad, planState: bad });
+    assert.deepEqual([event?.listenNo, event?.planState], ["none", "none"], String(bad));
+    assert.deepEqual(toDataPoint(event).doubles.slice(6), [0, 0]);
+  }
 });
 
 test("a missing who-and-when field is stored as none / -1 and keeps the event (an older build)", () => {

@@ -4,7 +4,10 @@
 # expect-log: HOOK skip-first-run ok
 # expect-log: uiLang=en
 # expect-log: installAge=d0
-# expect-log: launchNo=2_5
+# expect-log: launchNo=2
+# expect-log: listenNo=0
+# expect-log: planState=never
+# Slice 500: launchNo is now an exact range (2 for the second launch, 3_5 after); listenNo=0 (no listen yet) and planState=never (no subscription record) are the values of this run's fresh data.
 # The matcher (Test-LogMarker) ends a marker where no word character follows, so a bare `installAge=` never matches `installAge=d0`: the markers carry the values this run fixes (data kept from the first launch, same day, second launch).
 # sinceLaunch changes per line, so it has no marker here; its presence is read in the log by the device stage.
 # Fails against a build without the context: those fields are not in any `[Usage] seq=` line.

@@ -1,7 +1,7 @@
 # Slice 500 — Dino: see how long children stay, how often they listen, and what trial users do
 **Product:** Dino
 
-*In progress (wave 2026-12-05), draft PR.*
+*Built 2026-12-05, not merged. Not yet run on a device or against real data; the D1 schema must be applied before the Worker deploys (see Not yet verified).*
 
 **Touches:** `worker/ninjalog.ts`, `worker/ninjalog*.test.mjs`, `docs/DEPLOYING.md`, `src/Dino/DinoReader.App/UsageLaunch.cs`, `src/Dino/DinoReader.App/UsageLaunchStore.cs`,
 `src/Dino/DinoReader.App/UsageCounter.cs`, `src/Dino/DinoReader.App/UsageSession.cs`, `src/Dino/DinoReader.Core/UsageEvent.cs`,
@@ -10,7 +10,7 @@
 `tests/Dino/DinoReader.Tests/UsagePlanStateTests.cs` (new),
 `worker/events.ts`, `worker/events*.test.mjs`, `worker/stats-rollup.ts`, `worker/stats.ts`, `worker/schema/stats.sql`,
 `worker/stats*.test.mjs`, `worker/CLAUDE.md`, `site/dino/privacy.html`, `site/dino/stats.html`, `STORE.md`,
-`docs/analytics/dino-retention-queries.md` (new), `docs/plan/slices/500-dino-retention-buckets.md`
+`docs/analytics/dino-retention-queries.md` (new), `docs/analytics/dino-session-queries.md`, `worker/alexa.test.mjs`, `worker/speaker-usage.test.mjs`, `.maestro/dino/usage-context.yaml`, `docs/plan/slices/500-dino-retention-buckets.md`
 
 ## Why
 
@@ -56,16 +56,16 @@ the same local preferences as the launch counter and is never sent raw.
 
 ## Work
 
-- [ ] 1. App (Android, iOS and Windows heads; shared code in `DinoReader.App`): new install-age ranges, new launch ranges,
+- [x] 1. App (Android, iOS and Windows heads; shared code in `DinoReader.App`): new install-age ranges, new launch ranges,
       a local listen counter incremented on `book_listened`, its range and the plan state stamped on every count.
       Unit tests for every range edge (day 1/2, 7/8, 30/31, 90/91, 180/181, 270/271, 365/366, 730, 1825) and each plan state.
-- [ ] 2. Worker: accept and validate the new values (old values still accepted), write listen range and plan state to
+- [x] 2. Worker: accept and validate the new values (old values still accepted), write listen range and plan state to
       `double7`/`double8`, update the column map in `worker/CLAUDE.md`. Tests in `worker/events*.test.mjs`.
-- [ ] 3. Rollup: add the columns to `worker/schema/stats.sql` and the daily rollup in `worker/stats-rollup.ts`; the stats
+- [x] 3. Rollup: add the columns to `worker/schema/stats.sql` and the daily rollup in `worker/stats-rollup.ts`; the stats
       page view "Staying with you". Tests for the rollup grouping.
-- [ ] 4. `docs/analytics/dino-retention-queries.md`: ready SQL for "phones still active after a week / month", "listens by
+- [x] 4. `docs/analytics/dino-retention-queries.md`: ready SQL for "phones still active after a week / month", "listens by
       plan state", "what expired-trial phones do".
-- [ ] 5. Privacy: `site/dino/privacy.html` lists the new ranges and plan state. `STORE.md` records whether Play Data
+- [x] 5. Privacy: `site/dino/privacy.html` lists the new ranges and plan state. `STORE.md` records whether Play Data
       safety and the App Store privacy label need a change (they already declare app interactions; check). Any store-form
       write waits for the owner's own go that turn (`home/rules/store-publishing.md`).
 
@@ -76,3 +76,25 @@ the same local preferences as the launch counter and is never sent raw.
   past 30 s; the Worker's beta dataset (`/api/events/beta`, `dino_usage_beta`) shows the row with install age, launch
   range, listen range and plan state filled.
 - After one nightly rollup, the D1 stats table has rows grouped by the new columns and the stats page view renders them.
+
+#### From review
+
+- review read: D:/ReadTheStupidText-worktrees/reviews/s500-high.md findings 9/9 "worker/stats.ts:197-207 (also 244) - important". Applied: #1, #2, #3, #5, #7, #9 (per its Outcome). Skipped: #4, #6, #8 (below).
+- review read: D:/ReadTheStupidText-worktrees/reviews/s500-medium.md findings 6/6 "worker/stats-rollup.ts:127-134 and 272 - important". Applied: #1 (retention now covers every target day, already-done days are not backfilled and DEPLOYING.md says so), #2, #3, #6. Skipped: #4, #5 (below).
+- review read: D:/ReadTheStupidText-worktrees/reviews/s500-check.md findings 6/6 "worker/stats-rollup.ts:272 and 371 - important". Applied: #1, #2 (comment only), #6. Skipped: #3, #4, #5 (below).
+- Suite: `reviews/s500-suite.md` (written when the suite finishes; expected green). The fix pass measured DinoReader.Tests 5516 and worker 750 tests.
+- Skipped #4 (`reviews/s500-high.md`): "A phone already in a trial at update time has no end date on Android and no trial-seen value; the first `Merge` after the update stamps today as first-seen, so a user on trial day 5 is counted as day 1." - counting a trial from first sight is the slice's documented rule; there is no stored start date to use.
+- Skipped #6 (`reviews/s500-high.md`): "`Stamp` runs for every count (taps, screens, settings) and now calls `SubscriptionStore.Shared.PlanState`, which takes the store lock, reads a preference and parses a date each time." - MAUI caches the Preferences read; not a measured cost.
+- Skipped #4 (`reviews/s500-medium.md`): "`NoteTrialSeen` runs only inside `Merge`." - follow-up: also note the trial day in the `PlanState` getter or at app start when a Trial record has no `trialseen` key.
+- Skipped #5 (`reviews/s500-medium.md`): "`SubscriptionStore.Shared.PlanState` reads Preferences and parses the record for every stamped count, including frequent `screen` and `tap` rows." - follow-up: cache the plan state and refresh when the record changes.
+- Skipped #3 (`reviews/s500-check.md`): "`CountListen` reads `_store.Listens`, adds 1, saves, and sets `ListenNo` with no lock, while `Stamp` reads `ListenNo` from other threads." - follow-up: guard `CountListen` and the `ListenNo` read with a lock; one reading session plays at a time, so a lost count is unlikely.
+- Skipped #4 (`reviews/s500-check.md`): "The trial-seen date is written once and never cleared or replaced." - follow-up: clear the key when the record moves to Active or Expired, or overwrite it when a new Trial starts.
+- Skipped #5 (`reviews/s500-check.md`): "`staying` ignores the platform and book filters (the table has no such column), but the API returns it for `/api/stats?platform=android` next to filtered series." - follow-up: return `staying: null` when a platform or book filter is set, or say it in the API header comment.
+- Skipped #8 (`reviews/s500-high.md`): "The Slice 500 entry sends the subscription state with every count but leaves the Google Play Data safety "Purchase history" question as "the owner's call at the next Data safety edit"." - the Data safety form is a store write for the owner; this slice needs no store-form change tonight.
+
+#### Not yet verified
+
+- **You:** run the stats.sql D1 schema | `npx wrangler d1 execute dino-stats --remote --file worker/schema/stats.sql` (do this before the Worker deploys; direct link: https://dash.cloudflare.com/?to=/:account/workers/d1)
+- [phone] S21 Release build with telemetry on: open the app, listen past 30 s; `/api/events/beta` shows install age, launch range, listen range and plan state filled.
+- [owner] iOS (TestFlight or simulator, Release): the same check as the S21 for the new events.
+- [owner] After the Worker deploy and one nightly rollup: the D1 `retention_stats` table has rows with the new columns and the "Staying with you" view on the stats page shows real data.

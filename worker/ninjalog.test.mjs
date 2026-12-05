@@ -24,6 +24,8 @@ const event = {
   uiLang: "en",
   installAge: "first",
   launchNo: "1",
+  listenNo: "3_5",
+  planState: "trial_d1_2",
   screen: "shelf",
 };
 const device = { osMajor: 15, formFactor: "phone", arch: "arm64", cores: "5-8", ram: "4-6" };
@@ -60,8 +62,8 @@ test("a batch writes to Analytics Engine and posts one NDJSON request with the s
   assert.equal(first["#index"], "dino_usage");
   assert.equal(first.timestamp, "2026-11-19T10:00:00.000Z");
   assert.deepEqual(
-    { name: first.name, book: first.book, version: first.version, platform: first.platform, session: first.session, seq: first.seq, sinceLaunch: first.sinceLaunch, installAge: first.installAge, screen: first.screen, country: first.country, os: first.os, form: first.form, arch: first.arch, cores: first.cores, ram: first.ram, sampleInterval: first.sampleInterval },
-    { name: "book_opened", book: BOOK, version: "1.42.0", platform: "android", session: SESSION, seq: 3, sinceLaunch: 12, installAge: "first", screen: "shelf", country: "IN", os: "15", form: "phone", arch: "arm64", cores: "5-8", ram: "4-6", sampleInterval: 2 },
+    { name: first.name, book: first.book, version: first.version, platform: first.platform, session: first.session, seq: first.seq, sinceLaunch: first.sinceLaunch, installAge: first.installAge, listenNo: first.listenNo, planState: first.planState, screen: first.screen, country: first.country, os: first.os, form: first.form, arch: first.arch, cores: first.cores, ram: first.ram, sampleInterval: first.sampleInterval },
+    { name: "book_opened", book: BOOK, version: "1.42.0", platform: "android", session: SESSION, seq: 3, sinceLaunch: 12, installAge: "first", listenNo: "3_5", planState: "trial_d1_2", screen: "shelf", country: "IN", os: "15", form: "phone", arch: "arm64", cores: "5-8", ram: "4-6", sampleInterval: 2 },
   );
   assert.equal(second.detail, "shelf");
   assert.equal(Object.keys(first).some((key) => /^blob\d/.test(key)), false);

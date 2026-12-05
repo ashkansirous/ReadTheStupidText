@@ -10,10 +10,12 @@ public sealed class UsageLaunch
 {
 	private readonly Func<long> _tickMilliseconds;
 	private readonly long _startedAt;
+	private readonly ILaunchStore _store;
 
 	/// <summary>Counts this launch: reads the stored first day and count, saves the new ones and keeps the buckets.</summary>
 	public UsageLaunch(ILaunchStore store, DateOnly today, Func<long> tickMilliseconds)
 	{
+		_store = store;
 		_tickMilliseconds = tickMilliseconds;
 		_startedAt = tickMilliseconds();
 		InstallAge = UsageSource.None;
@@ -24,6 +26,7 @@ public sealed class UsageLaunch
 			InstallAge = launch.InstallAge;
 			LaunchNo = launch.LaunchNo;
 			store.Save(launch.FirstDay, launch.Number);
+			ListenNo = UsageContext.ListenNoOf(store.Listens); // Slice 500
 		}
 		catch (Exception)
 		{
@@ -34,6 +37,31 @@ public sealed class UsageLaunch
 
 	/// <summary>True when the stored launch history could not be read or saved (Slice 351): the buckets are then "none" or unsaved, and the counter reports it.</summary>
 	public bool StoreFailed { get; private set; }
+
+	/// <summary>
+	/// Slice 500: the range (<see cref="UsageContext.ListenNoOf"/>) of how many listens this phone has had so far; the count itself stays in <see cref="ILaunchStore"/> and is never sent.
+	/// "none" when the stored count could not be read or saved.
+	/// </summary>
+	public string ListenNo { get; private set; } = UsageSource.None;
+
+	/// <summary>Slice 500: counts one more listen (a book_listened) on this phone, saves it and updates <see cref="ListenNo"/>; the count is capped, so it never overflows.</summary>
+	public void CountListen()
+	{
+		try
+		{
+			int listens = Math.Min(Math.Max(_store.Listens, 0), MaxListens - 1) + 1;
+			_store.SaveListens(listens);
+			ListenNo = UsageContext.ListenNoOf(listens);
+		}
+		catch (Exception)
+		{
+			// no-fallback: the failure is kept in StoreFailed and UsageCounter reports it once (a preference that cannot be saved leaves the range "none", never stops the counter)
+			StoreFailed = true;
+			ListenNo = UsageSource.None;
+		}
+	}
+
+	private const int MaxListens = 1_000_000;
 
 	/// <summary>A <see cref="UsageContext"/> install-age bucket.</summary>
 	public string InstallAge { get; private set; }
@@ -55,4 +83,9 @@ public interface ILaunchStore
 	int Launches { get; }
 
 	void Save(string firstDay, int launches);
+
+	/// <summary>Slice 500: how many listens (book_listened) this phone has had so far (0 before any); kept on the device, never sent as a number.</summary>
+	int Listens { get; }
+
+	void SaveListens(int listens);
 }

@@ -157,8 +157,16 @@ const MAX_SEQ = 1_000_000;
 // the device from a first-launch day that is never sent, so there is still no install id) and the whole seconds since the launch started (double6). A missing or invalid one is stored as
 // "none" / -1 and keeps the event, like the device block. blob20 is the screen (Slice 352, below).
 export const NO_CONTEXT_FIELD = "none";
-export const INSTALL_AGES = ["first", "d0", "d1_7", "d8_30", "d31_plus"] as const;
-export const LAUNCH_NUMBERS = ["1", "2_5", "6_20", "21_plus"] as const;
+// Slice 500: the install age goes past a month (months, then whole years), the launch number gets finer ranges, and two more fields ride in doubles: the phone's listen-number range (double7) and its plan state (double8),
+// stored as the 1-based position in LISTEN_NUMBERS / PLAN_STATES (0 = none). Never an exact count. An older build still sends the OLD_ values, so those stay accepted (the dataset keeps its blob17-blob19 text as sent).
+export const INSTALL_AGES = ["first", "d0", "d1_7", "d8_30", "m1_3", "m3_6", "m6_9", "m9_12", "y1", "y2", "y3", "y4", "y5_plus"] as const;
+export const LAUNCH_NUMBERS = ["1", "2", "3_5", "6_20", "21_100", "100_plus"] as const;
+export const LISTEN_NUMBERS = ["0", "1", "2", "3_5", "6_20", "21_100", "100_plus"] as const;
+export const PLAN_STATES = ["never", "trial_d1_2", "trial_d3_5", "trial_d6_7", "paid", "expired"] as const;
+export const OLD_INSTALL_AGES = ["d31_plus"] as const;
+export const OLD_LAUNCH_NUMBERS = ["2_5", "21_plus"] as const;
+/** The double a listen range or plan state gets when the build sent none (a code is 1 or more). */
+export const NO_CODE = 0;
 export const MAX_SINCE_LAUNCH = 86_400;
 
 // ---- Device context (Slice 166) ------------------------------------------------------------------------------------------
@@ -452,6 +460,10 @@ export interface UsageEvent {
   readonly installAge: string;
   /** Slice 351: launch count bucket (LAUNCH_NUMBERS), or "none". */
   readonly launchNo: string;
+  /** Slice 500: the phone's listen-number range (LISTEN_NUMBERS), or "none". Stored as double7 (its 1-based position, 0 for none). */
+  readonly listenNo: string;
+  /** Slice 500: the phone's plan state (PLAN_STATES), or "none". Stored as double8 (its 1-based position, 0 for none). */
+  readonly planState: string;
   /** Slice 351: whole seconds since the launch started (0 to a day), or -1. */
   readonly sinceLaunch: number;
   /** Slice 352: the screen the app was on (SCREENS), or "none". Stored as blob20. */
@@ -459,8 +471,10 @@ export interface UsageEvent {
 }
 
 /** The optional fields of a count, all "none" (a caller that has none of them, like a speaker row, spreads this and sets only what it has). Typed on UsageEvent, so a new field there fails to compile wherever a row is built. */
-export const NO_EXTRA_FIELDS: Pick<UsageEvent, "detail" | "session" | "seq" | "count" | "deviceCount" | "seconds" | "uiLang" | "installAge" | "launchNo" | "sinceLaunch" | "screen"> = {
+export const NO_EXTRA_FIELDS: Pick<UsageEvent, "detail" | "session" | "seq" | "count" | "deviceCount" | "seconds" | "uiLang" | "installAge" | "launchNo" | "listenNo" | "planState" | "sinceLaunch" | "screen"> = {
   screen: NO_SCREEN,
+  listenNo: NO_CONTEXT_FIELD,
+  planState: NO_CONTEXT_FIELD,
   uiLang: NO_CONTEXT_FIELD,
   installAge: NO_CONTEXT_FIELD,
   launchNo: NO_CONTEXT_FIELD,
@@ -556,13 +570,15 @@ export function isStoreCount(event: Pick<UsageEvent, "name" | "detail" | "source
 }
 
 /** Slice 351: the who-and-when fields of a count, each on its closed list or whole-number range, else "none" / -1 (never drops the event). */
-function contextOf(raw: Record<string, unknown>): Pick<UsageEvent, "uiLang" | "installAge" | "launchNo" | "sinceLaunch" | "screen"> {
+function contextOf(raw: Record<string, unknown>): Pick<UsageEvent, "uiLang" | "installAge" | "launchNo" | "listenNo" | "planState" | "sinceLaunch" | "screen"> {
   const since = raw["sinceLaunch"];
   return {
     screen: oneOf(SCREENS, raw["screen"]) ? raw["screen"] : NO_SCREEN, // Slice 352: blob20
     uiLang: oneOf(READING_LANGUAGES, raw["uiLang"]) ? raw["uiLang"] : NO_CONTEXT_FIELD,
-    installAge: oneOf(INSTALL_AGES, raw["installAge"]) ? raw["installAge"] : NO_CONTEXT_FIELD,
-    launchNo: oneOf(LAUNCH_NUMBERS, raw["launchNo"]) ? raw["launchNo"] : NO_CONTEXT_FIELD,
+    installAge: oneOf(INSTALL_AGES, raw["installAge"]) || oneOf(OLD_INSTALL_AGES, raw["installAge"]) ? (raw["installAge"] as string) : NO_CONTEXT_FIELD,
+    launchNo: oneOf(LAUNCH_NUMBERS, raw["launchNo"]) || oneOf(OLD_LAUNCH_NUMBERS, raw["launchNo"]) ? (raw["launchNo"] as string) : NO_CONTEXT_FIELD,
+    listenNo: oneOf(LISTEN_NUMBERS, raw["listenNo"]) ? raw["listenNo"] : NO_CONTEXT_FIELD,
+    planState: oneOf(PLAN_STATES, raw["planState"]) ? raw["planState"] : NO_CONTEXT_FIELD,
     sinceLaunch: Number.isInteger(since) && (since as number) >= 0 && (since as number) <= MAX_SINCE_LAUNCH ? (since as number) : NO_COUNT,
   };
 }
@@ -593,8 +609,13 @@ export function toDataPoint(event: UsageEvent, context: BatchContext = NO_CONTEX
       event.uiLang, event.installAge, event.launchNo, // blob17-blob19 (Slice 351)
       event.screen, // blob20 (Slice 352): the screen the count was made on
     ],
-    doubles: [1 / event.sampleRate, event.seq, event.count, event.deviceCount, event.seconds, event.sinceLaunch],
+    doubles: [1 / event.sampleRate, event.seq, event.count, event.deviceCount, event.seconds, event.sinceLaunch, codeOf(LISTEN_NUMBERS, event.listenNo), codeOf(PLAN_STATES, event.planState)], // double7 listen range, double8 plan state (Slice 500)
   };
+}
+
+/** Slice 500: the 1-based position of `value` in `list` (the code a double keeps), or NO_CODE (0) for "none" or anything not on it. */
+export function codeOf(list: readonly string[], value: string): number {
+  return list.indexOf(value) + 1;
 }
 
 export function reply(status: number, code?: string): Response {

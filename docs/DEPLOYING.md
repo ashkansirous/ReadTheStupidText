@@ -201,6 +201,16 @@ once, from the desk (`wrangler login` needs `d1 (write)` and `workers_scripts (w
 6. Deploy (`npm run deploy`, or merge: Workers Builds). The first cron run (minute 7 of the hour) backfills every day Analytics Engine still holds; wait for it (`wrangler dev --test-scheduled` runs against a local, empty D1 with no token, so it does not fill the live table).
 7. Check: `https://dinoreader.sirous.uk/api/stats?from=2026-11-01&to=2026-11-08` answers 200 with `updatedAt` set, and `/stats` shows the page.
 
+### The "Staying with you" table (Slice 500)
+
+`worker/schema/stats.sql` gained a new table, `retention_stats` (a new table, not new columns on `daily_stats`, so there is no `ALTER`). Apply it **before the merge deploys the Worker** (safe to run twice; `wrangler login` needs `d1 (write)`):
+
+`npx wrangler d1 execute dino-stats --remote --file worker/schema/stats.sql`
+
+`retention_stats` is **not backfilled**: the step above that backfills every day Analytics Engine holds covers `daily_stats` only. The retention rows are written for the days each hourly run covers (today, yesterday and any day the daily rollup has not finished yet), so "Staying with you" history starts at the first run after the deploy and grows by a day each day.
+
+Until it exists the hourly rollup logs `stats retention rollup failed` (the daily rollup is not affected), and the stats page leaves out the "Staying with you" view. Check after the first hourly run (minute 7): `npx wrangler d1 execute dino-stats --remote --command "SELECT COUNT(*) FROM retention_stats"` is above 0.
+
 ## The Sonos home link (Slice 438)
 
 Every Sonos home links once through the Dino app (`worker/sonos-link.ts`); the homes live in the `STATS` D1 database, tables `sonos_homes` and `sonos_pending_links`

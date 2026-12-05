@@ -10,6 +10,12 @@ public sealed class PreferencesLaunchStore : ILaunchStore
 
 	public int Launches => Preferences.Default.Get(LaunchesKey, 0);
 
+	private const string ListensKey = "dino.usage.listens"; // Slice 500
+
+	public int Listens => Preferences.Default.Get(ListensKey, 0);
+
+	public void SaveListens(int listens) => Preferences.Default.Set(ListensKey, listens);
+
 	public void Save(string firstDay, int launches)
 	{
 		Preferences.Default.Set(FirstDayKey, firstDay);
