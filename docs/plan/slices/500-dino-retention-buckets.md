@@ -1,9 +1,9 @@
 # Slice 500 — Dino: see how long children stay, how often they listen, and what trial users do
 **Product:** Dino
 
-*Planned.*
+*In progress (wave 2026-12-05), draft PR.*
 
-**Touches:** `src/Dino/DinoReader.App/UsageLaunch.cs`, `src/Dino/DinoReader.App/UsageLaunchStore.cs`,
+**Touches:** `worker/ninjalog.ts`, `worker/ninjalog*.test.mjs`, `docs/DEPLOYING.md`, `src/Dino/DinoReader.App/UsageLaunch.cs`, `src/Dino/DinoReader.App/UsageLaunchStore.cs`,
 `src/Dino/DinoReader.App/UsageCounter.cs`, `src/Dino/DinoReader.App/UsageSession.cs`, `src/Dino/DinoReader.Core/UsageEvent.cs`,
 `src/Dino/DinoReader.App/Purchases/SubscriptionStore.cs`, `src/Dino/DinoReader.Core/SubscriptionAccess.cs`,
 `tests/Dino/DinoReader.Tests/UsageContextTests.cs`, `tests/Dino/DinoReader.Tests/UsageEventTests.cs`,
