@@ -1,7 +1,7 @@
 ### Slice 499 — Dino: the illustrator hands Gemini driving to a Haiku agent, fewer turns per picture
 **Product:** Dino
 
-*In progress (wave 2026-12-05), draft PR.*
+*Built 2026-12-05, merged as PR #1535 (1d2eecac). Left: the two measuring runs (the `gemini-draw` first-turn cost and the "After numbers" real page group), both live and not yet run.*
 
 **Touches:** `.claude/agents/dino-story-illustrator.md`, `.claude/agents/gemini-draw.md` (new), `.claude/skills/create-dino-story/SKILL.md`, `.claude/skills/create-dino-story/gemini-grab.js`, `.claude/skills/create-dino-story/gemini-grab.test.mjs`, `.claude/skills/create-dino-story/gemini-step.ps1`, `.claude/skills/create-dino-story/picture-files.ps1` (new), `.claude/skills/create-dino-story/illustrator-usage.mjs`, `.claude/skills/create-dino-story/contact-sheet.ps1`, `.claude/skills/create-dino-story/line70.ps1`, the picture-log script and its tests under `.claude/skills/create-dino-story/` (widened by the coordinator after the 2026-12-05 premise check: the work items call them)
 
