@@ -2,11 +2,11 @@
 
 **Product:** Dino
 
-*Planned 2026-11-28 by plan-cleanup, not started.*
+*In progress (wave 2026-12-05), draft PR.*
 
 **Depends on:** Slice 467 (merged; `dino.elinsoft.co.uk` is live).
 
-**Touches:** `site/dino/sonos-link.html`, `site/dino/privacy.html`, `PRIVACY.md`, this file.
+**Touches:** `site/dino/sonos-link.html`, `site/dino/privacy.html`, `PRIVACY.md`, `worker/sonos-link.test.mjs`, this file.
 
 ## Why
 
