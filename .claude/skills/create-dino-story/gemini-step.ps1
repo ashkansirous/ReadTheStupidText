@@ -5,6 +5,7 @@
 #       new chat, loader, health check and model check passed (the lock is held from here: one clipboard writer). Then ctrl+v in your
 #       own tab and `await __waitAttached(<n>)` in the SAME next step (the lock goes stale 180 s after Take, and waitAttached gives up after 15 s,
 #       so one browser batch right after prepare is covered; if more than 2 minutes pass, run `touch` first). The lock is HELD: run `release` as soon as that returns, and on ANY failure or stop.
+#   pwsh gemini-step.ps1 usage   the same usage check alone (no lock, no clipboard), for a picture with nothing to attach; prints USAGE OK or STOP: usage check ...
 #   pwsh gemini-step.ps1 touch -Owner <owner>   refreshes the held lock's timestamp only (the clipboard is left alone, so a two-picture file list
 #       survives). Refuses unless <owner> still holds the lock (a stale takeover means: release, start again from prepare).
 #   pwsh gemini-step.ps1 put -Owner <owner> -Picture <file>   second picture only: when one paste attached just one of two. Refuses
@@ -29,7 +30,7 @@
 # it prints one "LOG WARNING" line and the step carries on (its SAVED line and exit code are unchanged).
 # Exit codes: 0 done; 1 a step failed (the line says which); 2 saved but the small copy failed (never download again).
 param(
-  [Parameter(Mandatory = $true, Position = 0)][ValidateSet('prepare', 'put', 'touch', 'release', 'save', 'collect', 'refused')][string]$Verb,
+  [Parameter(Mandatory = $true, Position = 0)][ValidateSet('prepare', 'usage', 'put', 'touch', 'release', 'save', 'collect', 'refused')][string]$Verb,
   [string]$Owner,
   [string]$Picture,   # one file, or two joined by a comma (pwsh -File passes a comma list as one string)
   [string]$Path,
@@ -120,6 +121,12 @@ function Invoke-Prepare {
   catch { $put = [pscustomobject]@{ Code = 1; Text = $_.Exception.Message } }
   if ($put.Code -ne 0) { Invoke-Script 'gemini-lock.ps1' @('Release', $Owner) | Out-Null; Stop-Step "FAILED: clipboard: $($put.Text)" }
   Write-Host "PREPARED lock held by $Owner; $action x $($pictures.Count); now ctrl+v, await __waitAttached($($pictures.Count)), then release (also on any failure)"
+}
+
+# A picture with nothing attached (attach 0) skips prepare, so this is its usage check; no lock, no clipboard.
+function Invoke-Usage {
+  Test-Usage
+  Stop-Step 'USAGE OK' 0
 }
 
 function Invoke-Put {
@@ -214,6 +221,7 @@ switch ($Verb) {
   'prepare' { Invoke-Prepare }
   'put' { Invoke-Put }
   'touch' { Invoke-Touch }
+  'usage' { Invoke-Usage }
   'release' { Invoke-Release }
   'save' { Invoke-Save }
   'collect' { Invoke-Collect }
