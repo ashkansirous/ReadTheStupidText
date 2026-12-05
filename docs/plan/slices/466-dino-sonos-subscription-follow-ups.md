@@ -93,8 +93,8 @@ review read: reviews/s466-high.md findings 6/6 "A renew that names an old proof 
 review read: reviews/s466-medium.md findings 5/5 "_sentClaim is set on any 200"
 review read: reviews/s466-check.md findings 4/4 "A malformed stored pending claim makes Connect fail on every retry"
 
-- s466 high: #1, #2, #3, #5, #6 fixed (its Outcome section); #4 skipped, see the line at the end of this block.
-- s466 medium: #1 (`claimStored` returned by the Worker, claim remembered only when true), #3 (untracked `tmp_d.txt`, `tmp_w.txt`) and #5 fixed (its Outcome section); #2 and #4 skipped, see the lines below.
+- Applied from `reviews/s466-high.md`: #1, #2, #3, #5, #6 fixed (its Outcome section); #4 has its reason on the last line of this block.
+- Applied from `reviews/s466-medium.md`: #1 (`claimStored` returned by the Worker, claim remembered only when true), #3 (untracked `tmp_d.txt`, `tmp_w.txt`) and #5 fixed (its Outcome section); #2 and #4 have their reasons in the lines below.
 - s466 check pass (`reviews/s466-check.md`): 4 nits, none blocking, none fixed; they go to the follow-up list below.
 
 *Follow-up list (s466 check pass):*
