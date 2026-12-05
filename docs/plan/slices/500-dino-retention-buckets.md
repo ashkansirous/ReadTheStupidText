@@ -79,9 +79,9 @@ the same local preferences as the launch counter and is never sent raw.
 
 #### From review
 
-- review read: D:/ReadTheStupidText-worktrees/reviews/s500-high.md findings 9/9 "worker/stats.ts:197-207 (also 244) - important". Applied: #1, #2, #3, #5, #7, #9 (per its Outcome). Skipped: #4, #6, #8 (below).
-- review read: D:/ReadTheStupidText-worktrees/reviews/s500-medium.md findings 6/6 "worker/stats-rollup.ts:127-134 and 272 - important". Applied: #1 (retention now covers every target day, already-done days are not backfilled and DEPLOYING.md says so), #2, #3, #6. Skipped: #4, #5 (below).
-- review read: D:/ReadTheStupidText-worktrees/reviews/s500-check.md findings 6/6 "worker/stats-rollup.ts:272 and 371 - important". Applied: #1, #2 (comment only), #6. Skipped: #3, #4, #5 (below).
+- review read: D:/ReadTheStupidText-worktrees/reviews/s500-high.md findings 9/9 "worker/stats.ts:197-207 (also 244) - important". Applied: #1, #2, #3, #5, #7, #9 (per its Outcome). The findings not applied have their own Skip lines below.
+- review read: D:/ReadTheStupidText-worktrees/reviews/s500-medium.md findings 6/6 "worker/stats-rollup.ts:127-134 and 272 - important". Applied: #1 (retention now covers every target day, already-done days are not backfilled and DEPLOYING.md says so), #2, #3, #6. The findings not applied have their own Skip lines below.
+- review read: D:/ReadTheStupidText-worktrees/reviews/s500-check.md findings 6/6 "worker/stats-rollup.ts:272 and 371 - important". Applied: #1, #2 (comment only), #6. The findings not applied have their own Skip lines below.
 - Suite: `reviews/s500-suite.md` (written when the suite finishes; expected green). The fix pass measured DinoReader.Tests 5516 and worker 750 tests.
 - Skipped #4 (`reviews/s500-high.md`): "A phone already in a trial at update time has no end date on Android and no trial-seen value; the first `Merge` after the update stamps today as first-seen, so a user on trial day 5 is counted as day 1." - counting a trial from first sight is the slice's documented rule; there is no stored start date to use.
 - Skipped #6 (`reviews/s500-high.md`): "`Stamp` runs for every count (taps, screens, settings) and now calls `SubscriptionStore.Shared.PlanState`, which takes the store lock, reads a preference and parses a date each time." - MAUI caches the Preferences read; not a measured cost.
