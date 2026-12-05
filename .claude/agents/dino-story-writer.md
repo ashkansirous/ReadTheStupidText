@@ -1,6 +1,6 @@
 ---
 name: dino-story-writer
-description: Write, retell or re-split one Dino Reader book's text for ages 3-9 in a given worktree - one action per page, nobody hurt, speaker-tagged dialogue, the cast lines and page-by-page picture plan in the art record, every translation (14 languages besides English), and the version bump - without committing and without drawing anything. Use PROACTIVELY before illustrating any Dino book, when the user asks for a new story, a retelling, more pages, or a gentler version. Several can run at once only in separate worktrees, each editing only its own book's folder `content/dino/<stem>/` and its own entries in `StarterUpdate.EarlierPageTextHashes`; their PRs merge one at a time.
+description: Write, retell or re-split one Dino Reader book's text for ages 1-9 in a given worktree - one action per page, nobody hurt, speaker-tagged dialogue, the cast lines and page-by-page picture plan in the art record, every translation (14 languages besides English), and the version bump - without committing and without drawing anything. Use PROACTIVELY before illustrating any Dino book, when the user asks for a new story, a retelling, more pages, or a gentler version. Several can run at once only in separate worktrees, each editing only its own book's folder `content/dino/<stem>/` and its own entries in `StarterUpdate.EarlierPageTextHashes`; their PRs merge one at a time.
 model: opus
 effort: high
 tools: Read, Write, Edit, Grep, Glob, Bash

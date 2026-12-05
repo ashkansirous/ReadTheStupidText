@@ -1,6 +1,6 @@
 ---
 name: dino-storytelling
-description: Write or retell a Dino Reader picture-book story for ages 3-9 - one action per page so every page gets its own picture, 10-18 pages, gentle endings, speaker-tagged dialogue for voices, repetition children can join in with, and a page-by-page picture plan. Use before illustrating any Dino book, when the user says "write a story", "retell <tale>", "split the story into pages", "more pages", or a book has pages that hold two actions. Then hand over to create-dino-story for the pictures.
+description: Write or retell a Dino Reader picture-book story for ages 1-9 - one action per page so every page gets its own picture, 10-18 pages, gentle endings, speaker-tagged dialogue for voices, repetition children can join in with, and a page-by-page picture plan. Use before illustrating any Dino book, when the user says "write a story", "retell <tale>", "split the story into pages", "more pages", or a book has pages that hold two actions. Then hand over to create-dino-story for the pictures.
 ---
 
 # Telling a Dino Reader story

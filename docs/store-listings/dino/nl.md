@@ -9,7 +9,7 @@ Play short description (<= 80): Voorgelezen slaapverhaaltjes en prentenboeken. N
 Play search phrases used in the text: slaapverhaaltjes, sprookjes voor kinderen, prentenboeken, voorlezen
 App Store subtitle (<= 30): Slaapverhaaltjes in jouw stem
 App Store keywords (<= 100 bytes): sprookjes,prentenboek,voorlezen,luisterboek,kinderen,opnemen,oma,tweetalig,peuter,kleuter,bedtijd
-App Store promotional text (<= 170): Verhalen voor kinderen van 3 tot 9 jaar, met een stem voor elk personage en ruimte voor je eigen stem. Geen reclame. Neem een abonnement of koop alleen wat je mooi vindt.
+App Store promotional text (<= 170): Verhalen voor kinderen van 1 tot 9 jaar, met een stem voor elk personage en ruimte voor je eigen stem. Geen reclame. Neem een abonnement of koop alleen wat je mooi vindt.
 Microsoft search terms (7): slaapverhaaltjes; kinderboeken; verhalen voor kinderen; voorlezen; prentenboeken; kinderverhalen; sprookjes
 
 ## Google Play full description (<= 4,000), live 2026-11-15
@@ -47,7 +47,7 @@ VEILIG EN PRIVÉ
 
 ## Description
 
-Dino leest prentenboekverhalen voor aan kinderen van 3 tot 9 jaar, met een andere stem voor elk personage. De verteller vertelt het verhaal, en de wolf, de biggetjes en het peperkoekmannetje praten elk met hun eigen stem.
+Dino leest prentenboekverhalen voor aan kinderen van 1 tot 9 jaar, met een andere stem voor elk personage. De verteller vertelt het verhaal, en de wolf, de biggetjes en het peperkoekmannetje praten elk met hun eigen stem.
 
 KIES JE VERHALEN
 Een volwassene kiest boeken uit de verhalenplank: klassieke sprookjes, zacht herverteld, met een plaatje op elke pagina. Vier verhalen zijn gratis. Elk boek komt met zijn eigen vooraf gemaakte stemmen, in de taal die je kiest.
@@ -79,7 +79,7 @@ GEMAAKT VOOR KINDEREN
 
 Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
-Dino Book Reader leest prentenboekverhalen voor aan kinderen van 3 tot 9 jaar, met een andere stem voor elk personage. De verteller vertelt het verhaal, en de wolf, de biggetjes en het peperkoekmannetje praten elk met hun eigen stem.
+Dino Book Reader leest prentenboekverhalen voor aan kinderen van 1 tot 9 jaar, met een andere stem voor elk personage. De verteller vertelt het verhaal, en de wolf, de biggetjes en het peperkoekmannetje praten elk met hun eigen stem.
 
 KIES JE VERHALEN
 Een volwassene kiest boeken uit de verhalenplank: klassieke sprookjes, zacht hervertelt, met een plaatje op elke pagina. Vier verhalen zijn gratis. Elk boek komt met zijn eigen vooraf gemaakte stemmen, in de taal die je kiest.

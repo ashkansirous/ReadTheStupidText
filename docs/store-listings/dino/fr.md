@@ -11,7 +11,7 @@ Play short description (<= 80): Histoires du soir et livres illustrés pour enfa
 Play search phrases used in the text: histoires du soir, contes pour enfants, livres illustrés, lecture à voix haute
 App Store subtitle (<= 30): Contes du soir à votre voix
 App Store keywords (<= 100 bytes): livre,illustré,album,lecture,haute,coucher,bébé,enregistrer,mamie,bilingue,maternelle,conte
-App Store promotional text (<= 170): Des histoires lues aux enfants de 3 à 9 ans, une voix par personnage et de la place pour la vôtre. Sans pub. Abonnez-vous à tout, ou n'achetez que vos livres préférés.
+App Store promotional text (<= 170): Des histoires lues aux enfants de 1 à 9 ans, une voix par personnage et de la place pour la vôtre. Sans pub. Abonnez-vous à tout, ou n'achetez que vos livres préférés.
 Microsoft search terms (7): histoires pour enfants; livres pour enfants; histoires du soir; lecture à voix haute; livres illustrés; contes; contes du soir
 
 ## Google Play full description (<= 4,000), live 2026-11-15
@@ -49,7 +49,7 @@ SÛR ET PRIVÉ
 
 ## Description
 
-Dino lit à voix haute des histoires de livres illustrés aux enfants de 3 à 9 ans, avec une voix différente pour chaque personnage. Le narrateur raconte l'histoire, et le loup, les cochons et le bonhomme de pain d'épices parlent chacun avec leur propre voix.
+Dino lit à voix haute des histoires de livres illustrés aux enfants de 1 à 9 ans, avec une voix différente pour chaque personnage. Le narrateur raconte l'histoire, et le loup, les cochons et le bonhomme de pain d'épices parlent chacun avec leur propre voix.
 
 CHOISIR LES HISTOIRES
 Un adulte choisit des livres sur l'étagère des histoires : des contes classiques racontés avec douceur, avec une image sur chaque page. Quatre histoires sont gratuites. Chaque livre vient avec ses propres voix préenregistrées, dans la langue que vous choisissez.
@@ -81,7 +81,7 @@ CONÇU POUR LES ENFANTS
 
 Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
-Dino Book Reader lit à voix haute des histoires de livres illustrés aux enfants de 3 à 9 ans, avec une voix différente pour chaque personnage. Le narrateur raconte l'histoire, et le loup, les cochons et le bonhomme de pain d'épices parlent chacun avec leur propre voix.
+Dino Book Reader lit à voix haute des histoires de livres illustrés aux enfants de 1 à 9 ans, avec une voix différente pour chaque personnage. Le narrateur raconte l'histoire, et le loup, les cochons et le bonhomme de pain d'épices parlent chacun avec leur propre voix.
 
 CHOISIR LES HISTOIRES
 Un adulte choisit des livres sur l'étagère des histoires : des contes classiques racontés avec douceur, avec une image sur chaque page. Quatre histoires sont gratuites. Chaque livre vient avec ses propres voix préenregistrées, dans la langue que vous choisissez.

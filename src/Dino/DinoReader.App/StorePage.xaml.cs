@@ -309,8 +309,7 @@ public static class StoreText
 	public static string BandLabel(StoreAgeBand band) => band switch
 	{
 		StoreAgeBand.UpTo5 => AppResources.Store_AgeUpTo5,
-		StoreAgeBand.From6To8 => AppResources.Store_Age6To8,
-		StoreAgeBand.From9To12 => AppResources.Store_Age9To12,
+		StoreAgeBand.From6To9 => AppResources.Store_Age6To8,
 		_ => AppResources.Store_AllAges,
 	};
 

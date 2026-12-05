@@ -9,7 +9,7 @@ Play short description (<= 80): Godnathistorier og billedbøger for børn. Indta
 Play search phrases used in the text: godnathistorier, eventyr for børn, billedbøger, oplæsning
 App Store subtitle (<= 30): Godnathistorier med din stemme
 App Store keywords (<= 100 bytes): eventyr,billedbog,oplæsning,højtlæsning,lydbog,børn,indtale,mormor,tosproget,børnehave
-App Store promotional text (<= 170): Historier læst højt for børn på 3 til 9 år, med en stemme til hver figur og plads til din egen. Ingen reklamer. Abonner på alle bøger, eller køb kun dem, du kan lide.
+App Store promotional text (<= 170): Historier læst højt for børn på 1 til 9 år, med en stemme til hver figur og plads til din egen. Ingen reklamer. Abonner på alle bøger, eller køb kun dem, du kan lide.
 Microsoft search terms (7): godnathistorier; børnebøger; historier for børn; oplæsning; billedbøger; børnehistorier; eventyr
 
 ## Google Play full description (<= 4,000), live 2026-11-15
@@ -47,7 +47,7 @@ TRYGT OG PRIVAT
 
 ## Description
 
-Dino læser billedbogshistorier højt for børn på 3 til 9 år, med en forskellig stemme til hver figur. Fortælleren fortæller historien, og ulven, grisene og honningkagemanden taler hver med sin egen stemme.
+Dino læser billedbogshistorier højt for børn på 1 til 9 år, med en forskellig stemme til hver figur. Fortælleren fortæller historien, og ulven, grisene og honningkagemanden taler hver med sin egen stemme.
 
 VÆLG DINE HISTORIER
 En voksen vælger bøger fra historiehylden: klassiske eventyr genfortalt blidt, med et billede på hver side. Fire historier er gratis. Hver bog kommer med sine egne færdiglavede stemmer, på det sprog du vælger.
@@ -79,7 +79,7 @@ LAVET TIL BØRN
 
 Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
-Dino Book Reader læser billedbogshistorier højt for børn på 3 til 9 år, med en forskellig stemme til hver figur. Fortælleren fortæller historien, og ulven, grisene og honningkagemanden taler hver med sin egen stemme.
+Dino Book Reader læser billedbogshistorier højt for børn på 1 til 9 år, med en forskellig stemme til hver figur. Fortælleren fortæller historien, og ulven, grisene og honningkagemanden taler hver med sin egen stemme.
 
 VÆLG DINE HISTORIER
 En voksen vælger bøger fra historiehylden: klassiske eventyr genfortalt blidt, med et billede på hver side. Fire historier er gratis. Hver bog kommer med sine egne færdiglavede stemmer, på det sprog du vælger.

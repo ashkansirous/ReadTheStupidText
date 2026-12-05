@@ -9,7 +9,7 @@ Play short description (<= 80): Cuentos para dormir y libros ilustrados para ni�
 Play search phrases used in the text: cuentos para dormir, cuentos infantiles, libros ilustrados, leer en voz alta
 App Store subtitle (<= 30): Cuentos para dormir con tu voz
 App Store keywords (<= 100 bytes): libro,ilustrado,leer,alta,audiolibro,bebé,grabar,abuela,bilingüe,preescolar,fábulas,historias
-App Store promotional text (<= 170): Cuentos leídos a niños de 3 a 9 años, con una voz para cada personaje y espacio para la suya. Sin anuncios. Suscríbase a todos los libros o compre solo los que le gusten.
+App Store promotional text (<= 170): Cuentos leídos a niños de 1 a 9 años, con una voz para cada personaje y espacio para la suya. Sin anuncios. Suscríbase a todos los libros o compre solo los que le gusten.
 Microsoft search terms (7): cuentos infantiles; libros infantiles; cuentos para dormir; leer en voz alta; libros ilustrados; cuentos para niños; cuentos de hadas
 
 ## Google Play full description (<= 4,000), live 2026-11-15
@@ -47,7 +47,7 @@ SEGURA Y PRIVADA
 
 ## Description
 
-Dino lee en voz alta cuentos de libros ilustrados a niños de 3 a 9 años, con una voz diferente para cada personaje. El narrador cuenta la historia, y el lobo, los cerditos y el hombrecito de jengibre hablan cada uno con su propia voz.
+Dino lee en voz alta cuentos de libros ilustrados a niños de 1 a 9 años, con una voz diferente para cada personaje. El narrador cuenta la historia, y el lobo, los cerditos y el hombrecito de jengibre hablan cada uno con su propia voz.
 
 ELIJA LOS CUENTOS
 Un adulto elige libros de la estantería de cuentos: cuentos clásicos contados con suavidad, con una imagen en cada página. Cuatro cuentos son gratis. Cada libro trae sus propias voces ya grabadas, en el idioma que usted elija.
@@ -79,7 +79,7 @@ HECHA PARA NIÑOS
 
 Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
-Dino Book Reader lee en voz alta cuentos de libros ilustrados a niños de 3 a 9 años, con una voz diferente para cada personaje. El narrador cuenta la historia, y el lobo, los cerditos y el hombrecito de jengibre hablan cada uno con su propia voz.
+Dino Book Reader lee en voz alta cuentos de libros ilustrados a niños de 1 a 9 años, con una voz diferente para cada personaje. El narrador cuenta la historia, y el lobo, los cerditos y el hombrecito de jengibre hablan cada uno con su propia voz.
 
 ELIJA LOS CUENTOS
 Un adulto elige libros de la estantería de cuentos: cuentos clásicos contados con suavidad, con una imagen en cada página. Cuatro cuentos son gratis. Cada libro trae sus propias voces ya grabadas, en el idioma que usted elija.

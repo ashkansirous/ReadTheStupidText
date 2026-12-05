@@ -12,7 +12,7 @@ asks for a picture. It does not change the size Gemini returns or the usage cost
 Children's picture book character reference sheet, <STYLE> Plain white background.
 <Name>: <species, size, build>, <clothes and colours>, <prop>. Full body shown from front, side and
 back, plus three small expressions: <calm>, <happy>, <surprised>. Friendly and gentle, suitable for
-children aged 3-9. <SIZE>
+children aged 1-9. <SIZE>
 ```
 
 ## Line-up

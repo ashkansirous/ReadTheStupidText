@@ -9,7 +9,7 @@ Play short description (<= 80): Godnattsagor och bilderböcker för barn. Spela 
 Play search phrases used in the text: godnattsagor, sagor för barn, bilderböcker, högläsning
 App Store subtitle (<= 30): Godnattsagor med din röst
 App Store keywords (<= 100 bytes): berättelser,bilderbok,högläsning,ljudbok,barn,spela,in,mormor,tvåspråkig,förskola,sagobok
-App Store promotional text (<= 170): Sagor som läses högt för barn 3 till 9 år, med en röst för varje figur och plats för din egen. Inga annonser. Prenumerera på alla böcker eller köp bara dem du gillar.
+App Store promotional text (<= 170): Sagor som läses högt för barn 1 till 9 år, med en röst för varje figur och plats för din egen. Inga annonser. Prenumerera på alla böcker eller köp bara dem du gillar.
 Microsoft search terms (7): godnattsagor; barnböcker; sagor för barn; högläsning; bilderböcker; barnsagor; berättelser
 
 ## Google Play full description (<= 4,000), live 2026-11-15
@@ -47,7 +47,7 @@ TRYGGT OCH PRIVAT
 
 ## Description
 
-Dino läser bilderboksberättelser högt för barn från 3 till 9 år, med en olika röst för varje figur. Berättaren berättar sagan, och vargen, grisarna och pepparkaksgubben pratar var och en med sin egen röst.
+Dino läser bilderboksberättelser högt för barn från 1 till 9 år, med en olika röst för varje figur. Berättaren berättar sagan, och vargen, grisarna och pepparkaksgubben pratar var och en med sin egen röst.
 
 VÄLJ DINA SAGOR
 En vuxen väljer böcker från sagohyllan: klassiska sagor som berättas om på ett milt sätt, med en bild på varje sida. Fyra sagor är gratis. Varje bok kommer med sina egna färdiga röster, på det språk du väljer.
@@ -79,7 +79,7 @@ GJORD FÖR BARN
 
 Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
-Dino Book Reader läser bilderboksberättelser högt för barn från 3 till 9 år, med en olika röst för varje figur. Berättaren berättar sagan, och vargen, grisarna och pepparkaksgubben pratar var och en med sin egen röst.
+Dino Book Reader läser bilderboksberättelser högt för barn från 1 till 9 år, med en olika röst för varje figur. Berättaren berättar sagan, och vargen, grisarna och pepparkaksgubben pratar var och en med sin egen röst.
 
 VÄLJ DINA SAGOR
 En vuxen väljer böcker från sagohyllan: klassiska sagor som berättas om på ett milt sätt, med en bild på varje sida. Fyra sagor är gratis. Varje bok kommer med sina egna färdiga röster, på det språk du väljer.

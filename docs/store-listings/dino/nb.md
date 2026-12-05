@@ -9,7 +9,7 @@ Play short description (<= 80): Godnatthistorier og bildebøker for barn. Spill 
 Play search phrases used in the text: godnatthistorier, eventyr for barn, bildebøker, høytlesing
 App Store subtitle (<= 30): Godnatthistorier i din stemme
 App Store keywords (<= 100 bytes): eventyr,bildebok,høytlesing,lydbok,barn,spille,inn,bestemor,tospråklig,barnehage,fortelling
-App Store promotional text (<= 170): Historier lest høyt for barn fra 3 til 9 år, med en stemme til hver figur og plass til din egen. Ingen reklame. Abonner på alle bøkene, eller kjøp bare de du liker.
+App Store promotional text (<= 170): Historier lest høyt for barn fra 1 til 9 år, med en stemme til hver figur og plass til din egen. Ingen reklame. Abonner på alle bøkene, eller kjøp bare de du liker.
 Microsoft search terms (7): godnatthistorier; barnebøker; historier for barn; høytlesing; bildebøker; barnehistorier; eventyr
 
 ## Google Play full description (<= 4,000), live 2026-11-15
@@ -47,7 +47,7 @@ TRYGT OG PRIVAT
 
 ## Description
 
-Dino leser bildebokhistorier høyt for barn fra 3 til 9 år, med en ulik stemme til hver figur. Fortelleren forteller historien, og ulven, grisene og pepperkakemannen snakker hver med sin egen stemme.
+Dino leser bildebokhistorier høyt for barn fra 1 til 9 år, med en ulik stemme til hver figur. Fortelleren forteller historien, og ulven, grisene og pepperkakemannen snakker hver med sin egen stemme.
 
 VELG HISTORIENE
 En voksen velger bøker fra historiehyllen: klassiske eventyr gjenfortalt på en mild måte, med et bilde på hver side. Fire historier er gratis. Hver bok kommer med sine egne ferdiglagde stemmer, på språket du velger.
@@ -79,7 +79,7 @@ LAGET FOR BARN
 
 Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
-Dino Book Reader leser bildebokhistorier høyt for barn fra 3 til 9 år, med en ulik stemme til hver figur. Fortelleren forteller historien, og ulven, grisene og pepperkakemannen snakker hver med sin egen stemme.
+Dino Book Reader leser bildebokhistorier høyt for barn fra 1 til 9 år, med en ulik stemme til hver figur. Fortelleren forteller historien, og ulven, grisene og pepperkakemannen snakker hver med sin egen stemme.
 
 VELG HISTORIENE
 En voksen velger bøker fra historiehyllen: klassiske eventyr gjenfortalt på en mild måte, med et bilde på hver side. Fire historier er gratis. Hver bok kommer med sine egne ferdiglagde stemmer, på språket du velger.

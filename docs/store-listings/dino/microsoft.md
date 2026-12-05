@@ -16,7 +16,7 @@ Rewritten from the live text: the opening names the search phrases and says "Din
 
 Description (<= 10000):
 
-    Bedtime stories for kids, picture books read aloud: Dino reads children's stories to children aged 3 to 9, with a different voice for every character. The narrator tells the story, and the wolf, the pigs and the gingerbread man each speak in their own voice.
+    Bedtime stories for kids, picture books read aloud: Dino reads children's stories to children aged 1 to 9, with a different voice for every character. The narrator tells the story, and the wolf, the pigs and the gingerbread man each speak in their own voice.
 
     PICK YOUR STORIES
     A grown-up chooses books from the built-in story shelf: classic tales retold gently, with a picture on every page. Four stories are free. Every book comes with its own pre-made voices, in the language you pick.

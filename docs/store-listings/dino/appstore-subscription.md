@@ -5,7 +5,7 @@ Apple requires, for an auto-renewing subscription: the price, the length, the tr
 
 ## Promotional text (replaces the line in `appstore.md` section 2; <= 170)
 
-Stories read aloud to children aged 3 to 9, with a voice for every character and room for your own. No ads. Subscribe for every book, or buy only the ones you like.
+Stories read aloud to children aged 1 to 9, with a voice for every character and room for your own. No ads. Subscribe for every book, or buy only the ones you like.
 
 ## Description: the paragraph and the bullet that change
 
