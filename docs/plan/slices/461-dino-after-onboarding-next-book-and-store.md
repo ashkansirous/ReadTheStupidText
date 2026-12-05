@@ -26,7 +26,9 @@
 - Prices and the free list stay as they are. Changing either is the owner's call, asked first.
 - **Decision (Start pass 2026-11-27, obvious choice):** the "one more free German book?" question is asked only after item 1's finding is written; the night changes no prices and no free list.
 
-**Open for the owner:** after item 1, if the German shelf turns out thin, should one more German-language book be made free? Ask then; no change until answered.
+**Decisions (user, 2026-12-05):** the owner answered the German free-book question: no extra free German book; keep the current free set. Nothing is open for the owner here any more.
+
+~~**Open for the owner:** after item 1, if the German shelf turns out thin, should one more German-language book be made free?~~ Answered 2026-12-05 above: no.
 
 **Work:**
 - [ ] 1. Check a fresh install in German, then English, on Android and Windows, with scripted flows and screenshots. Look at the shelf after the intro, the corner store (prices loading, prices failed, offline) and Restore with nothing bought. Count which books have German text and German audio. Write the findings into this file.

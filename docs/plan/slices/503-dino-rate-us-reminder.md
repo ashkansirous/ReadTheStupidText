@@ -10,6 +10,8 @@
 - **Apple:** `requestReview` shows at most 3 times in 365 days, must not be called from a button tap, and never reports whether the user rated. A button may open `https://apps.apple.com/app/id6825053435?action=write-review`. Guideline 5.6.1 forbids custom review prompts that replace Apple's; a link to the store's own review page is allowed. Dino is not in the Kids Category (Slice 291), so guideline 1.3's parental gate is not required, but the popup sits behind the grown-up gate anyway.
 - **Microsoft Store:** `StoreContext.RequestRateAndReviewAppAsync` shows the Store's own rating dialog; its result's `WasUpdated` is true when the user saved a rating or review. So only Windows can tell; there the app can stop asking.
 
+**Note 2026-12-05:** the line above, "Dino is not in the Kids Category (Slice 291)", is superseded by [Slice 504](504-dino-ages-1-to-9-and-apple-kids-category.md) (Kids category, ages 1-9). The reminder must follow Apple's Kids rules as Slice 504 sets them.
+
 **Decisions (owner, 2026-12-04: "agree with all your suggestions"):**
 1. **Wording:** a plain request with no question: title "Help other parents find Dino", body "Dino is made by a tiny team. A rating on {store} helps other parents find it." Buttons **Rate Dino**, **Not now**, **Don't ask again**. The same wording on every store; only the store name changes. (The mock, Batch 51 frames 205-208, uses exactly these words.) There is no "do you like Dino?" question and no tappable stars, ever (store policy; the mock's own line: "No question before the button, no tappable stars"). The star on the Rate Dino button is a drawn glyph, not a control.
 2. **When it stops:** for good after **Rate Dino** or **Don't ask again**. **Not now** restarts the wait.
