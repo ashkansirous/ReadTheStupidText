@@ -131,6 +131,19 @@
     .mrow .mn { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .mrow .mtrack { width: 52px; height: 4px; border-radius: 2px; background: #ebe4d6; display: flex; justify-content: flex-end; overflow: hidden; }
     .mrow .mtrack div { height: 100%; background: #5B57E8; }
+    /* Slice 500: "Staying with you", three small lists of totals with a bar each. */
+    .staying { overflow: hidden; }
+    .staying .shead { display: flex; align-items: baseline; gap: 10px; padding: 16px 18px 6px; flex-wrap: wrap; }
+    .staying .stitle { font-size: 17px; font-weight: 600; }
+    .staying .ssub { font-size: 13px; color: #8a8399; }
+    .staying .sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px 24px; padding: 4px 18px 16px; }
+    .staying .sgroup h3 { font-size: 13px; font-weight: 600; color: #5a5470; margin: 10px 0 4px; }
+    .staying .srow { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13.5px; }
+    .staying .sname { flex: 0 0 9.5em; }
+    .staying .sbar { flex: 1; height: 8px; border-radius: 4px; background: #ebe4d6; overflow: hidden; }
+    .staying .sbar div { height: 100%; background: #5B57E8; }
+    .staying .snum { flex: 0 0 4.5em; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .staying .snone { padding: 8px 18px 16px; font-size: 13.5px; color: #8a8399; }
 
     /* parts shown only in some layouts (the layout rules below switch them on); must come after the base rules above */
     .ts, .ss, .top-presets, .fbtn, .sumline, .sheet-head, #scrim, .psub, .legend-b, .readout, .mbooks, .ht, .bs-t, .e-s, .nl-s, .pl-s, .f-tab, .f-short { display: none; }
@@ -413,6 +426,11 @@
       <div class="mhead"><span class="mtitle">Top books</span><span class="msub" id="msub"></span></div>
       <div id="mrows"></div>
     </div>
+
+    <div class="card staying" id="staying">
+      <div class="shead"><span class="stitle">Staying with you</span><span class="ssub">totals of app openings and listens in this period, by range, for all platforms and all books (the filters above do not apply). Counts, not people.</span></div>
+      <div id="stayBody"></div>
+    </div>
   </div>
 </div>
 <script>
@@ -664,6 +682,28 @@
     paintTable(blank || storiesPending);
     if (storiesPending && !blank) paintBooksWaiting();
     paintFoot();
+    paintStaying(data, blank);
+  }
+
+  // Slice 500: "Staying with you": app openings by how long ago the app was first opened and by plan state, and listens by listen number (from the API's `staying`, null while the table is not there).
+  var STAY_AGE = { first: "First time", d0: "Same day", d1_7: "1 to 7 days", d8_30: "8 to 30 days", d31_plus: "Over 30 days (older builds)", m1_3: "1 to 3 months", m3_6: "3 to 6 months", m6_9: "6 to 9 months", m9_12: "9 to 12 months", y1: "1 to 2 years", y2: "2 to 3 years", y3: "3 to 4 years", y4: "4 to 5 years", y5_plus: "5 years and more", none: "Not said" };
+  var STAY_LISTEN = { "0": "None yet", "1": "1st listen", "2": "2nd listen", "3_5": "3rd to 5th", "6_20": "6th to 20th", "21_100": "21st to 100th", "100_plus": "Over 100", none: "Not said" };
+  var STAY_PLAN = { never: "No trial started", trial_d1_2: "Trial, days 1 to 2", trial_d3_5: "Trial, days 3 to 5", trial_d6_7: "Trial, days 6 to 7", paid: "Subscribed", expired: "Ended", none: "Not said" };
+  function stayGroup(title, rows, names) {
+    var top = rows.reduce(function (a, r) { return Math.max(a, r.value); }, 0) || 1;
+    return '<div class="sgroup"><h3>' + esc(title) + "</h3>" + rows.map(function (r) {
+      return '<div class="srow"><span class="sname">' + esc(names[r.key] || r.key) + '</span><span class="sbar"><div style="width:' + Math.round(100 * r.value / top) + '%"></div></span><span class="snum">' + fmt(r.value) + "</span></div>";
+    }).join("") + "</div>";
+  }
+  function paintStaying(data, blank) {
+    var s = data && data.staying;
+    var main = PL.filter(function (p) { return p.id !== "alexa"; });
+    var filtered = st.book !== "all" || !main.every(function (p) { return st.plats[p.id]; }) || !!st.plats.alexa;
+    if (!blank && filtered) { setHtml("stayBody", '<div class="snone">This view counts all platforms and all books together, so it is hidden while a book or platform filter is on. Clear the filters to see it.</div>'); return; }
+    if (blank || !s) { setHtml("stayBody", '<div class="snone">' + (blank ? "—" : "Not available yet.") + "</div>"); return; }
+    var all = s.installAge.length + s.listenNo.length + s.planState.length;
+    if (all === 0) { setHtml("stayBody", '<div class="snone">No openings or listens counted in this period yet.</div>'); return; }
+    setHtml("stayBody", '<div class="sgrid">' + stayGroup("Openings by time since first opened", s.installAge, STAY_AGE) + stayGroup("Listens by listen number", s.listenNo, STAY_LISTEN) + stayGroup("Openings by plan", s.planState, STAY_PLAN) + "</div>");
   }
 
   function paintHead() {

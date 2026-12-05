@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { BAD_REQUEST_ERROR, DATA_ERROR, bucketKey, handleStats, isStatsPath, parseStatsQuery, toBookTotals, toSeries } from "./stats.ts";
-import { Metric, addDays, metricSql, runRollup, statsPlatform, targetDays, toStatRows } from "./stats-rollup.ts";
+import { Metric, addDays, metricSql, retentionSql, runRollup, statsPlatform, targetDays, toRetentionRows, toStatRows } from "./stats-rollup.ts";
 import { assetPageFor, canonicalRedirect, isHiddenDinoPath, resolveSite } from "./downloads.ts";
 
 const BOOK = "0123456789abcdef0123456789abcdef";
@@ -17,6 +17,8 @@ function fakeDb(seed = [], failDay = null) {
   const calls = [];
   const callArgs = [];
   const ops = { count: 0 };
+  const retention = new Map(); // Slice 500: the retention_stats rows, keyed by day|event|installAge|launchNo|listenNo|planState|uiLang|language
+  let retentionFails = false;
   const statement = (sql) => ({
     sql,
     args: [],
@@ -51,6 +53,8 @@ function fakeDb(seed = [], failDay = null) {
   });
   return {
     stats,
+    retention,
+    failRetention: () => { retentionFails = true; },
     meta,
     rollupDays,
     calls,
@@ -61,6 +65,15 @@ function fakeDb(seed = [], failDay = null) {
       ops.count += 1;
       calls.push(statements.map((s) => s.sql));
       callArgs.push(statements.map((s) => s.args));
+      if (statements[0].sql.includes("DELETE FROM retention_stats")) {
+        if (retentionFails) throw new Error("no such table: retention_stats");
+        const days = JSON.parse(statements[0].args[0]);
+        for (const key of [...retention.keys()]) if (days.includes(key.split("|")[0])) retention.delete(key);
+        for (const insert of statements.slice(1)) {
+          for (const r of JSON.parse(insert.args[0])) retention.set([r.day, r.event, r.installAge, r.launchNo, r.listenNo, r.planState, r.uiLang, r.language].join("|"), r);
+        }
+        return statements.map(() => ({ results: [] }));
+      }
       if (statements.length === 1 && statements[0].sql.includes("INTO rollup_days")) {
         if (failDay !== null && statements[0].args[0] === failDay) throw new Error("D1 down");
         rollupDays.set(statements[0].args[0], statements[0].args[1]);
@@ -187,20 +200,22 @@ test("re-running a day gives the same rows, and today and yesterday are read eve
   assert.equal(JSON.stringify([...db.stats.entries()].sort()), afterFirst);
   assert.equal(db.stats.size, 1);
   assert.deepEqual([...new Set(ae.asked)], ["2026-11-10"]);
-  assert.equal(ae.asked.length, 8, "four metrics, one query each covering both days, two runs");
+  assert.equal(ae.asked.length, 10, "four metrics and the retention totals (Slice 500), one query each covering both days, two runs");
 });
 
-test("a full catch-up run stays under 50 subrequests even when every D1 statement counts: 4 AE, 1 totals read, 12 days x 3 statements", async () => {
+test("a full catch-up run stays under 50 subrequests even when every D1 statement counts: 5 AE, 1 totals read, 12 days x 3 statements, 2 retention statements", async () => {
   const db = fakeDb();
   const ae = fakeAe();
   const result = await runRollup(envOf(db), NOW, ae);
   assert.equal(result.written.length, 12);
-  assert.equal(ae.asked.length, 4);
-  assert.equal(db.calls.length, 12, "one batch per day");
-  assert.ok(db.calls.every((statements) => statements.length === 3), "each batch is delete, ONE insert, mark");
+  assert.equal(ae.asked.length, 5, "four metrics and the retention totals");
+  const dayBatches = db.calls.filter((statements) => !statements[0].includes("retention_stats"));
+  assert.equal(dayBatches.length, 12, "one batch per day");
+  assert.ok(dayBatches.every((statements) => statements.length === 3), "each batch is delete, ONE insert, mark");
+  assert.equal(db.calls.length, 13, "and one retention batch");
   const statements = db.calls.reduce((n, c) => n + c.length, 0);
-  const subrequests = ae.asked.length + 1 + 1 + statements + 1;
-  assert.ok(subrequests < 50, `${subrequests} subrequests (4 AE + done-days read + totals read + ${statements} batch statements + meta write)`);
+  const subrequests = ae.asked.length + 1 + 1 + 1 + statements + 1; // + done-days read, totals read, stale-Sonos read, meta write
+  assert.ok(subrequests < 50, `${subrequests} subrequests (5 AE + done-days read + totals read + stale read + ${statements} batch statements + meta write)`);
 });
 
 test("a day with many rows is still one insert statement with one bound parameter", async () => {
@@ -218,7 +233,7 @@ test("each AE query names exactly the run's days, never a span between them", as
   db.rollupDays.set("2026-08-14", "x");
   const ae = fakeAe();
   await runRollup(envOf(db), NOW, ae);
-  assert.equal(ae.lists.length, 4);
+  assert.equal(ae.lists.length, 5);
   for (const list of ae.lists) {
     assert.equal(list.length, 12);
     assert.equal(list[0], "2026-08-15", "the done day is not asked for");
@@ -457,7 +472,8 @@ test("the answer is aggregate counts only, public and cached five minutes", asyn
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Cache-Control"), "public, max-age=300");
   const body = await response.json();
-  assert.deepEqual(Object.keys(body).sort(), ["books", "firstDay", "from", "group", "listensFrom", "platforms", "series", "to", "updatedAt"]);
+  assert.deepEqual(Object.keys(body).sort(), ["books", "firstDay", "from", "group", "listensFrom", "platforms", "series", "staying", "to", "updatedAt"]);
+  assert.equal(body.staying.installAge.length + body.staying.listenNo.length + body.staying.planState.length, 0, "no retention rows in this fake database");
   assert.deepEqual(body.platforms, ["android", "windows"]);
   assert.deepEqual(body.listensFrom, { day: "2026-11-07", version: "1.115" });
   assert.equal(body.updatedAt, "2026-11-11T14:07:00.000Z");
@@ -565,4 +581,125 @@ test("without a book filter the series and book totals leave the own bucket out 
 test("/stats is a Dino page on both hosts' mapping", () => {
   assert.equal(assetPageFor(resolveSite("dinoreader.sirous.uk", "/stats")), "/dino/stats.html");
   assert.equal(assetPageFor(resolveSite("x.workers.dev", "/dino/stats")), "/dino/stats.html");
+});
+
+// ---- Retention totals, "Staying with you" (Slice 500) ------------------------------------------------------------------------
+
+const retentionLine = (over = {}) => ({ day: "2026-11-11", event: "app_opened", install_age: "m1_3", launch_no: "6_20", listen_code: 4, plan_code: 3, ui_lang: "en", language: "en", value: 2, ...over });
+
+/** An Analytics Engine that answers the retention query with `lines` and every other query with nothing. */
+function retentionAe(lines, status = 200) {
+  const inner = fakeAe();
+  const fetchFn = async (url, init) => {
+    if (!init.body.includes("double7")) return inner(url, init);
+    fetchFn.asked.push(init.body);
+    return new Response(JSON.stringify({ data: lines }), { status });
+  };
+  fetchFn.asked = [];
+  return fetchFn;
+}
+
+test("the retention SQL reads the two events on the production dataset over exactly the run's days, without the speaker platforms", () => {
+  const sql = retentionSql(["2026-11-10", "2026-11-11"]);
+  assert.match(sql, /FROM dino_usage\b(?!_beta)/);
+  assert.ok(sql.includes("blob1 IN ('app_opened', 'book_listened')"));
+  assert.ok(sql.includes("IN ('2026-11-10', '2026-11-11')"));
+  assert.ok(sql.includes("blob7 NOT IN ('sonos', 'alexa')"));
+  assert.ok(sql.includes("GROUP BY day, event, install_age, launch_no, listen_code, plan_code, ui_lang, language"));
+});
+
+test("retention lines map the double7 and double8 codes back to names, 0 is none, and lines with the same key add up", () => {
+  const rows = toRetentionRows([
+    retentionLine(),
+    retentionLine({ value: 3 }),
+    retentionLine({ event: "book_listened", listen_code: 6, plan_code: 0, install_age: "none", launch_no: "none", ui_lang: "", language: "fa" }),
+    retentionLine({ event: "tap" }),
+    retentionLine({ day: 5 }),
+    retentionLine({ value: "x" }),
+  ]);
+  assert.deepEqual(rows, [
+    { day: "2026-11-11", event: "app_opened", installAge: "m1_3", launchNo: "6_20", listenNo: "3_5", planState: "trial_d3_5", uiLang: "en", language: "en", value: 5 },
+    { day: "2026-11-11", event: "book_listened", installAge: "none", launchNo: "none", listenNo: "21_100", planState: "none", uiLang: "none", language: "fa", value: 2 },
+  ]);
+});
+
+test("a run writes the retention rows of the written days and replaces them on a re-run", async () => {
+  const db = fakeDb();
+  for (const d of daysOfWindow("2026-11-11")) db.rollupDays.set(d, "x");
+  const ae = retentionAe([retentionLine({ day: "2026-11-11" }), retentionLine({ day: "2026-11-10", value: 4 })]);
+  const first = await runRollup(envOf(db), NOW, ae);
+  assert.equal(first.status, "done");
+  assert.equal(db.retention.size, 2);
+  assert.ok(ae.asked[0].includes("IN ('2026-11-10', '2026-11-11')"));
+  await runRollup(envOf(db), NOW, retentionAe([retentionLine({ day: "2026-11-11", value: 9 })]));
+  assert.deepEqual([...db.retention.values()].map((r) => [r.day, r.value]), [["2026-11-11", 9]], "yesterday's row was replaced by the new answer (none)");
+});
+
+test("a day the daily rollup kept (lower AE total) keeps its stored retention rows; only written days are replaced (check finding 1)", async () => {
+  const db = fakeDb([{ day: "2026-11-10", book: BOOK, platform: "android", metric: "downloads", value: 9 }]);
+  for (const d of daysOfWindow("2026-11-11")) db.rollupDays.set(d, "x");
+  db.rollupDays.delete("2026-11-10");
+  const full = { day: "2026-11-10", event: "app_opened", installAge: "m1_3", launchNo: "6_20", listenNo: "3_5", planState: "paid", uiLang: "en", language: "en", value: 50 };
+  db.retention.set("2026-11-10|app_opened|m1_3|6_20|3_5|paid|en|en", full);
+  const ae = retentionAe([retentionLine({ day: "2026-11-10", value: 4 }), retentionLine({ day: "2026-11-11", value: 2 })]);
+  const result = await runRollup(envOf(db), NOW, ae);
+  assert.equal(result.kept.includes("2026-11-10"), true);
+  assert.ok(ae.asked[0].includes("IN ('2026-11-11')") && !ae.asked[0].includes("2026-11-10"), "the retention query covers only the written days");
+  assert.equal(db.retention.get("2026-11-10|app_opened|m1_3|6_20|3_5|paid|en|en").value, 50, "the kept day's full retention row is untouched");
+});
+
+test("a big retention answer is inserted in chunks of at most RETENTION_INSERT_CHUNK rows, every row saved (review finding 2)", async () => {
+  const db = fakeDb();
+  for (const d of daysOfWindow("2026-11-11")) db.rollupDays.set(d, "x");
+  const total = 510;
+  const lines = Array.from({ length: total }, (_, i) => retentionLine({ ui_lang: "l" + i }));
+  const first = await runRollup(envOf(db), NOW, retentionAe(lines));
+  assert.equal(first.status, "done");
+  assert.equal(db.retention.size, total);
+  const batch = db.callArgs[db.calls.findIndex((statements) => statements[0].includes("DELETE FROM retention_stats"))];
+  assert.equal(batch.length, 4, "one delete and three inserts");
+  for (const insert of batch.slice(1)) assert.ok(JSON.parse(insert[0]).length <= 250);
+});
+
+test("a retention failure (no table yet, an AE error) is logged and never fails the daily rollup", async () => {
+  const noTable = fakeDb();
+  noTable.failRetention();
+  const first = await runRollup(envOf(noTable), NOW, retentionAe([retentionLine()]));
+  assert.equal(first.status, "done");
+  assert.equal(noTable.stats.size, 0);
+  assert.ok([...noTable.rollupDays.keys()].includes("2026-11-11"), "the day itself is still marked");
+  const aeDown = fakeDb();
+  const second = await runRollup(envOf(aeDown), NOW, retentionAe([], 500));
+  assert.equal(second.status, "done");
+  assert.equal(aeDown.retention.size, 0);
+});
+
+test("the stats answer folds retention rows into app opens by install age and plan state and listens by listen range, in the lists' order", async () => {
+  const db = fakeDb();
+  const prepare = db.prepare;
+  db.prepare = (sql) => !sql.includes("retention_stats") ? prepare(sql) : ({
+    bind: () => ({ all: async () => ({ results: [
+      { event: "app_opened", install_age: "y1", listen_no: "0", plan_state: "paid", value: 2 },
+      { event: "app_opened", install_age: "first", listen_no: "0", plan_state: "never", value: 5 },
+      { event: "app_opened", install_age: "first", listen_no: "1", plan_state: "paid", value: 1 },
+      { event: "book_listened", install_age: "first", listen_no: "21_100", plan_state: "never", value: 3 },
+      { event: "book_listened", install_age: "first", listen_no: "1", plan_state: "never", value: 4 },
+      { event: "book_listened", install_age: "d31_plus", listen_no: "2", plan_state: "trial_d1_2", value: 1 },
+    ] }) }),
+  });
+  const body = await (await handleStats(url("from=2026-11-01&to=2026-11-11"), { STATS: db })).json();
+  assert.deepEqual(body.staying.installAge, [{ key: "first", value: 6 }, { key: "y1", value: 2 }]);
+  assert.deepEqual(body.staying.planState, [{ key: "never", value: 5 }, { key: "paid", value: 3 }]);
+  assert.deepEqual(body.staying.listenNo, [{ key: "1", value: 4 }, { key: "2", value: 1 }, { key: "21_100", value: 3 }]);
+});
+
+test("a retention table that cannot be read leaves staying null and the rest of the answer as it is", async () => {
+  const db = fakeDb();
+  const prepare = db.prepare;
+  db.prepare = (sql) => (sql.includes("retention_stats") ? { bind: () => ({ all: async () => { throw new Error("no such table: retention_stats"); } }) } : prepare(sql));
+  const response = await handleStats(url("from=2026-11-01&to=2026-11-11"), { STATS: db });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.staying, null);
+  assert.equal(body.series.length > 0, true);
 });

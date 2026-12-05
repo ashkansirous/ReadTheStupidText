@@ -331,9 +331,10 @@ public static class IntroSteps
 /// <see cref="Session"/> and <see cref="Seq"/> (Slice 250) are the per-launch random session id (32 hex digits, in memory and on disk only inside unsent queued counts, never reused for a later launch) and the count's order inside it; null for a count made before they existed.
 /// <see cref="Count"/> and <see cref="DeviceCount"/> (Slice 273) are two optional whole numbers: a <c>fallback</c> count's number of times in the session, and a <c>read_voice</c> count's pieces read by clips (<see cref="Count"/>) and by the device voice (<see cref="DeviceCount"/>); left out of the JSON when null.
 /// <see cref="Screen"/> (Slice 352) is the screen the app was on when the count was made (a <see cref="UiScreens"/> name; the Worker keeps it as <c>blob20</c>), left out of the JSON when null.
+/// <see cref="ListenNo"/> and <see cref="PlanState"/> (Slice 500) are two more closed values every count carries: the range of this phone's listen number and its plan state (see <see cref="UsageContext"/>); the Worker keeps them as <c>double7</c> and <c>double8</c> codes and leaves them out of the JSON when null.
 /// <see cref="Seconds"/> (Slice 288) is the whole seconds of audio played since the previous paused or stopped row of the reading, on <c>read_paused</c> and <c>read_stopped</c> (always, 0 allowed; never on <c>book_listened</c>); left out of the JSON when null.
 /// </summary>
-public sealed record UsageEvent(string Name, string Book, string Language, string Source, bool HasRecording, string Version, string Platform, string Day, double SampleRate, string Detail = "", string? Session = null, int? Seq = null, int? Count = null, int? DeviceCount = null, int? Seconds = null, string? UiLang = null, string? InstallAge = null, string? LaunchNo = null, int? SinceLaunch = null, string? Screen = null)
+public sealed record UsageEvent(string Name, string Book, string Language, string Source, bool HasRecording, string Version, string Platform, string Day, double SampleRate, string Detail = "", string? Session = null, int? Seq = null, int? Count = null, int? DeviceCount = null, int? Seconds = null, string? UiLang = null, string? InstallAge = null, string? LaunchNo = null, int? SinceLaunch = null, string? Screen = null, string? ListenNo = null, string? PlanState = null)
 {
     private const int PackageIdLength = 32;
     private const string DayFormat = "yyyy-MM-dd";
@@ -391,23 +392,54 @@ public static class UsageContext
     public const string AgeSameDay = "d0";
     public const string AgeFirstWeek = "d1_7";
     public const string AgeFirstMonth = "d8_30";
-    public const string AgeLater = "d31_plus";
+    public const string AgeLater = "d31_plus"; // Slice 500: no longer sent (the ranges below replace it); the Worker still accepts it from old builds
+    public const string AgeMonths1To3 = "m1_3";
+    public const string AgeMonths3To6 = "m3_6";
+    public const string AgeMonths6To9 = "m6_9";
+    public const string AgeMonths9To12 = "m9_12";
+    public const string AgeYear1 = "y1";
+    public const string AgeYear2 = "y2";
+    public const string AgeYear3 = "y3";
+    public const string AgeYear4 = "y4";
+    public const string AgeYears5Plus = "y5_plus";
 
     public const string LaunchFirst = "1";
-    public const string LaunchFewer = "2_5";
+    public const string LaunchSecond = "2";
+    public const string LaunchFew = "3_5";
     public const string LaunchMany = "6_20";
-    public const string LaunchMost = "21_plus";
+    public const string LaunchLots = "21_100";
+    public const string LaunchOver = "100_plus";
+
+    /// <summary>Slice 500: the listen-number range of a phone that has not finished a listen yet; every other listen range is a launch range (the same closed list).</summary>
+    public const string ListenNone = "0";
+
+    public const string PlanNever = "never";
+    public const string PlanTrialDays1To2 = "trial_d1_2";
+    public const string PlanTrialDays3To5 = "trial_d3_5";
+    public const string PlanTrialDays6To7 = "trial_d6_7";
+    public const string PlanPaid = "paid";
+    public const string PlanExpired = "expired";
 
     /// <summary>The cap of <see cref="UsageEvent.SinceLaunch"/>: one day.</summary>
     public const int MaxSinceLaunch = 86_400;
 
     private const int OneWeek = 7;
     private const int OneMonth = 30;
+    private const int ThreeMonths = 90;
+    private const int SixMonths = 180;
+    private const int NineMonths = 270;
+    private const int OneYear = 365;
+    private const int TwoYears = 730;
+    private const int ThreeYears = 1095;
+    private const int FourYears = 1460;
+    private const int FiveYears = 1825;
     private const int SecondLaunch = 2;
-    private const int SixthLaunch = 6;
-    private const int TwentyFirstLaunch = 21;
     private const int FifthLaunch = 5;
     private const int TwentiethLaunch = 20;
+    private const int HundredthLaunch = 100;
+    private const int TrialDays = 7;
+    private const int TrialDay2 = 2;
+    private const int TrialDay5 = 5;
 
     /// <summary>The age bucket of an install whose first launch was on <paramref name="firstLaunch"/>, seen at a launch on <paramref name="today"/>; <paramref name="launchNumber"/> 1 is the first launch itself.</summary>
     public static string InstallAgeOf(DateOnly firstLaunch, DateOnly today, int launchNumber)
@@ -419,18 +451,59 @@ public static class UsageContext
             (_, 0) => AgeSameDay,
             (_, <= OneWeek) => AgeFirstWeek,
             (_, <= OneMonth) => AgeFirstMonth,
-            _ => AgeLater,
+            (_, <= ThreeMonths) => AgeMonths1To3,
+            (_, <= SixMonths) => AgeMonths3To6,
+            (_, <= NineMonths) => AgeMonths6To9,
+            (_, <= OneYear) => AgeMonths9To12,
+            (_, <= TwoYears) => AgeYear1,
+            (_, <= ThreeYears) => AgeYear2,
+            (_, <= FourYears) => AgeYear3,
+            (_, <= FiveYears) => AgeYear4,
+            _ => AgeYears5Plus,
         };
     }
 
-    /// <summary>The launch-count bucket of the <paramref name="launchNumber"/>th launch (1 for the first).</summary>
+    /// <summary>The launch-count range of the <paramref name="launchNumber"/>th launch (1 for the first); never an exact count (Slice 500).</summary>
     public static string LaunchNoOf(int launchNumber) => launchNumber switch
     {
         < SecondLaunch => LaunchFirst,
-        <= FifthLaunch => LaunchFewer,
+        SecondLaunch => LaunchSecond,
+        <= FifthLaunch => LaunchFew,
         <= TwentiethLaunch => LaunchMany,
-        _ => LaunchMost,
+        <= HundredthLaunch => LaunchLots,
+        _ => LaunchOver,
     };
+
+    /// <summary>Slice 500: the range of the listen number (how many 30-second listens this phone has had, the one being counted included); 0 or less is <see cref="ListenNone"/>, the rest use the launch ranges.</summary>
+    public static string ListenNoOf(int listens) => listens <= 0 ? ListenNone : LaunchNoOf(listens);
+
+    /// <summary>
+    /// Slice 500: the plan state a count carries, read from the held subscription record only (no store call). No record, or an Expired one that never had an end date or product, is "never";
+    /// a Trial is split by its day (the day comes from the record's end date, a trial being <see cref="TrialDays"/> days; without one, from <paramref name="trialSeen"/>, the day this phone first saw the trial, else day 1);
+    /// Active and InGrace are "paid"; any other Expired record is "expired".
+    /// </summary>
+    public static string PlanStateOf(SubscriptionRecord? record, DateTimeOffset now, DateOnly? trialSeen = null) => record?.State switch
+    {
+        SubscriptionState.Trial => TrialPlanState(record, now, trialSeen),
+        SubscriptionState.Active or SubscriptionState.InGrace => PlanPaid,
+        SubscriptionState.Expired => record.EndsAt is null && record.ProductId is null ? PlanNever : PlanExpired,
+        _ => PlanNever,
+    };
+
+    private static string TrialPlanState(SubscriptionRecord record, DateTimeOffset now, DateOnly? trialSeen)
+    {
+        // Check finding 2: every trial is the stores' 7-day free trial (BookAccess's 7-day offer, FakePurchases, Decision 6's grace is added only to an entitled read's end of "now"), so an end more than 7 days away is
+        // not a longer trial but a clock or estimate overshoot; it is clamped to day 1 on purpose. No product has a longer trial, so there is no bucket for one.
+        int day = record.EndsAt is { } ends
+            ? TrialDays + 1 - (int)Math.Clamp(Math.Ceiling((ends - now).TotalDays), 1, TrialDays)
+            : 1 + Math.Max(0, trialSeen is { } seen ? DateOnly.FromDateTime(now.UtcDateTime).DayNumber - seen.DayNumber : 0);
+        return day switch
+        {
+            <= TrialDay2 => PlanTrialDays1To2,
+            <= TrialDay5 => PlanTrialDays3To5,
+            _ => PlanTrialDays6To7,
+        };
+    }
 
     /// <summary>Whole seconds since the launch started, from 0 up to <see cref="MaxSinceLaunch"/>.</summary>
     public static int SinceLaunchOf(TimeSpan elapsed) => (int)Math.Clamp(Math.Floor(elapsed.TotalSeconds), 0, MaxSinceLaunch);

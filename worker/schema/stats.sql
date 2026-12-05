@@ -27,6 +27,22 @@ CREATE TABLE IF NOT EXISTS rollup_days (
   rolled_at TEXT NOT NULL
 ) WITHOUT ROWID;
 
+-- Slice 500: the "Staying with you" totals (worker/stats-rollup.ts). One row per UTC day x event (`app_opened` or `book_listened`) x install-age range x launch range x listen range x plan state x
+-- UI language x playback language; `value` is the sampling-weighted sum (SUM(_sample_interval * double1)). The values are the closed lists of worker/events.ts, or `none`; never an id of any kind.
+-- Apply BEFORE the Worker that writes it is deployed (the same wrangler d1 execute command as above); while the table is missing the rollup logs the failure and the stats page shows no "Staying with you" view.
+CREATE TABLE IF NOT EXISTS retention_stats (
+  day         TEXT NOT NULL,
+  event       TEXT NOT NULL,
+  install_age TEXT NOT NULL,
+  launch_no   TEXT NOT NULL,
+  listen_no   TEXT NOT NULL,
+  plan_state  TEXT NOT NULL,
+  ui_lang     TEXT NOT NULL,
+  language    TEXT NOT NULL,
+  value       REAL NOT NULL,
+  PRIMARY KEY (day, event, install_age, launch_no, listen_no, plan_state, ui_lang, language)
+) WITHOUT ROWID;
+
 -- Slice 457: a child's favourite books on the Alexa skill (worker/alexa-favourites.ts). One row per Alexa account x book; `user_id` is
 -- Alexa's opaque account id and nothing else about the person is kept. Rows are read oldest first (rowid), which is the order they play in.
 -- Apply BEFORE the Worker that reads it is deployed (the same wrangler d1 execute command as above).

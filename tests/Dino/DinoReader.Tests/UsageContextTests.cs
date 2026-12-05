@@ -17,8 +17,24 @@ public class UsageContextTests
     [InlineData(3, 7, "d1_7")]
     [InlineData(3, 8, "d8_30")]
     [InlineData(9, 30, "d8_30")]
-    [InlineData(9, 31, "d31_plus")]
-    [InlineData(40, 400, "d31_plus")]
+    [InlineData(9, 31, "m1_3")]
+    [InlineData(9, 90, "m1_3")]
+    [InlineData(9, 91, "m3_6")]
+    [InlineData(9, 180, "m3_6")]
+    [InlineData(9, 181, "m6_9")]
+    [InlineData(9, 270, "m6_9")]
+    [InlineData(9, 271, "m9_12")]
+    [InlineData(9, 365, "m9_12")]
+    [InlineData(9, 366, "y1")]
+    [InlineData(9, 730, "y1")]
+    [InlineData(9, 731, "y2")]
+    [InlineData(9, 1095, "y2")]
+    [InlineData(9, 1096, "y3")]
+    [InlineData(9, 1460, "y3")]
+    [InlineData(9, 1461, "y4")]
+    [InlineData(9, 1825, "y4")]
+    [InlineData(40, 1826, "y5_plus")]
+    [InlineData(40, 4000, "y5_plus")]
     public void InstallAge_ChangesAtTheBucketEdges(int launchNumber, int daysLater, string expected)
     {
         Assert.Equal(expected, UsageContext.InstallAgeOf(Day1, Day1.AddDays(daysLater), launchNumber));
@@ -33,15 +49,70 @@ public class UsageContextTests
     [Theory]
     [InlineData(0, "1")]
     [InlineData(1, "1")]
-    [InlineData(2, "2_5")]
-    [InlineData(5, "2_5")]
+    [InlineData(2, "2")]
+    [InlineData(3, "3_5")]
+    [InlineData(5, "3_5")]
     [InlineData(6, "6_20")]
     [InlineData(20, "6_20")]
-    [InlineData(21, "21_plus")]
-    [InlineData(5000, "21_plus")]
+    [InlineData(21, "21_100")]
+    [InlineData(100, "21_100")]
+    [InlineData(101, "100_plus")]
+    [InlineData(5000, "100_plus")]
     public void LaunchNo_ChangesAtTheBucketEdges(int launchNumber, string expected)
     {
         Assert.Equal(expected, UsageContext.LaunchNoOf(launchNumber));
+    }
+
+    [Theory]
+    [InlineData(-1, "0")]
+    [InlineData(0, "0")]
+    [InlineData(1, "1")]
+    [InlineData(2, "2")]
+    [InlineData(3, "3_5")]
+    [InlineData(6, "6_20")]
+    [InlineData(21, "21_100")]
+    [InlineData(101, "100_plus")]
+    public void ListenNo_IsARangeAndNeverTheCount(int listens, string expected)
+    {
+        Assert.Equal(expected, UsageContext.ListenNoOf(listens));
+    }
+
+    [Fact]
+    public void UsageLaunch_CountsListensOnAndSavesThemButSendsOnlyTheRange()
+    {
+        var store = new MemoryLaunchStore { FirstDay = "2026-11-01", Launches = 1, Listens = 4 };
+        var launch = new UsageLaunch(store, Day1, () => 0);
+
+        Assert.Equal("3_5", launch.ListenNo);
+        launch.CountListen();
+        launch.CountListen();
+
+        Assert.Equal("6_20", launch.ListenNo);
+        Assert.Equal(6, store.Listens);
+    }
+
+    [Fact]
+    public void UsageLaunch_AListenStoreThatThrowsLeavesNoneAndSaysSo()
+    {
+        var launch = new UsageLaunch(new MemoryLaunchStore { FirstDay = "2026-11-01", Launches = 1, FailListens = true }, Day1, () => 0);
+
+        launch.CountListen();
+
+        Assert.Equal("none", launch.ListenNo);
+        Assert.True(launch.StoreFailed);
+    }
+
+    [Fact]
+    public void TheListenAndPlanFieldsGoOutAsCamelCaseJson_AndOlderRowsLeaveThemOut()
+    {
+        var count = new UsageEvent("book_listened", "own", "en", "own", false, "1.124.0", "android", "2026-12-05", 1, ListenNo: "3_5", PlanState: "trial_d3_5");
+
+        using JsonDocument json = JsonDocument.Parse(UsageBatch.ToJson([count]));
+        JsonElement sent = json.RootElement.GetProperty("events")[0];
+
+        Assert.Equal("3_5", sent.GetProperty("listenNo").GetString());
+        Assert.Equal("trial_d3_5", sent.GetProperty("planState").GetString());
+        Assert.DoesNotContain("planState", UsageBatch.ToJson([count with { PlanState = null }]));
     }
 
     [Theory]
@@ -70,7 +141,7 @@ public class UsageContextTests
     {
         LaunchHistory.Launch launch = LaunchHistory.Begin("2026-11-01", 4, Day1.AddDays(3));
 
-        Assert.Equal(new LaunchHistory.Launch("2026-11-01", 5, "d1_7", "2_5"), launch);
+        Assert.Equal(new LaunchHistory.Launch("2026-11-01", 5, "d1_7", "3_5"), launch);
     }
 
     [Theory]
@@ -91,7 +162,7 @@ public class UsageContextTests
         var launch = new UsageLaunch(store, Day1.AddDays(40), () => now);
         now += 12_500;
 
-        Assert.Equal("d31_plus", launch.InstallAge);
+        Assert.Equal("m1_3", launch.InstallAge);
         Assert.Equal("6_20", launch.LaunchNo);
         Assert.Equal(12, launch.SinceLaunch());
         Assert.Equal(("2026-11-01", 6), (store.FirstDay, store.Launches));
@@ -138,13 +209,18 @@ public class UsageContextTests
     {
         string events = File.ReadAllText(Path.Combine(StarterBuilder.RepoRoot(), "worker", "events.ts"));
 
-        foreach (string value in new[] { UsageContext.AgeFirst, UsageContext.AgeSameDay, UsageContext.AgeFirstWeek, UsageContext.AgeFirstMonth, UsageContext.AgeLater })
-        {
-            Assert.Contains($"\"{value}\"", events);
-        }
+        string[] ages = [UsageContext.AgeFirst, UsageContext.AgeSameDay, UsageContext.AgeFirstWeek, UsageContext.AgeFirstMonth, UsageContext.AgeMonths1To3, UsageContext.AgeMonths3To6, UsageContext.AgeMonths6To9, UsageContext.AgeMonths9To12, UsageContext.AgeYear1, UsageContext.AgeYear2, UsageContext.AgeYear3, UsageContext.AgeYear4, UsageContext.AgeYears5Plus];
+        string[] launches = [UsageContext.LaunchFirst, UsageContext.LaunchSecond, UsageContext.LaunchFew, UsageContext.LaunchMany, UsageContext.LaunchLots, UsageContext.LaunchOver];
+        string[] plans = [UsageContext.PlanNever, UsageContext.PlanTrialDays1To2, UsageContext.PlanTrialDays3To5, UsageContext.PlanTrialDays6To7, UsageContext.PlanPaid, UsageContext.PlanExpired];
+        string Quoted(IEnumerable<string> values) => string.Join(", ", values.Select(value => $"\"{value}\""));
 
-        Assert.Contains("INSTALL_AGES = [\"first\", \"d0\", \"d1_7\", \"d8_30\", \"d31_plus\"]", events);
-        Assert.Contains("LAUNCH_NUMBERS = [\"1\", \"2_5\", \"6_20\", \"21_plus\"]", events);
+        // the new lists first, then the old values an older build still sends (the Worker accepts both)
+        Assert.Contains($"INSTALL_AGES = [{Quoted(ages)}]", events);
+        Assert.Contains($"LAUNCH_NUMBERS = [{Quoted(launches)}]", events);
+        Assert.Contains($"LISTEN_NUMBERS = [\"{UsageContext.ListenNone}\", {Quoted(launches)}]", events);
+        Assert.Contains($"PLAN_STATES = [{Quoted(plans)}]", events);
+        Assert.Contains($"OLD_INSTALL_AGES = [\"{UsageContext.AgeLater}\"]", events);
+        Assert.Contains("OLD_LAUNCH_NUMBERS = [\"2_5\", \"21_plus\"]", events);
         string languages = string.Join(", ", UiLanguage.Supported.Select(code => $"\"{code}\""));
         Assert.Contains($"READING_LANGUAGES = [{languages}]", events); // uiLang is checked against the same fifteen codes
         Assert.Equal(86_400, UsageContext.MaxSinceLaunch);
@@ -172,7 +248,11 @@ public class UsageContextTests
 
         public int Launches => 0;
 
+        public int Listens => 0;
+
         public void Save(string firstDay, int launches) => throw new InvalidOperationException("preferences unavailable");
+
+        public void SaveListens(int listens) => throw new InvalidOperationException("preferences unavailable");
     }
 
     private sealed class MemoryLaunchStore : ILaunchStore
@@ -181,6 +261,12 @@ public class UsageContextTests
 
         public int Launches { get; set; }
 
+        public int Listens { get; set; }
+
+        public bool FailListens { get; set; }
+
         public void Save(string firstDay, int launches) => (FirstDay, Launches) = (firstDay, launches);
+
+        public void SaveListens(int listens) => Listens = FailListens ? throw new InvalidOperationException("preferences unavailable") : listens;
     }
 }

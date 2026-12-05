@@ -5,8 +5,8 @@ Dataset `dino_usage` (production; the TestFlight twin is `dino_usage_beta`, neve
 New in Slice 351, on every count from the first build that ships it (older builds store `none` / -1; filter `blob18 <> 'none'` for rows that have them):
 
 - `blob17` `uiLang`: the language of the app's screens (one of the 15 app languages; `blob3` is the language the book was read in, which can differ).
-- `blob18` `installAge`: `first` (the first launch of this install), `d0` (a later launch the same day), `d1_7`, `d8_30`, `d31_plus`. Worked out on the device from a first-launch day that is never sent.
-- `blob19` launch count: `1`, `2_5`, `6_20`, `21_plus`.
+- `blob18` `installAge`: `first` (the first launch of this install), `d0` (a later launch the same day), `d1_7`, `d8_30`, then (builds from Slice 500) `m1_3`, `m3_6`, `m6_9`, `m9_12`, `y1` to `y4` and `y5_plus`; `d31_plus` comes only from older builds. A query filtered on the old list drops every new-build row: the full current lists are in `dino-retention-queries.md`. Worked out on the device from a first-launch day that is never sent.
+- `blob19` launch count: `1`, `2`, `3_5`, `6_20`, `21_100`, `100_plus` (Slice 500 builds); `2_5` and `21_plus` come only from older builds (see `dino-retention-queries.md`).
 - `double6` `sinceLaunch`: whole seconds since this launch started (0 to 86400, -1 when none).
 - `blob20` is the screen the count was made on (Slice 352, below).
 

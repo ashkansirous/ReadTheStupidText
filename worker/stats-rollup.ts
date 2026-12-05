@@ -7,8 +7,10 @@
 // not at all. One AE query per metric covers exactly the run's days (an IN list; 4 fetches a run; a failed or malformed answer skips the
 // whole run, nothing written); a day whose total of a metric is lower than D1's is "kept" (marked in rollup_days, rows untouched except a stale Sonos day's `sonos` rows, which are replaced); a D1
 // batch error skips that day. The run fails unless today's day was written or kept. Counting every D1 statement as a subrequest:
-// 4 AE + 1 done-days read + 1 totals read + 1 stale-Sonos-days read + 12 days x 3 + 1 meta write = 44 at most, under 50.
+// 4 AE + 1 done-days read + 1 totals read + 1 stale-Sonos-days read + 12 days x 3 + 1 meta write = 44 at most, then 3 for the retention totals (Slice 500, below) = 47, under 50.
 // Without the STATS binding, the token or the account id it logs and returns: nothing throws.
+
+import { LISTEN_NUMBERS, PLAN_STATES } from "./events.ts";
 
 export const Metric = {
   Downloads: "downloads",
@@ -266,9 +268,110 @@ export async function runRollup(env: StatsEnv, now: number = Date.now(), fetchFn
     return failRun(`Analytics Engine or state read failed, run skipped, nothing written: ${error instanceof Error ? error.message : String(error)}`);
   }
   try {
-    return await writeDays(db, days, byDay, today, now);
+    const result = await writeDays(db, days, byDay, today, now);
+    if (result.status === "done") await rollupRetention(env, db, fetchFn, result.written);
+    return result;
   } catch (error) {
     return failRun(`D1 failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+// ---- Retention totals (Slice 500) ------------------------------------------------------------------------------------------
+// After the daily_stats days are written, the same run saves one more table, `retention_stats`: a daily total per (day, event, install-age range, launch range, listen range, plan state, UI language,
+// playback language) for the events `app_opened` and `book_listened` (the stats page's "Staying with you" view). It costs 3 more subrequests (1 AE query over the written days, one D1 batch of 2 statements:
+// delete those days' rows, one multi-row insert per 250 rows: normally one), so a full run is 47 at most with one chunk and 1 more per extra 250 rows. Only a day whose daily_stats rows were written this run is replaced: a kept day (AE is partial there) or a failed day keeps D1's retention rows, because replacing them would swap D1's only full copy for AE's partial or empty answer (review finding 1). A day whose retention step failed once is retried while it is still a target day (today, yesterday and any day the daily rollup has not finished); days the daily rollup already finished before this slice are not backfilled (history starts at the first run after deploy). A failure here (the table not created yet, AE down) is logged and never fails the run.
+
+export const RETENTION_EVENTS = ["app_opened", "book_listened"] as const;
+const NO_VALUE = "none";
+
+export interface RetentionRow {
+  readonly day: string;
+  readonly event: string;
+  readonly installAge: string;
+  readonly launchNo: string;
+  readonly listenNo: string;
+  readonly planState: string;
+  readonly uiLang: string;
+  readonly language: string;
+  readonly value: number;
+}
+
+/** The Analytics Engine SQL for the retention totals over exactly the given UTC days; the Sonos and Alexa rows carry no phone context and are left out. */
+export function retentionSql(days: readonly string[]): string {
+  const dayList = days.map((day) => `'${day}'`).join(", ");
+  const events = RETENTION_EVENTS.map((event) => `'${event}'`).join(", ");
+  return [
+    `SELECT ${DAY_EXPRESSION} AS day, blob1 AS event, blob18 AS install_age, blob19 AS launch_no, double7 AS listen_code, double8 AS plan_code, blob17 AS ui_lang, blob3 AS language, SUM(_sample_interval * double1) AS value`,
+    "FROM dino_usage",
+    `WHERE blob1 IN (${events}) AND blob7 NOT IN ('${Platform.Sonos}', '${Platform.Alexa}') AND ${DAY_EXPRESSION} IN (${dayList})`,
+    "GROUP BY day, event, install_age, launch_no, listen_code, plan_code, ui_lang, language",
+    "FORMAT JSON",
+  ].join("\n");
+}
+
+function textOf(value: unknown): string {
+  return typeof value === "string" && value !== "" ? value : NO_VALUE;
+}
+
+function nameOfCode(list: readonly string[], code: unknown): string {
+  return list[Number(code) - 1] ?? NO_VALUE;
+}
+
+/** Folds query rows into retention rows: the listen and plan codes (double7, double8) are mapped back to their names, rows that sum to the same key are added, bad rows are dropped. */
+export function toRetentionRows(data: readonly Record<string, unknown>[]): RetentionRow[] {
+  const merged = new Map<string, RetentionRow>();
+  for (const line of data) {
+    const value = Number(line["value"]);
+    if (typeof line["day"] !== "string" || !(RETENTION_EVENTS as readonly string[]).includes(String(line["event"])) || !Number.isFinite(value)) continue;
+    const row: RetentionRow = {
+      day: line["day"],
+      event: String(line["event"]),
+      installAge: textOf(line["install_age"]),
+      launchNo: textOf(line["launch_no"]),
+      listenNo: nameOfCode(LISTEN_NUMBERS, line["listen_code"]),
+      planState: nameOfCode(PLAN_STATES, line["plan_code"]),
+      uiLang: textOf(line["ui_lang"]),
+      language: textOf(line["language"]),
+      value,
+    };
+    const key = [row.day, row.event, row.installAge, row.launchNo, row.listenNo, row.planState, row.uiLang, row.language].join("|");
+    merged.set(key, { ...row, value: (merged.get(key)?.value ?? 0) + value });
+  }
+  return [...merged.values()];
+}
+
+const DELETE_RETENTION_SQL = "DELETE FROM retention_stats WHERE day IN (SELECT value FROM json_each(?))";
+const INSERT_RETENTION_SQL =
+  "INSERT INTO retention_stats (day, event, install_age, launch_no, listen_no, plan_state, ui_lang, language, value) " +
+  "SELECT json_extract(value, '$.day'), json_extract(value, '$.event'), json_extract(value, '$.installAge'), json_extract(value, '$.launchNo'), json_extract(value, '$.listenNo'), " +
+  "json_extract(value, '$.planState'), json_extract(value, '$.uiLang'), json_extract(value, '$.language'), json_extract(value, '$.value') FROM json_each(?)";
+
+/** Rows per insert statement, so a busy first backfill never binds one JSON text past D1's statement size (review finding 2); a normal run is one chunk. */
+export const RETENTION_INSERT_CHUNK = 250;
+
+function chunksOf<T>(items: readonly T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let at = 0; at < items.length; at += size) chunks.push(items.slice(at, at + size));
+  return chunks;
+}
+
+/** Replaces the retention rows of the run's target days (one AE query, one D1 batch: the delete plus one insert per 250 rows). Never throws: a failure is logged and the daily rollup stays as it is. */
+async function rollupRetention(env: StatsEnv, db: D1Database, fetchFn: typeof fetch, days: readonly string[]): Promise<void> {
+  if (days.length === 0) return;
+  try {
+    const response = await fetchFn(`${AE_SQL_URL}/${env.ANALYTICS_ACCOUNT_ID}/analytics_engine/sql`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.CF_ANALYTICS_READ_TOKEN}` },
+      body: retentionSql(days),
+    });
+    if (response.status !== 200) throw new Error(`Analytics Engine answered ${response.status}`);
+    const body = (await response.json()) as { data?: unknown } | null;
+    if (body === null || typeof body !== "object" || !Array.isArray(body.data)) throw new Error("Analytics Engine answer has no data array");
+    const rows = toRetentionRows(body.data as Record<string, unknown>[]);
+    await db.batch([db.prepare(DELETE_RETENTION_SQL).bind(JSON.stringify(days)), ...chunksOf(rows, RETENTION_INSERT_CHUNK).map((chunk) => db.prepare(INSERT_RETENTION_SQL).bind(JSON.stringify(chunk)))]);
+    console.log(`stats retention rollup: ${rows.length} rows over ${days.length} days`);
+  } catch (error) {
+    console.error(`stats retention rollup failed, retried next run: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 

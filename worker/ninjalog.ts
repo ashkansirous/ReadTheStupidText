@@ -69,6 +69,8 @@ export function ninjalogDocument(sent: SentCount, receivedAt: Date): Record<stri
     uiLang: event.uiLang,
     installAge: event.installAge,
     launchNo: event.launchNo,
+    listenNo: event.listenNo,
+    planState: event.planState,
     screen: event.screen,
     country: context.country,
     os: context.device.osMajor,

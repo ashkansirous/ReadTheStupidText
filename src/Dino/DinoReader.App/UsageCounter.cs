@@ -113,7 +113,18 @@ public sealed class UsageCounter
 		RecordCore(name, story, detail, language, count, deviceCount, seconds);
 	}
 
-	private void RecordListen(PendingListen listen) =>
+	private void RecordListen(PendingListen listen)
+	{
+		_launch.CountListen(); // Slice 500: the listen number counts every listen, sampled or not, so the row stamped next carries its own range
+		if (_launch.StoreFailed)
+		{
+			RecordGeneralFallback(Sirous.Reading.Application.Usage.FallbackArea.Config, Sirous.Reading.Application.Usage.FallbackReason.PreferenceUnsaved); // the listen count could not be saved; reported once per session by the fallback tally
+		}
+
+		RecordListenRow(listen);
+	}
+
+	private void RecordListenRow(PendingListen listen) =>
 		RecordLogged(UsageEventName.BookListened, listen.Story, string.Empty, listen.Language, null, null, null);
 
 	/// <summary>
@@ -409,10 +420,12 @@ public sealed class UsageCounter
 			LaunchNo = _launch.LaunchNo,
 			SinceLaunch = _launch.SinceLaunch(),
 			Screen = UiScreen.Current, // Slice 352: where in the app this happened (blob20)
+			ListenNo = _launch.ListenNo, // Slice 500: the range of this phone's listen number, never the number (double7)
+			PlanState = SubscriptionStore.Shared.PlanState, // Slice 500: trial, paid, expired or never, from the held record (double8)
 		};
 #if DEBUG
 		// Slice 320 item 7: a Debug-only line per count that reached the queue, with the seq it was given (the line in RecordLogged is written before sampling, so it has none), so a flow reads the sequence on a device. Nothing is sent from here.
-		Sirous.Reading.Mobile.Shared.Testing.TestHookLog.Write($"[Usage] seq={stamped.Seq} {stamped.Name} session={stamped.Session} uiLang={stamped.UiLang} installAge={stamped.InstallAge} launchNo={stamped.LaunchNo} sinceLaunch={stamped.SinceLaunch} screen={stamped.Screen} detail={stamped.Detail}{(stamped.Count is null ? "" : $" count={stamped.Count}")}"); // Slice 376 item 5: count (an audio_pack_download's pack version) only for a count that reached the queue
+		Sirous.Reading.Mobile.Shared.Testing.TestHookLog.Write($"[Usage] seq={stamped.Seq} {stamped.Name} session={stamped.Session} uiLang={stamped.UiLang} installAge={stamped.InstallAge} launchNo={stamped.LaunchNo} listenNo={stamped.ListenNo} planState={stamped.PlanState} sinceLaunch={stamped.SinceLaunch} screen={stamped.Screen} detail={stamped.Detail}{(stamped.Count is null ? "" : $" count={stamped.Count}")}"); // Slice 376 item 5: count (an audio_pack_download's pack version) only for a count that reached the queue
 #endif
 		return stamped;
 	}
