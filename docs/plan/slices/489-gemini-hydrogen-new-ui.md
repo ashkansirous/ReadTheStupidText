@@ -1,7 +1,7 @@
 ### Slice 489 — Dino: the illustrator draws with Gemini 4 Hydrogen and the new Gemini screen
 **Product:** Dino
 
-*Built 2026-11-29 (not yet merged).*
+*Built 2026-11-29, merged as PR #1476 (8d460f90).*
 
 **Touches:** `.claude/skills/create-dino-story/gemini-grab.js`, `.claude/skills/create-dino-story/SKILL.md`, `.claude/agents/dino-story-illustrator.md`, `docs/plan/slices/489-gemini-hydrogen-new-ui.md`.
 

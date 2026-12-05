@@ -1,7 +1,7 @@
 ### Slice 435 — Dino: a YouTube channel with the four free books as read-aloud videos in 15 languages, rendered from the book files
 **Product:** Dino
 
-*In progress (wave 2026-12-05), draft PR.*
+*Built in part 2026-12-05, PR #1534 merged (7ca5a8b): item 8's code (credits line, Elinsoft logo on both cards), item 9's code (`batch_voice.py`, Batch API) and item 4's thumbnail/playlist error handling. Left (live runs, not ticked): item 8's re-render, unlisted upload and setting `Fjo-TUF3EoU` private; item 9's run of the 73 clips; item 4's thumbnail and playlist on the live video; then items 6-7.*
 
 **Starts after:** Slice 498 (the new app icon everywhere, docs/plan/slices/498-dino-new-app-icon-everywhere.md): no video, card or channel picture is made with the old icon. Item 7's channel picture is the new dino icon, not the Elinsoft "E" (owner, 2026-12-02: "Use the dino"); the "E" stays only in the video credits.
 

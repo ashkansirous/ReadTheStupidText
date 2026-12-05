@@ -76,6 +76,27 @@ Every slice's open Not yet verified checks, newest slice first. A line leaves wh
 
 ## Dino Reader
 
+### Slice 504: Dino for ages 1 to 9, Apple Kids category and the iOS resubmission ([slice](slices/504-dino-ages-1-to-9-and-apple-kids-category.md))
+- [owner] **You:** say "go" for the Slice 504 store writes (item 8; nothing is sent without your own message that turn) | App Store: Made for Kids, band "5 and under", 14 locales of text, then the 1.137.2 resubmission, in [App Store Connect](https://appstoreconnect.apple.com/apps/6825053435/distribution); Play text and target audience in the [Play Console](https://play.google.com/console/u/0/developers/5892509739539100062/app/4974567301865424326/publishing) (a commit replaces anything waiting in review); Microsoft text in [Partner Center draft 120](https://partner.microsoft.com/dashboard/products/9N9VHRLCZXN5/submissions/1152921505702585470). The slice file holds no store links, these come from plan.md's Slice 498 lines.
+- [owner] **You:** read the Kids-category sentence on `site/dino/privacy.html` against Apple 5.1.4 and the `ja`, `ar`, `fa` store text; the Sonos portal service description must say 1 to 9 (no API found) | Sonos portal: https://developer.sonos.com/s/ (service description edit); the other two are file reads in the worktree.
+- [phone] Sonos link page gate on the S21 and the iOS simulator flow: refused gate, then "Try again", then the passing case; Store tab chips "1–5" and "6–9" with every book on its shelf.
+- [session] Item 7: re-render the captioned screenshot sets with "For ages 1 to 9. No ads." and run the media check.
+
+### Slice 499: Dino: the illustrator hands Gemini driving to a Haiku agent ([slice](slices/499-illustrator-haiku-drawer.md))
+- [session] First-turn context of a real `gemini-draw` run is below 40k, read with `node .claude/skills/create-dino-story/illustrator-usage.mjs <gemini-draw transcript>` (Work item 1).
+- [session] `gemini-draw` and the `tools:` names in its front matter (`mcp__claude-in-chrome__*`) start and reach Chrome; not checked against a live Chrome session.
+- [session] One live page group through `gemini-draw` in the owner's Chrome: `__resumeDraw` after a 45 s cut, the refusal and limit lines, and the `SAVED` line feeding `picture-files.ps1`.
+- [session] After numbers (Sonnet and Haiku tokens per picture, turns, peak context) next to the baseline, using `illustrator-usage.mjs` on the illustrator transcript plus every `gemini-draw` transcript (briefs open `GEMINI-DRAW BRIEF`); the illustrator's first-turn context under 35k (from 63k).
+- [session] A started `dino-story-illustrator` can call `Agent` with `subagent_type: gemini-draw` (its file has no `tools:` line; not verified live).
+
+### Slice 491: Farsi text written speaker first in the book itself ([slice](slices/491-farsi-text-written-speaker-first.md))
+- [phone] The two Maestro flows (`spkfirst-pages.yaml`, `spkfirst-play.yaml`) were not shown to fail once when broken.
+- [phone] The store books other than the 4 test books are seen on the device only after the merge's upload.
+- [owner] **You:** listen to the audio of converted lines (the action-clause and event-order shapes) | open any converted Farsi book in the Dino app on the S21 and play a page with an action after the quote.
+- [phone] The highlight never moving back within a page is not seen on the device (frames too sparse); it rests on the unit tests `SpeakerFirst.HighlightSentences` non-decreasing and `TortoiseOwlLineTests`.
+- [phone] Where the stale v16 tortoise text on the device came from (store download or testbook import) is not known; look at it in the next device-test run.
+- [phone] The closing » of the Arabic tortoise-and-hare page 3 is cut off by the two-line text box; not checked whether it shows on a taller box.
+
 ### Slice 498: Dino: the new app icon everywhere ([slice](slices/498-dino-new-app-icon-everywhere.md))
 - [phone] Windows Start tile, taskbar icon and splash on the VM: device-test. `Invoke-DesktopTest` has no check that captures them, so a new VM check is needed first.
 - [phone] The Android themed (monochrome) icon on the S21: device-test. There is no adb route to turn on themed icons.
@@ -128,6 +149,7 @@ Every slice's open Not yet verified checks, newest slice first. A line leaves wh
 - [owner] **You (native read):** the 15 subscribe texts (`SUBSCRIBE_MESSAGES` in `worker/sonos-labels.ts`).
 
 ### Slice 435: Dino: YouTube channel with the four free books as read-aloud videos in 15 languages ([slice](slices/435-dino-youtube-read-aloud-channel.md))
+- [session] PR #1534 live parts (2026-12-05): re-render The Lion and the Mouse in English with the credits line and Elinsoft logo, upload it unlisted, set `Fjo-TUF3EoU` to private; run `batch_voice.py` for the 73 clips (Batch API, not yet run for these lines); rerun `upload.mjs --yes` so the `THUMBNAIL FAILED` line names the 403's reason.
 - (Removed 2026-11-28: the YouTube phone-verification step was a guess, never checked; see Slice 435.)
 - [owner] **You (native read):** the 14 non-English card lines, titles and descriptions in `lib/strings.mjs` were written by Claude, not a native speaker; read the first non-English video you open.
 - [session] First upload DONE 2026-11-27 (item 4), video `Fjo-TUF3EoU` (unlisted; API read-back: title, language en, madeForKids true, privacy unlisted). Not done: the custom thumbnail (`thumbnails.set` answered 403, cause not known: the channel is verified, `channels.list` read `longUploadsStatus: allowed` on 2026-11-27) and the playlist "Dino Reader stories in English". Rerun `upload.mjs` with item 8's re-render: it resumes from `uploaded.json`; the check is the read-back of the thumbnail and the playlist membership. Item 4 stays unticked until then.
