@@ -30,6 +30,7 @@
     <Compile Include="..\..\..\src\Shared\Sirous.Reading.Mobile.Shared\Images\CropRect.cs" Link="Mobile\CropRect.cs" />
     <Compile Include="..\..\..\src\Shared\Sirous.Reading.Mobile.Shared\VoicePackInstaller.cs" Link="Mobile\VoicePackInstaller.cs" />
     <Compile Include="..\..\..\src\Shared\Sirous.Reading.Mobile.Shared\VoiceCancelHold.cs" Link="Mobile\VoiceCancelHold.cs" />
+    <Compile Include="..\..\..\src\Shared\Sirous.Reading.Mobile.Shared\Usage\CappedBodyReader.cs" Link="Mobile\CappedBodyReader.cs" />
     <Compile Include="..\..\..\src\Shared\Sirous.Reading.Mobile.Shared\PackDownloadHost.cs" Link="Mobile\PackDownloadHost.cs" />
     <Compile Include="..\..\..\src\Shared\Sirous.Reading.Mobile.Shared\PackKeepAlivePolicy.cs" Link="Mobile\PackKeepAlivePolicy.cs" />
     <Compile Include="..\..\..\src\Shared\Sirous.Reading.Mobile.Shared\StalePartialPolicy.cs" Link="Mobile\StalePartialPolicy.cs" />

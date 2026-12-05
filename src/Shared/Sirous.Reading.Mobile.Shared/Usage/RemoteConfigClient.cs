@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using Sirous.Reading.Application.Reading;
 using Sirous.Reading.Application.Usage;
 
 namespace Sirous.Reading.Mobile.Shared.Usage;
@@ -28,7 +29,6 @@ public sealed class RemoteConfigClient<TConfig>(RemoteConfigOptions<TConfig> opt
 {
     private const string ConfigPath = "/api/app-config";
     private const int MaxBytes = 64 * 1024;
-    private const int BufferBytes = 4096;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
     // A redirect is never followed, so the app only ever talks to its own host.
@@ -282,23 +282,11 @@ public sealed class RemoteConfigClient<TConfig>(RemoteConfigOptions<TConfig> opt
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         timeout.CancelAfter(Timeout);
-        using HttpResponseMessage response = await Http.GetAsync(new Uri(new Uri(options.BaseAddress), ConfigPath), HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-        response.EnsureSuccessStatusCode();
-        await using Stream body = await response.Content.ReadAsStreamAsync(timeout.Token);
-        using var copy = new MemoryStream();
-        byte[] buffer = new byte[BufferBytes];
-        int read;
-        while ((read = await body.ReadAsync(buffer, timeout.Token)) > 0)
-        {
-            if (copy.Length + read > MaxBytes)
-            {
-                throw new IOException("The config is larger than allowed.");
-            }
-
-            copy.Write(buffer, 0, read);
-        }
-
-        return Encoding.UTF8.GetString(copy.GetBuffer(), 0, (int)copy.Length);
+        using var response = new GuardedResponse(await Http.GetAsync(new Uri(new Uri(options.BaseAddress), ConfigPath), HttpCompletionOption.ResponseHeadersRead, timeout.Token));
+        response.Message.EnsureSuccessStatusCode();
+        // Slice 472: through the guard, so an unread rest of the body closes off the UI thread with the response (Slice 400)
+        byte[] bytes = await CappedBodyReader.ReadAsync(response, Timeout, MaxBytes, timeout.Token);
+        return Encoding.UTF8.GetString(bytes);
     }
 
     private string? ReadCache()
