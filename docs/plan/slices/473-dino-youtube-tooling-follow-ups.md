@@ -4,9 +4,9 @@
 
 **Starts after:** Slice 498 (the new app icon everywhere, docs/plan/slices/498-dino-new-app-icon-everywhere.md).
 
-*Planned 2026-11-28 by plan-cleanup, not started.*
+*In progress (wave 2026-12-05), draft PR.*
 
-**Touches:** `tools/dino/promo/youtube/**`, `.github/workflows/` (one test step)
+**Touches:** `tools/dino/promo/youtube/**`, `.github/workflows/tools-selftests.yml` (one test step)
 
 Why: low follow-ups left over from Slice 435's reviews; not its own work.
 
