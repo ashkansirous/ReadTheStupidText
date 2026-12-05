@@ -439,11 +439,13 @@ public sealed class BookPurchases(IBookPurchases platform, IFallbackSink fallbac
         if (header is null && SonosProofRenewal.ProofIsDead(read.Reachable, hasInternet, read.Subscription))
         {
             Volatile.Write(ref _subscriptionProof, null); // Slice 439 (review 1, finding 8): a read that reached the store and found no entitled subscription (it lapsed) drops the proof, so the Link screen never sends a dead one
+            SonosLinkedProof.NoteCurrent(null); // Slice 466 item 11: a renew still queued for the dropped proof is skipped
         }
 
         if (header is not null)
         {
             Volatile.Write(ref _subscriptionProof, header);
+            SonosLinkedProof.NoteCurrent(header); // Slice 466 item 11: StartEndCheck runs inside _gate, so reads reach here in order; a renew queued for an older proof sees this newer one and is skipped
             _ = Task.Run(() => SonosLinkedProof.RenewObservedAsync(header)); // Slice 439: a linked Sonos home keeps the subscription proof the store gives now; nothing happens unless one is linked and it changed; a failure is traced, not lost
             long readNumber = subscription.Record?.ReadNumber ?? 0; // the device read this check belongs to: a later read makes its answer late
             _ = Task.Run(() => ApplyEndAsync(_end, header, readNumber));

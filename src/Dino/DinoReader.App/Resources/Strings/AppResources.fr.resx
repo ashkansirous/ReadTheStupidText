@@ -473,4 +473,5 @@
   <data name="SonosLink_Expired" xml:space="preserve"><value>Ce lien a expiré. Recommencez depuis l’appli Sonos.</value></data>
   <data name="SonosLink_Busy" xml:space="preserve"><value>La boutique de Dino est occupée en ce moment. Réessayez dans un instant.</value></data>
   <data name="SonosLink_TryAgain" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="SonosLink_FreeOnly" xml:space="preserve"><value>Connecté, mais seuls les livres gratuits seront lus sur Sonos. Dino n’a pas pu confirmer votre abonnement. Rouvrez Dino quand il apparaît comme actif et les livres payants suivront.</value></data>
 </root>

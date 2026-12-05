@@ -474,4 +474,5 @@
   <data name="SonosLink_Expired" xml:space="preserve"><value>Dieser Link ist abgelaufen. Starte noch einmal in der Sonos-App.</value></data>
   <data name="SonosLink_Busy" xml:space="preserve"><value>Der Dino-Store ist gerade ausgelastet. Versuche es in einem Moment erneut.</value></data>
   <data name="SonosLink_TryAgain" xml:space="preserve"><value>Erneut versuchen</value></data>
+  <data name="SonosLink_FreeOnly" xml:space="preserve"><value>Verbunden, aber auf Sonos laufen nur die kostenlosen Bücher. Dino konnte dein Abo nicht bestätigen. Öffne Dino erneut, sobald es als aktiv angezeigt wird, dann folgen die bezahlten Bücher.</value></data>
 </root>

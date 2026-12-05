@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 import { serveObject } from "./downloads.ts";
-import { handleSonos, isSonosPath } from "./sonos.ts";
+import { handleSonos, isSonosPath, withHttpHeader } from "./sonos.ts";
 import { STORY_LANGUAGES, callbackWithCode, currentWord, isSonosCallback, resetSubscriptionAnswers, storyLanguageTap, storyLanguageTitle } from "./sonos-link.ts";
 import { LABEL_LANGUAGES, SUBSCRIBE_MESSAGES } from "./sonos-labels.ts";
 import { parseSonosRequest } from "./sonos-soap.ts";
@@ -19,6 +19,7 @@ const HOME_2 = "Sonos_HOME_TWO_def456";
 const CALLBACK = "sonos://sonos.com/applink?state=STATE42";
 const PROOF = "ios:uk.sirous.dinoreader.sub.monthly:txn-100001";
 const PROOF_RENEWED = "ios:uk.sirous.dinoreader.sub.monthly:txn-100002";
+const PROOF_THIRD = "ios:uk.sirous.dinoreader.sub.monthly:txn-100003";
 const NOW = 1_800_000_000_000;
 
 function bookFiles(id, meta, listenLangs) {
@@ -584,7 +585,9 @@ test("an active subscription plays a paid book: no access word, canPlay, and get
 
 test("confirm says whether the proof was stored: true when kept, false with no proof, with the switch off, or on a database without the proof column (review 3, finding 1)", async () => {
   const w = world();
-  assert.equal((await w.api({ op: "confirm", code: await startLink(w), language: "en", proof: PROOF })).json.proofStored, true);
+  const kept = await w.api({ op: "confirm", code: await startLink(w), language: "en", proof: PROOF, claim: "c".repeat(32) });
+  assert.equal(kept.json.proofStored, true);
+  assert.equal(kept.json.claimStored, true, "with the claim column the claim is kept");
   assert.equal((await w.api({ op: "confirm", code: await startLink(w, HOME_2), language: "en" })).json.proofStored, false);
   w.sub.answer = { kind: "off" };
   assert.equal((await w.api({ op: "confirm", code: await startLink(w), language: "en", proof: PROOF })).json.proofStored, false);
@@ -748,21 +751,169 @@ test("a store error or rate limit keeps the home's last real answer for ten minu
   assert.equal((await w.get(PAID_MEDIA, { token: login.token, files: paidFiles() })).text, "spoken", "a real lapsed answer replaces the kept one at once");
 });
 
-test("the catalog token follows the last real answer; getLastUpdate itself never calls the store (C2, review 1 finding 10)", async () => {
+test("the catalog token never depends on a per-home answer: a browse, a lapse or a cold isolate leave it alone; getLastUpdate never asks the store about a proof (Slice 466 item 4)", async () => {
   const w = world();
   const { login } = await fullLink(w, { language: "en", proof: PROOF });
   const token = async () => between((await w.soap("getLastUpdate", "", { login, files: paidFiles() })).text, "catalog");
   const browseOnce = () => w.soap("getMetadata", SHELF_ALL, { login, files: paidFiles() });
-  const before = w.sub.asked.length;
-  const unknown = await token();
-  assert.equal(await token(), unknown);
-  assert.equal(w.sub.asked.length, before, "polling never reaches the store");
+  w.sub.asked.length = 0;
+  const first = await token();
+  assert.ok(w.sub.asked.every((asked) => asked.proof === ""), "polling reads only the paid-books switch, never a proof");
   await browseOnce();
-  const active = await token();
-  assert.notEqual(unknown, active, "a browse that saw the active subscription changes the token");
+  assert.equal(await token(), first, "a browse that saw the active subscription does not move the token");
+  resetSubscriptionAnswers(); // a cold isolate: no kept answers
+  assert.equal(await token(), first, "and neither does a cold isolate");
   w.sub.answer = status("expired");
   await browseOnce();
-  assert.equal(await token(), unknown, "and a lapsed answer changes it back");
+  assert.equal(await token(), first, "nor a lapsed answer");
+});
+
+test("the catalog token moves when the paid-books switch flips, with or without a proof (Slice 466 item 5)", async () => {
+  const w = world();
+  const { login } = await fullLink(w, { language: "en" });
+  const token = async () => between((await w.soap("getLastUpdate", "", { login, files: paidFiles() })).text, "catalog");
+  const on = await token();
+  w.sub.answer = { kind: "off" };
+  const off = await token();
+  assert.notEqual(on, off, "switching the paid books off unlocks them, so the poll token moves");
+  w.sub.answer = ACTIVE;
+  assert.equal(await token(), on, "and back on moves it back");
+});
+
+test("the media route accepts the token a refresh just replaced for an hour, browse never does (Slice 466 item 2)", async () => {
+  const w = world();
+  const { login } = await fullLink(w, { language: "en", proof: PROOF });
+  const refreshed = await w.soap("refreshAuthToken", "", { login });
+  const next = between(refreshed.text, "authToken");
+  assert.equal((await w.get(PAID_MEDIA, { token: login.token, files: paidFiles() })).text, "m4a", "a track queued before the refresh still plays");
+  assert.equal((await w.get(PAID_MEDIA, { token: next, files: paidFiles() })).text, "m4a");
+  assert.match((await browse(w, login)).text, /Client\.AuthTokenExpired/, "browse still needs the current token");
+  w.clock.now += 3_600_000 + 1;
+  assert.equal((await w.get(PAID_MEDIA, { token: login.token, files: paidFiles() })).status, 401, "after the hour the old token is refused");
+  assert.equal((await w.get(PAID_MEDIA, { token: next, files: paidFiles() })).text, "m4a");
+});
+
+test("a database without the previous-token columns still refreshes and plays with the current token (Slice 466 item 2)", async () => {
+  const w = world();
+  const { login } = await fullLink(w, { language: "en", proof: PROOF });
+  w.db.sqlite.exec("ALTER TABLE sonos_homes DROP COLUMN prev_token_hash");
+  w.db.sqlite.exec("ALTER TABLE sonos_homes DROP COLUMN prev_token_at");
+  const original = console.warn;
+  console.warn = () => {};
+  try {
+    const refreshed = await w.soap("refreshAuthToken", "", { login });
+    assert.equal(refreshed.status, 200);
+    assert.equal((await w.get(PAID_MEDIA, { token: between(refreshed.text, "authToken"), files: paidFiles() })).text, "m4a");
+  } finally {
+    console.warn = original;
+  }
+});
+
+test("a proof is attached to a home linked without one by its claim, with no old proof and no relink (Slice 466 item 1)", async () => {
+  const w = world();
+  const claim = "c".repeat(32);
+  const code = await startLink(w);
+  assert.equal((await w.api({ op: "confirm", code, language: "en", claim })).status, 200);
+  await w.soap("getDeviceAuthToken", `<ns:householdId>${HOME_1}</ns:householdId><ns:linkCode>${code}</ns:linkCode>`);
+  const [home] = rows(w.db, "sonos_homes");
+  assert.equal(home.proof, null);
+  assert.notEqual(home.claim_hash, null);
+  assert.ok(!JSON.stringify(rows(w.db, "sonos_homes")).includes(claim), "only the claim's hash is kept");
+  const wrong = await w.api({ op: "renew", claim: "d".repeat(32), newProof: PROOF });
+  assert.deepEqual([wrong.status, wrong.json.error], [404, "unknown_home"]);
+  const attached = await w.api({ op: "renew", claim, newProof: PROOF });
+  assert.deepEqual([attached.status, attached.json.renewed], [200, 1]);
+  assert.equal(rows(w.db, "sonos_homes")[0].proof, PROOF);
+  const swapped = await w.api({ op: "renew", claim, newProof: PROOF_RENEWED });
+  assert.equal(swapped.status, 200, "the claim also swaps a later proof");
+  assert.equal(rows(w.db, "sonos_homes")[0].proof, PROOF_RENEWED);
+});
+
+test("with the Slice 466 columns not added yet, link (proof kept, no claim), browse, refresh and media all still work (Slice 466 degrade)", async () => {
+  const w = world();
+  for (const column of ["claim_hash", "prev_token_hash", "prev_token_at"]) w.db.sqlite.exec(`ALTER TABLE sonos_homes DROP COLUMN ${column}`);
+  w.db.sqlite.exec("ALTER TABLE sonos_pending_links DROP COLUMN claim_hash");
+  const original = console.warn;
+  console.warn = () => {};
+  try {
+    const code = await startLink(w);
+    assert.equal((await w.api({ op: "confirm", code, language: "en", proof: PROOF, claim: "a".repeat(32) })).json.proofStored, true);
+    const noClaim = await w.api({ op: "confirm", code: await startLink(w, HOME_2), language: "en", proof: PROOF, claim: "b".repeat(32) });
+    assert.equal(noClaim.json.claimStored, false, "no claim column: the Worker kept no claim and says so");
+    const { text } = await w.soap("getDeviceAuthToken", `<ns:householdId>${HOME_1}</ns:householdId><ns:linkCode>${code}</ns:linkCode>`);
+    const login = { token: between(text, "authToken"), key: between(text, "privateKey"), householdId: HOME_1 };
+    assert.equal(rows(w.db, "sonos_homes")[0].proof, PROOF, "the proof is still kept");
+    assert.equal((await browse(w, login)).status, 200);
+    assert.equal((await w.get(PAID_MEDIA, { token: login.token, files: paidFiles() })).text, "m4a");
+    const refreshed = await w.soap("refreshAuthToken", "", { login });
+    assert.equal(refreshed.status, 200);
+    const renewed = await w.api({ op: "renew", claim: "a".repeat(32), newProof: PROOF_RENEWED });
+    assert.deepEqual([renewed.status, renewed.json.error], [503, "unavailable"], "a claim with no old proof and no claim column is retry-later, never 'unknown home'");
+    const byProof = await w.api({ op: "renew", claim: "a".repeat(32), oldProof: PROOF, newProof: PROOF_RENEWED });
+    assert.deepEqual([byProof.status, byProof.json.renewed], [200, 1], "with the old proof the renew falls back to it");
+  } finally {
+    console.warn = original;
+  }
+});
+
+test("a claim no home holds falls back to the old proof; a relink clears the previous token; a retried confirm keeps the first claim (review findings 2, 6, 7)", async () => {
+  const w = world();
+  const { login } = await fullLink(w, { language: "en", proof: PROOF });
+  const fallback = await w.api({ op: "renew", claim: "9".repeat(32), oldProof: PROOF, newProof: PROOF_RENEWED });
+  assert.deepEqual([fallback.status, fallback.json.renewed], [200, 1]);
+  const refreshed = await w.soap("refreshAuthToken", "", { login });
+  assert.equal(refreshed.status, 200);
+  const code = await startLink(w);
+  await w.api({ op: "confirm", code, language: "en", claim: "1".repeat(32) });
+  const second = await w.api({ op: "confirm", code, language: "en", claim: "2".repeat(32) });
+  assert.equal(second.status, 200);
+  await w.soap("getDeviceAuthToken", `<ns:householdId>${HOME_1}</ns:householdId><ns:linkCode>${code}</ns:linkCode>`);
+  assert.equal((await w.get(PAID_MEDIA, { token: login.token, files: paidFiles() })).status, 401, "the token from before the relink no longer plays");
+  assert.equal((await w.api({ op: "renew", claim: "2".repeat(32), newProof: PROOF })).status, 200, "check-2 #4: the claim the last confirm sent is the one stored");
+  assert.equal((await w.api({ op: "renew", claim: "1".repeat(32), newProof: PROOF })).status, 404);
+});
+
+test("a home gaining a subscription moves the catalog token once, and a renew leaves it (review finding 5)", async () => {
+  const w = world();
+  const claim = "f".repeat(32);
+  const code = await startLink(w);
+  await w.api({ op: "confirm", code, language: "en", claim });
+  const { text } = await w.soap("getDeviceAuthToken", `<ns:householdId>${HOME_1}</ns:householdId><ns:linkCode>${code}</ns:linkCode>`);
+  const login = { token: between(text, "authToken"), key: between(text, "privateKey"), householdId: HOME_1 };
+  const token = async () => between((await w.soap("getLastUpdate", "", { login, files: paidFiles() })).text, "catalog");
+  const before = await token();
+  assert.equal((await w.api({ op: "renew", claim, newProof: PROOF })).status, 200);
+  const after = await token();
+  assert.notEqual(after, before);
+  assert.equal((await w.api({ op: "renew", claim, newProof: PROOF_RENEWED })).status, 200);
+  assert.equal(await token(), after);
+});
+
+test("a claim cannot take a proof another home holds; a renew with neither claim nor old proof is a bad request (Slice 466 item 1)", async () => {
+  const w = world();
+  await fullLink(w, { household: HOME_1, language: "en", proof: PROOF });
+  const claim = "e".repeat(32);
+  const code = await startLink(w, HOME_2);
+  await w.api({ op: "confirm", code, language: "en", claim });
+  await w.soap("getDeviceAuthToken", `<ns:householdId>${HOME_2}</ns:householdId><ns:linkCode>${code}</ns:linkCode>`);
+  const taken = await w.api({ op: "renew", claim, newProof: PROOF });
+  assert.deepEqual([taken.status, taken.json.error], [409, "proof_taken"]);
+  assert.equal((await w.api({ op: "renew", newProof: PROOF })).status, 400);
+  assert.equal((await w.api({ op: "renew", claim: "not-hex", newProof: PROOF })).status, 400);
+});
+
+test("withHttpHeader refuses a body without the closing tag instead of dropping the header silently (Slice 466 item 9)", async () => {
+  const ok = await withHttpHeader(new Response("<getMediaURIResponse><getMediaURIResult>u</getMediaURIResult></getMediaURIResponse>"), "Authorization", "Bearer t");
+  assert.match(await ok.text(), /<httpHeaders><httpHeader><header>Authorization<\/header><value>Bearer t<\/value><\/httpHeader><\/httpHeaders><\/getMediaURIResponse>/);
+  const original = console.warn;
+  const warned = [];
+  console.warn = (line) => warned.push(String(line));
+  try {
+    await assert.rejects(() => withHttpHeader(new Response("<other/>"), "Authorization", "Bearer t"));
+  } finally {
+    console.warn = original;
+  }
+  assert.equal(warned.length, 1);
 });
 
 test("a subscribed home's paid books stay off its Free stories shelf (review 1, finding 11)", async () => {
@@ -823,12 +974,69 @@ test("renew refuses an unknown old proof without asking the store, a non-subscri
   await fullLink(w, { language: "en", proof: PROOF });
   const asked = w.sub.asked.length;
   assert.deepEqual(await w.api({ op: "renew", oldProof: "ios:uk.sirous.dinoreader.sub.yearly:nobody-has-this", newProof: PROOF_RENEWED }), { status: 404, json: { error: "unknown_home" } });
-  assert.equal(w.sub.asked.length, asked, "no home holds the old proof, so no store call is spent");
+  assert.equal(w.sub.asked.length, asked, "review high #1: a caller whose old proof no home ever swapped gets the 404 without a store call, so a gone home never answers 403/429/503");
+  w.sub.answer = status("expired");
+  assert.deepEqual((await w.api({ op: "renew", oldProof: "ios:uk.sirous.dinoreader.sub.yearly:nobody-has-this", newProof: PROOF_RENEWED })).status, 404, "an inactive new proof does not turn the unknown home into a 403");
+  w.sub.answer = ACTIVE;
   assert.equal(rows(w.db, "sonos_homes")[0].proof, PROOF);
   assert.equal((await w.api({ op: "renew", oldProof: PROOF, newProof: "ios:uk.sirous.dinoreader.book.big_paid:txn-5555555" })).json.error, "not_subscription");
   assert.equal((await w.api({ op: "renew", oldProof: PROOF })).status, 400);
   assert.deepEqual((await w.api({ op: "renew", oldProof: PROOF, newProof: PROOF })).json, { renewed: 1 });
   assert.equal(rows(w.db, "sonos_homes")[0].proof, PROOF);
+});
+
+test("renew is idempotent: a retry, or a stale old proof, once the new proof is held answers 200 renewed 0, and only a home holding neither is unknown (check-1 #4)", async () => {
+  const w = world();
+  await fullLink(w, { language: "en", proof: PROOF });
+  assert.deepEqual((await w.api({ op: "renew", oldProof: PROOF, newProof: PROOF_RENEWED })).json, { renewed: 1 });
+  const retry = await w.api({ op: "renew", oldProof: PROOF, newProof: PROOF_RENEWED });
+  assert.deepEqual([retry.status, retry.json], [200, { renewed: 0 }]);
+  assert.equal(rows(w.db, "sonos_homes")[0].proof, PROOF_RENEWED);
+  const neither = await w.api({ op: "renew", oldProof: "ios:uk.sirous.dinoreader.sub.yearly:nobody-has-this", newProof: "ios:uk.sirous.dinoreader.sub.yearly:nobody-has-that" });
+  assert.deepEqual([neither.status, neither.json.error], [404, "unknown_home"]);
+});
+
+test("'already renewed' needs both proofs: a guessed old proof, another pairing or a different home never matches (check-2 #1, R1)", async () => {
+  const w = world();
+  await fullLink(w, { household: HOME_1, language: "en", proof: PROOF });
+  await w.api({ op: "renew", oldProof: PROOF, newProof: PROOF_RENEWED });
+  const guessed = await w.api({ op: "renew", oldProof: "ios:uk.sirous.dinoreader.sub.yearly:guessed-old-proof", newProof: PROOF_RENEWED });
+  assert.deepEqual([guessed.status, guessed.json.error], [404, "unknown_home"], "an old proof the caller does not hold gets the same 404 as an unknown home");
+  assert.equal((await w.api({ op: "renew", oldProof: PROOF, newProof: PROOF_RENEWED })).json.renewed, 0, "both proofs known: done");
+  await fullLink(w, { household: HOME_2, language: "en", proof: PROOF_THIRD });
+  const other = await w.api({ op: "renew", oldProof: PROOF, newProof: PROOF_THIRD });
+  assert.deepEqual([other.status, other.json.error], [404, "unknown_home"], "another home holding the new proof, which never replaced the old one, never matches");
+  assert.equal(rows(w.db, "sonos_homes").find((row) => row.proof === PROOF_THIRD).prev_proof_hash, null);
+});
+
+test("'already renewed' is throttled and switched like any renew: the store limit and the paid-books switch answer first (check-2 #1 and #2, R1 and R2)", async () => {
+  const w = world();
+  await fullLink(w, { language: "en", proof: PROOF });
+  await w.api({ op: "renew", oldProof: PROOF, newProof: PROOF_RENEWED });
+  w.sub.answer = { kind: "rate-limited" };
+  const limited = await w.api({ op: "renew", oldProof: PROOF, newProof: PROOF_RENEWED });
+  assert.deepEqual([limited.status, limited.json.error], [429, "rate_limited"]);
+  w.sub.answer = { kind: "off" };
+  const off = await w.api({ op: "renew", oldProof: PROOF, newProof: PROOF_RENEWED });
+  assert.deepEqual([off.status, off.json], [200, { renewed: 0, status: "paid_books_off" }], "the switch is answered before any 'already renewed'");
+});
+
+test("a database without prev_proof_hash still swaps; a repeated renew then answers unknown_home; a relink clears the column (check-2 #1, R1)", async () => {
+  const w = world();
+  await fullLink(w, { language: "en", proof: PROOF });
+  await w.api({ op: "renew", oldProof: PROOF, newProof: PROOF_RENEWED });
+  assert.notEqual(rows(w.db, "sonos_homes")[0].prev_proof_hash, null);
+  await fullLink(w, { language: "en", proof: PROOF_RENEWED });
+  assert.equal(rows(w.db, "sonos_homes")[0].prev_proof_hash, null, "a relink clears the recorded previous proof");
+  w.db.sqlite.exec("ALTER TABLE sonos_homes DROP COLUMN prev_proof_hash");
+  const original = console.warn;
+  console.warn = () => {};
+  try {
+    assert.deepEqual((await w.api({ op: "renew", oldProof: PROOF_RENEWED, newProof: PROOF_THIRD })).json, { renewed: 1 });
+    assert.equal((await w.api({ op: "renew", oldProof: PROOF_RENEWED, newProof: PROOF_THIRD })).status, 404);
+  } finally {
+    console.warn = original;
+  }
 });
 
 test("renew never deletes another home: a new proof another home already holds is refused and both homes stay (review 1, finding 1)", async () => {

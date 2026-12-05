@@ -15,9 +15,18 @@ CREATE TABLE IF NOT EXISTS sonos_homes (
   key_hash       TEXT NOT NULL,
   proof_hash     TEXT,
   proof          TEXT,
+  claim_hash     TEXT,
+  prev_token_hash TEXT,
+  prev_token_at  INTEGER,
+  prev_proof_hash TEXT,
   created_at     INTEGER NOT NULL,
   last_seen      INTEGER NOT NULL
 ) WITHOUT ROWID;
+
+-- Slice 466: `claim_hash` is SHA-256 of a random claim the Dino app made at the link (the app keeps the claim in SecureStorage); it lets the app attach a subscription proof to a home that was linked without one,
+-- with no old proof to find it by. `prev_token_hash` and `prev_token_at` (epoch ms) are the auth token a refresh just replaced: the media route still accepts it for one hour, so a track queued before a refresh plays.
+-- `prev_proof_hash` is SHA-256 of the subscription proof a renew just replaced: a repeated renew (oldProof, newProof) is answered "already renewed" only when the home holding newProof recorded oldProof here, so the answer needs both proofs.
+-- Existing databases get the columns by hand (docs/DEPLOYING.md, "Slice 466 columns").
 
 -- One subscription links one home: a new home with the same proof replaces the old (Slice 415 decision 5).
 CREATE INDEX IF NOT EXISTS sonos_homes_proof ON sonos_homes (proof_hash);
@@ -34,5 +43,6 @@ CREATE TABLE IF NOT EXISTS sonos_pending_links (
   story_language TEXT,
   proof_hash     TEXT,
   proof          TEXT,
+  claim_hash     TEXT,
   expires_at     INTEGER NOT NULL
 ) WITHOUT ROWID;

@@ -42,6 +42,8 @@
     <Compile Include="..\..\..\src\Dino\DinoReader.App\Purchases\PurchaseLagRetry.cs" Link="Linked\PurchaseLagRetry.cs" />
     <!-- Slice 439 C4: when a linked Sonos home's subscription proof must be swapped at the Worker; plain .NET, tested on the real file. -->
     <Compile Include="..\..\..\src\Dino\DinoReader.App\Purchases\SonosProofRenewal.cs" Link="Linked\SonosProofRenewal.cs" />
+    <!-- Slice 466 item 3: the one-time move of the proof from Preferences to the secret store; plain .NET, tested on the real file. -->
+    <Compile Include="..\..\..\src\Dino\DinoReader.App\Purchases\SonosProofVault.cs" Link="Linked\SonosProofVault.cs" />
     <Compile Include="..\..\..\src\Dino\DinoReader.App\DownloadCancelSlot.cs" Link="Linked\DownloadCancelSlot.cs" />
     <!-- The pure rules of the Debug-only forced book update (Slice 225 item 16). -->
     <Compile Include="..\..\..\src\Dino\DinoReader.App\ForcedUpdateRules.cs" Link="Linked\ForcedUpdateRules.cs" />

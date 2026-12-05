@@ -473,4 +473,5 @@
   <data name="SonosLink_Expired" xml:space="preserve"><value>このリンクは期限切れです。Sonosアプリからやり直してください。</value></data>
   <data name="SonosLink_Busy" xml:space="preserve"><value>Dinoのストアは今、混み合っています。少し待ってからもう一度お試しください。</value></data>
   <data name="SonosLink_TryAgain" xml:space="preserve"><value>もう一度試す</value></data>
+  <data name="SonosLink_FreeOnly" xml:space="preserve"><value>接続しましたが、Sonosで再生できるのは無料の本だけです。Dinoはサブスクリプションを確認できませんでした。有効と表示されたらDinoをもう一度開くと、有料の本も再生できるようになります。</value></data>
 </root>

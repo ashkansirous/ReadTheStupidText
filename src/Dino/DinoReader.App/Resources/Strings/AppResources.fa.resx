@@ -473,4 +473,5 @@
   <data name="SonosLink_Expired" xml:space="preserve"><value>این پیوند منقضی شده است. دوباره از برنامه‌ی Sonos شروع کنید.</value></data>
   <data name="SonosLink_Busy" xml:space="preserve"><value>فروشگاه Dino اکنون مشغول است. چند لحظه دیگر دوباره تلاش کنید.</value></data>
   <data name="SonosLink_TryAgain" xml:space="preserve"><value>تلاش دوباره</value></data>
+  <data name="SonosLink_FreeOnly" xml:space="preserve"><value>وصل شد، اما در Sonos فقط کتاب‌های رایگان پخش می‌شود. دینو نتوانست اشتراک شما را تأیید کند. وقتی اشتراک فعال نشان داده شد، دینو را دوباره باز کنید تا کتاب‌های پولی هم اضافه شوند.</value></data>
 </root>

@@ -176,6 +176,15 @@ public class StoreKit2AnswersTests
     }
 
     [Fact]
+    public void NothingOwnedAtAll_IsANonNullUnknown_NeverNull_Slice466Item10()
+    {
+        SubscriptionStatus? status = Read(string.Empty).Subscription(Now); // iOS passes this straight to PurchaseSnapshot.Subscription, as Android passes SubscriptionStatus.None
+        Assert.NotNull(status);
+        Assert.Equal(SubscriptionState.Unknown, status.State);
+        Assert.False(SubscriptionAccess.IsEntitled(status.State));
+    }
+
+    [Fact]
     public void ALapsedPlan_SeenOnlyAsTheLatestTransaction_IsExpired()
     {
         SubscriptionStatus status = Read(string.Empty, Tx(SubscriptionProducts.Monthly, NowMs - 40 * Day, NowMs - 10 * Day)).Subscription(Now);

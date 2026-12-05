@@ -472,4 +472,5 @@
   <data name="SonosLink_Expired" xml:space="preserve"><value>Linket er udløbet. Start forfra fra Sonos-appen.</value></data>
   <data name="SonosLink_Busy" xml:space="preserve"><value>Dinos butik har travlt lige nu. Prøv igen om lidt.</value></data>
   <data name="SonosLink_TryAgain" xml:space="preserve"><value>Prøv igen</value></data>
+  <data name="SonosLink_FreeOnly" xml:space="preserve"><value>Forbundet, men kun de gratis bøger afspilles på Sonos. Dino kunne ikke bekræfte dit abonnement. Åbn Dino igen, når det vises som aktivt, så følger de betalte bøger med.</value></data>
 </root>

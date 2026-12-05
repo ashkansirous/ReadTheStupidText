@@ -16,7 +16,7 @@ import type { ShelfTarget } from "./sonos-shelves.ts";
 import { SEARCH_ID, isSearchCategory, searchCategories, searchTracks } from "./sonos-search.ts";
 import type { CategoryRow, SearchHit } from "./sonos-search.ts";
 import type { ServedFile } from "./downloads.ts";
-import { STORY_LANGUAGES, answerLinkAction, currentWord, guarded, handleLinkApi, homeForToken, homeKeyOf, isJsonRequest, isLinkAction, languageNameFor, requireHome, saveStoryLanguage, storyLanguageTap, storyLanguageTitle, subscriptionActive, subscriptionForPlayback, subscriptionKnown } from "./sonos-link.ts";
+import { STORY_LANGUAGES, answerLinkAction, currentWord, guarded, handleLinkApi, homeForToken, homeKeyOf, isJsonRequest, isLinkAction, languageNameFor, paidBooksOff, requireHome, saveStoryLanguage, storyLanguageTap, storyLanguageTitle, subscriptionActive, subscriptionForPlayback } from "./sonos-link.ts";
 import type { Home, SonosLinks } from "./sonos-link.ts";
 import { SPEAKER_PLATFORM_SONOS, recordSpeakerFault } from "./speaker-usage.ts";
 import type { SpeakerUsage } from "./speaker-usage.ts";
@@ -68,6 +68,7 @@ const MEDIA_COLLECTION = "mediaCollection";
 // Slice 438: a linked home's folder ids carry the story language and the phone's language (`lang:fa-en/bedtime`), because a speaker sends no Accept-Language;
 // `pick:<label>` is the story-language picker and `setlang:<code>:<label>` saves the choice (a browse of it answers with the new root).
 const LABEL_JOIN = "-";
+const POLL_SUBSCRIBED_BIT = "subscribed"; // part of the catalogue poll token of a home that holds a proof
 const PICK_PREFIX = "pick:";
 const SET_PREFIX = "setlang:";
 const FALLBACK_LABEL = "en";
@@ -573,7 +574,7 @@ async function mediaHome(request: Request, links: SonosLinks | undefined): Promi
   const token = bearerOf(request);
   if (links?.db === undefined || token === null) return null;
   const db = links.db;
-  return guarded(() => homeForToken(db, token));
+  return guarded(() => homeForToken(db, token, (links.now ?? Date.now)()));
 }
 
 // Slice 439 (review 1, finding 2): the media route. 401 for a token that is not a linked home's, 404 for a book that is not paid, the story for an active (or grace) subscription, else the subscribe message.
@@ -601,11 +602,19 @@ async function answerMedia(request: Request, world: MediaWorld, wanted: { readon
   }
 }
 
+const HEADER_MISSING_LOG = "[sonos] getMediaURI httpHeaders not added";
+
 /** The response with one `httpHeaders` entry added after the result (resultResponse has no place for it). */
-async function withHttpHeader(response: Response, name: string, value: string): Promise<Response> {
+export async function withHttpHeader(response: Response, name: string, value: string): Promise<Response> {
   const entry = `<${HTTP_HEADERS_TAG}><httpHeader>${tag("header", name)}${tag("value", value)}</httpHeader></${HTTP_HEADERS_TAG}>`;
   const closing = `</${SonosAction.GetMediaURI}Response>`;
-  const text = (await response.text()).replace(closing, `${entry}${closing}`);
+  const original = await response.text();
+  // Slice 466: a body without the closing tag would go out with no header (the speaker then gets 401 on every paid book, silently): refuse it, as a service-unavailable fault, with one log line.
+  if (!original.includes(closing)) {
+    console.warn(`${HEADER_MISSING_LOG} tag=${closing}`);
+    throw new SoapFault(FaultCode.Unavailable, FaultMessage.Unavailable);
+  }
+  const text = original.replace(closing, `${entry}${closing}`);
   return new Response(text, { status: response.status, headers: response.headers });
 }
 
@@ -648,7 +657,9 @@ async function serveSubscribeForMedia(request: Request, env: { DOWNLOADS?: R2Buc
 function getLastUpdate(browse: Browse): Response {
   // Slice 438: a linked home's saved language is part of the token, so its root is fetched again after the language changes (the catalogue itself is unchanged).
   const token = catalogToken(browse.tracks, browse.origin);
-  const inner = [tag("catalog", browse.home === null ? token : `${token}${LABEL_JOIN}${browse.home.storyLanguage}`), tag("favorites", NO_FAVORITES), tag("pollInterval", POLL_SECONDS)].join("");
+  // Review finding 5: a home gaining a subscription (a proof attached by claim or link) moves the token once, so Sonos fetches the unlocked catalogue; a renew keeps the bit; a lapse does not clear it (the proof stays on the row, and the media route answers the subscribe message for an inactive one), only an unlink or a link without a proof does. Read from the home row, never from the store.
+  const proofBit = browse.home?.proof ? `${LABEL_JOIN}${POLL_SUBSCRIBED_BIT}` : "";
+  const inner = [tag("catalog", browse.home === null ? token : `${token}${LABEL_JOIN}${browse.home.storyLanguage}${proofBit}`), tag("favorites", NO_FAVORITES), tag("pollInterval", POLL_SECONDS)].join("");
   return resultResponse(SonosAction.GetLastUpdate, inner);
 }
 
@@ -711,11 +722,11 @@ function unlockPaid(tracks: readonly Track[], subscribed: boolean, linked: boole
 
 /**
  * Whether the home's subscription is active, as the call needs it. Only the calls that show a book's state ask the store (its answer is cached by the subscription source, and a store error keeps the last answer):
- * getMediaURI needs none (the media route asks at play time) and the poll for a changed catalogue (getLastUpdate) only reads the last answer, so a poll never reaches the store (review 1, finding 10).
+ * getMediaURI needs none (the media route asks at play time) and the poll for a changed catalogue (getLastUpdate) reads only the paid-books switch, so a poll never reaches the store (review 1, finding 10; Slice 466).
  */
 async function isSubscribed(action: string, home: Home | null, links: SonosLinks | undefined): Promise<boolean> {
   if (home === null || links === undefined || action === SonosAction.GetMediaURI) return false;
-  return action === SonosAction.GetLastUpdate ? subscriptionKnown(home, links) : subscriptionActive(home, links, homeKeyOf(home));
+  return action === SonosAction.GetLastUpdate ? paidBooksOff(links, homeKeyOf(home)) : subscriptionActive(home, links, homeKeyOf(home)); // Slice 466: the poll token is the catalogue, the language and the switch, never a per-home answer
 }
 
 async function respond(request: Request, env: { DOWNLOADS?: R2Bucket }, pathPrefix: string, serve: ObjectServer, usage: SpeakerUsage | undefined, catalogue: CatalogueRuntime | undefined, links: SonosLinks | undefined): Promise<Response> {
