@@ -1,7 +1,7 @@
 ### Slice 478 — CI uploads to Play's internal track never cancel a submission in review
 **Product:** Shared
 
-*Built 2026-12-05 (wave 2026-12-05), not merged; fast tests and actionlint green, not yet run against Play with a review in flight. The planning PR #1471 merged 2026-11-28.*
+*Built 2026-12-05 (wave 2026-12-05), merged as PR #1540 (57f440a29, 2026-12-05), merged, not yet released; fast tests and actionlint green, not yet run against Play with a review in flight. The planning PR #1471 merged 2026-11-28.*
 
 **Touches:** `.github/workflows/release-dino.yml` (Play step, about line 334), `.github/workflows/release-rtst.yml` (Play step, about line 336), `.github/CLAUDE.md`, a new `.github/scripts/play-upload.mjs` + test only if the action cannot do it
 
@@ -48,7 +48,7 @@ review read: reviews/s478-check.md findings 2/2 "only HTTP 400 with the reason c
 - Skipped #3 (`reviews/s478-medium.md`): "findAab takes the first .aab and ignores the glob's file part." - the workflows pass one aab at play/*.aab.
 - Skipped #4 (`reviews/s478-high.md`): "The in-review skip shows only as a `::notice` and a step-summary line; the job and release stay green and nothing retries." - the slice Decisions fix the notice wording.
 
-#### For CLAUDE.md
+#### For CLAUDE.md (lifted 2026-12-05)
 
 - Play uploads in `release-rtst.yml` and `release-dino.yml` go through `.github/scripts/play-upload.mjs`, which commits with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`; never put back an upload step whose commit uses the default `CANCEL_IN_REVIEW_AND_SUBMIT`. With a submission in review it deletes the edit, writes "Play internal upload skipped: a submission is in review." and passes; nothing retries, so re-run `play-submit` after the review ends. (Slice 478: docs/plan/slices/478-play-ci-never-cancels-review.md)
 

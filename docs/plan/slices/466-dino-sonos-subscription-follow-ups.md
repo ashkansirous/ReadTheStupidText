@@ -3,7 +3,7 @@
 
 *Planned 2026-11-27 in the docs index pass, from [Slice 439](439-dino-sonos-owned-books.md)'s *Low follow-ups* list and its *From review* follow-ups.*
 
-*Built 2026-12-05, not merged. Suite green (`reviews/s466-suite.md`: DinoReader.Tests 5320, Shared.Tests 1786, worker 674, typecheck). Not yet verified on a device (see below); the app and the Worker deploy together.*
+*Built 2026-12-05, merged as PR #1437 (4565cc1b1, 2026-12-05), merged, not yet released. Suite green (`reviews/s466-suite.md`: DinoReader.Tests 5320, Shared.Tests 1786, worker 674, typecheck). Not yet verified on a device (see below); the app and the Worker deploy together.*
 
 **Depends on:** Slice 439 (merged as PR #1421). Its C3 clips are not part of this slice.
 
