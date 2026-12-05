@@ -1042,6 +1042,61 @@ Also read these files the selection imports:
 Implement: the selected files
 ```
 
+## New books takeover — `2026-11-28-new-books/project/` ("Dino Reader 2026-11-28 New Books Banner")
+
+- **Source:** claude.ai Design canvas <https://claude.ai/artifact/ENmccZt7apABFALnDMyZoG>, version 1795872318-4545.
+- **Copied:** 2026-11-28, verbatim by the main thread (`Artifact read` of each `project/` file, saved straight to this
+  folder). `support.js` only renders the canvas and is not copied; open the files in a text editor.
+- **Covers:** Slice 470 (`docs/plan/slices/470-dino-new-books-banner.md`, its Design section) and the tap target of Slice 471.
+- **The mock trumps the plan** (owner, 2026-11-28): it overrides the earlier banner decisions in Slice 470.
+- **Covers in the mock are stand-ins** (`/_blob/...` uploads of the starter covers); they are not copied. The app shows the real
+  store covers from the catalog.
+- `canvas.json` is the index: frame titles and the two notes ("How it behaves", "The takeover is one component").
+
+| # | Board (file) | Feeds |
+|---|---|---|
+| — | `canvas.json` note `rules`: how it behaves (trigger, once per batch, lock rules, push tap) | 470 Decisions, 471 |
+| NB1 | `Main.dc.html`: 1 new book, one big cover | 470 takeover page |
+| NB2 | `Books2.dc.html`: 2 books side by side | 470 takeover page |
+| NB3 | `Books3.dc.html`: 3 books, two on top, one centred | 470 takeover page |
+| NB4 | `Books4.dc.html`: 4 books, two by two | 470 takeover page |
+| NB5 | `Books5.dc.html`: 5 books, three on top, two below | 470 takeover page |
+| NB6+ | `Books6.dc.html`: more than 5 (7): 4 covers + "+N more" tile | 470 takeover page |
+| NB7 | `StoreNew.dc.html`: the Store with the "Just arrived" group on top | 470 Store group |
+| Component | `Shelf.dc.html`: the takeover itself (all sizes, colours, words; `count` prop) | every NB board |
+
+Refresh: `Artifact read` each `project/` file again with `out_dir` set to this folder, then re-run `design-to-plan`.
+
+## Music, non-stop reading and recording — `2026-11-29-music-nonstop-recording/project/` ("Dino Reader 2026-11-29 Music, Non-stop Reading and Recording")
+
+- **Source:** claude.ai Design canvas <https://claude.ai/artifact/NdMhiydpWuewGWXeTX7ueh>, version 1795979438-9075.
+- **Copied:** 2026-11-29, verbatim by the main thread (`Artifact read` of each `project/` file, saved straight to this
+  folder). `support.js` only renders the canvas and is not copied; open the files in a text editor.
+- **Covers:** Slices 481, 484, 486, 487 and 488 (each slice's `## Design` section). Slices 482 and 485 have no screen
+  (canvas note `noscreen`); 483's listening page is made by the `voice-pick` agent.
+- **The mock trumps the plan** (owner, 2026-11-29). The canvas comment threads (2026-11-29) hold owner decisions made after
+  the first drawing; the boards already show them: per-track tick boxes (MU2), "Repeat the same" turns the list into a
+  single "Track to repeat" choice (MU2), no Done on the ending step (RC3), and onboarding shows only the music switch plus
+  a non-stop info card, not a choice (ON1). The canvas note `onb` ("the two options ... What is picked here") predates
+  that change and is superseded by ON1's caption.
+- **Pictures in the mock are stand-ins** (`/_blob/...` uploads of starter-book pages and the cover); not copied. Track
+  names in MU2 are placeholders until Slice 483's picks.
+
+| # | Board (file) | Feeds |
+|---|---|---|
+| — | `canvas.json` note `rec`: record buttons per state (Skip + Record / Record again + Next / Stop only) | 481, 486 |
+| — | `canvas.json` note `noscreen`: 482 and 485 are sound-only, 483 is the voice-pick page | 482, 483, 485 |
+| RC1 | `Main.dc.html`: recording, only Stop shows (Back, Done, Skip, Next hidden, spaces kept) | 481 |
+| RC2 | `RecordTitle.dc.html`: the book's name step before page 1, not recorded: Skip + Record | 486 |
+| RC3 | `RecordEnding.dc.html`: the ending step, recorded: "Recorded · m:ss" tag, Record again + Finish, no Done | 486 |
+| MU1 | `Settings.dc.html`: Settings with a "Listening" group (Background music, Non-stop reading) | 484, 487 |
+| MU2 | `Music.dc.html`: Background music page (switch, loudness, when a track ends, playlist / track to repeat) | 484 |
+| MU3 | `NonStop.dc.html`: Non-stop reading page (Off / Same book again / Next book on the shelf, wait 1-5 s) | 487 |
+| MU4 | `Wait.dc.html`: back cover while waiting for the next book (next-book card, countdown, music line) | 487 |
+| ON1 | `Onboarding.dc.html`: onboarding Listen with the music switch and the non-stop info card | 488 |
+
+Refresh: `Artifact read` each `project/` file again with `out_dir` set to this folder, then update the slices' Design sections.
+
 ## 2026-11-13 mocks (Slices 362, 363, 359, 357, 358, 360)
 
 Two mocks from 2026-11-13: onboarding redone as one guided path of six steps, and the screens for states that had no
@@ -1167,3 +1222,17 @@ script, regenerate the tables.
 | RR2 | Restored | 396 |
 | RR3 | Nothing found, and Redeem a code | 396 |
 | RR4 | "Bought it already?" | 396 |
+
+## Batch 51 mock — `Dino Reader Batch 51 Rate Dino.dc.html`
+
+- **Source:** claude.ai canvas "Dino Reader Slice 503 Rate Us" <https://claude.ai/artifact/868p7wH1ogqFDwtaLdQQ61>, file `project/Main.dc.html`.
+- **Copied:** 2026-12-04, read with the Artifact tool and copied byte for byte; only the `/_blob/` image links were pointed at the repo copies (`icons/ios/AppIcon-1024-light.png` and six covers under `assets/`).
+- **Covers:** Slice 503 (rate-us reminder for parents).
+- **User's prompt:** "here is the desing. update the plan. do not implement it now."
+
+| Frame | Screen | Line |
+|---|---|---|
+| 205 | Rate Dino Android | 31 |
+| 206 | Rate Dino iPhone | 58 |
+| 207 | Rate Dino dark | 85 |
+| 208 | Rate Dino Windows | 112 |

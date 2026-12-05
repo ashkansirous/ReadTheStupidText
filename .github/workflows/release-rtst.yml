@@ -13,7 +13,8 @@ name: release-rtst
 # changed both products starts both of them.
 #
 # Push `paths`: everything except what only Dino Reader reads (its app, Core, tests, book builder, GitVersion.dino.yml,
-# its workflows and scripts) and the store books (Slice 265: a book folder only ever runs `dino-store.yml`). A shared code
+# its workflows and scripts), the store books (Slice 265: a book folder only ever runs `dino-store.yml`) and `.claude/**`
+# (agent and skill config, read by no build target). A shared code
 # path (the engine, global.json, ...) is in both products' filters, so it starts both. ship-targets.test.mjs checks the
 # two filters against ship-targets.mjs (a Dino-only file starts no RTST run, an RTST-only file no Dino run).
 #
@@ -55,6 +56,12 @@ on:
       - '!src/Dino/DinoReader.Core/**'
       - '!tests/Dino/DinoReader.Tests/**'
       - '!tools/dino/DinoReader.BookBuilder/**'
+      - '!src/Dino/Branding/**'
+      - '!tools/dino/icon/**'
+      - '!site/dino/icon.png'
+      - '!tools/dino/promo/store/assets/images/dino-icon.png'
+      - '!tools/dino/promo/linkedin/*/assets/images/dino-icon.png'
+      - '!docs/store-listings/screenshots/dino/play-feature-graphic.png'
       - '!tools/dino/upload-store-story.ps1'
       - '!GitVersion.dino.yml'
       - '!src/Shared/Sirous.Reading.Mobile.Shared/Platforms/Windows/**'
@@ -69,6 +76,8 @@ on:
       - '!.maestro/*/store-shot-ios-*.yaml'
       - '!.github/scripts/publish-store-books.mjs'
       - '!.github/scripts/r2-wrangler.mjs'
+      # Agent and skill config under .claude/ is read by no build target, so a .claude-only merge cuts no release.
+      - '!.claude/**'
   workflow_dispatch:
     inputs:
       force_all:
@@ -326,6 +335,12 @@ jobs:
     env:
       CAN_PUBLISH: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 != '' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
+      - name: Checkout (scripts only)
+        if: ${{ env.CAN_PUBLISH == 'true' }}
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+
       - name: Download the .aab from the release
         if: ${{ env.CAN_PUBLISH == 'true' }}
         env:
@@ -333,15 +348,19 @@ jobs:
           VERSION: ${{ needs.shared.outputs.version }}
         run: gh release download "rtst-v${VERSION}" --repo "${{ github.repository }}" --pattern "ReadTheStupidText-${VERSION}.aab" --dir play
 
-      - name: Publish to Play Store (internal testing)
+      - name: Set up Node
         if: ${{ env.CAN_PUBLISH == 'true' }}
-        uses: r0adkll/upload-google-play@v1.1.5
+        uses: actions/setup-node@v7
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: uk.sirous.readthestupidtext
-          releaseFiles: play/*.aab
-          tracks: internal
-          status: completed
+          node-version: 26
+
+      # Slice 478: r0adkll/upload-google-play (v1.1.5, the newest) has no changesInReviewBehavior input, so its commit
+      # cancels a submission in review. play-upload.mjs commits with ERROR_IF_IN_REVIEW and skips with a notice instead.
+      - name: Publish to Play Store (internal testing, never cancels a review)
+        if: ${{ env.CAN_PUBLISH == 'true' }}
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node .github/scripts/play-upload.mjs uk.sirous.readthestupidtext "play/*.aab"
 
   # TestFlight upload (Decision 70) — only when iOS was rebuilt AND signed. The
   # .ipa comes from the published release, so a build for a release that never

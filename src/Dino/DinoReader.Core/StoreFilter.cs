@@ -1,12 +1,11 @@
 namespace DinoReader.Core;
 
-/// <summary>The store's age chips (Slice 112, Decision 116): Google Play's bands, plus "All ages" for no filter.</summary>
+/// <summary>The store's age chips (Slice 112, Decision 116): the "1–5" and "6–9" shelves (Slice 504), plus "All ages" for no filter.</summary>
 public enum StoreAgeBand
 {
     All,
     UpTo5,
-    From6To8,
-    From9To12,
+    From6To9,
 }
 
 /// <summary>The result of <see cref="StoreFilter.Resolve"/>: the band and author in force, the bands that have a story, whether the chips show, and the authors the picker offers.</summary>
@@ -23,9 +22,7 @@ public static class StoreFilter
 {
     private const int UpTo5Max = 5;
     private const int From6Min = 6;
-    private const int From6Max = 8;
-    private const int From9Min = 9;
-    private const int From9Max = int.MaxValue; // the mock's "9–12" chip is open-ended, so 13+ stories still show under it
+    private const int From6Max = int.MaxValue; // the "6–9" chip is open-ended upward (Slice 504), so a story for older children still shows under it
 
     /// <summary>The items in the band and by the author, in list order. <see cref="StoreAgeBand.All"/> and a null author each filter nothing.</summary>
     public static IReadOnlyList<StoreItem> Apply(IEnumerable<StoreItem> items, StoreAgeBand band, string? author) => Apply(items, i => i, band, author);
@@ -37,7 +34,7 @@ public static class StoreFilter
     /// <summary>Authors are the same when they differ only in letter case.</summary>
     public static bool SameAuthor(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>True when the item's range overlaps the band ("9–12" is open-ended upward); an item with no range shows under every band.</summary>
+    /// <summary>True when the item's range overlaps the band ("6–9" is open-ended upward); an item with no range shows under every band.</summary>
     public static bool InBand(StoreItem item, StoreAgeBand band)
     {
         if (band == StoreAgeBand.All || item.AgeMin is not { } min || item.AgeMax is not { } max)
@@ -78,8 +75,7 @@ public static class StoreFilter
     private static (int Min, int Max) Range(StoreAgeBand band) => band switch
     {
         StoreAgeBand.UpTo5 => (0, UpTo5Max),
-        StoreAgeBand.From6To8 => (From6Min, From6Max),
-        StoreAgeBand.From9To12 => (From9Min, From9Max),
+        StoreAgeBand.From6To9 => (From6Min, From6Max),
         _ => throw new ArgumentOutOfRangeException(nameof(band)),
     };
 }

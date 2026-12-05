@@ -65,9 +65,8 @@
   <data name="Store_GetStory" xml:space="preserve"><value>تنزيل {0}</value></data>
   <!-- Slice 112: store age and author filters -->
   <data name="Store_AllAges" xml:space="preserve"><value>كل الأعمار</value></data>
-  <data name="Store_AgeUpTo5" xml:space="preserve"><value>٥ وأقل</value></data>
-  <data name="Store_Age6To8" xml:space="preserve"><value>٦–٨</value></data>
-  <data name="Store_Age9To12" xml:space="preserve"><value>٩–١٢</value></data>
+  <data name="Store_AgeUpTo5" xml:space="preserve"><value>١–٥</value></data>
+  <data name="Store_Age6To8" xml:space="preserve"><value>٦–٩</value></data>
   <data name="Store_Author" xml:space="preserve"><value>المؤلف</value></data>
   <data name="Store_Anyone" xml:space="preserve"><value>أي مؤلف</value></data>
   <data name="Store_Ages" xml:space="preserve"><value>الأعمار {0}–{1}</value></data>

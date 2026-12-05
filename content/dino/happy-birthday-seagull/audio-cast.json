@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "narrator": {
+    "voice": "Hali",
+    "style": "warm, gentle, expressive storyteller voice for young children"
+  },
+  "characters": {
+    "Seagull": {
+      "voice": "Cleo",
+      "style": "a young, bright, bouncy little girl's voice for young children",
+      "direction": "bouncy, excitable and chatty, full of love"
+    },
+    "Kathryn": {
+      "voice": "Kore",
+      "style": "a bold, bright, cheerful grown-up woman's voice, a kind pirate captain for young children",
+      "direction": "bold, cheerful and full of adventure"
+    },
+    "Izzy": {
+      "voice": "Autonoe",
+      "style": "a young, bright, bouncy girl's voice for young children",
+      "direction": "sing-song, like a cheerful pirate chant"
+    },
+    "Billy": {
+      "voice": "Puck",
+      "style": "a young, bright, upbeat boy's voice for young children",
+      "direction": "bouncy and warm"
+    },
+    "Muffin": {
+      "voice": "Callirrhoe",
+      "style": "a soft, bright little girl's voice for young children, sweet and warm",
+      "direction": "bright and sweet"
+    },
+    "Bobby Breadcrumbs": {
+      "voice": "Zubenelgenubi",
+      "style": "a young, bright, upbeat boy's voice for young children",
+      "direction": "bouncy and bright"
+    },
+    "Pancake Polly": {
+      "voice": "Sulafat",
+      "style": "a warm, bubbly grown-up woman's voice, a jolly pirate cook for young children",
+      "direction": "warm, jolly and bouncy"
+    }
+  },
+  "lines": [],
+  "audioPacks": {
+    "ar": {
+      "version": 4,
+      "hash": "6686b72d9204723a604dd23839457cab1328ffad0a207bf8c7f3305bedc7c0f0",
+      "bytes": 1982338,
+      "listenSeconds": 335
+    },
+    "da": {
+      "version": 2,
+      "hash": "81694913f940a46fbd62693234dbb8c2ebdba2629377a6c2a6935872e9b3b32d",
+      "bytes": 1633847,
+      "listenSeconds": 275
+    },
+    "de": {
+      "version": 2,
+      "hash": "89fc280363300dc22e47da87ff6539fdca097fe7da8fed5f01b7ec60f7fb44db",
+      "bytes": 1770537,
+      "listenSeconds": 297
+    },
+    "en": {
+      "version": 2,
+      "hash": "b0c7e803b82433d4223d5c38daa09fa72b67a580ad3f988b4ee7dd9a21398915",
+      "bytes": 1692539,
+      "listenSeconds": 286
+    },
+    "es": {
+      "version": 2,
+      "hash": "b5ee8aebe1c9a4be5b41840580732786ddcd814262764df43523d3c60b24b49e",
+      "bytes": 1856762,
+      "listenSeconds": 313
+    },
+    "fa": {
+      "version": 5,
+      "hash": "5972398fd9fe832c37ff736abf496dfed02d5552b67430ab9b73f260cbf09126",
+      "bytes": 1930407,
+      "listenSeconds": 327
+    },
+    "fi": {
+      "version": 2,
+      "hash": "e0f82e86bc6937ae2bfaa3d4cbc47370461cfc9d2c1bd805ddb97add16b8bc3b",
+      "bytes": 1839093,
+      "listenSeconds": 310
+    },
+    "fr": {
+      "version": 2,
+      "hash": "d1c56ad720cae0c40ca1685a2cfe6512172a556733730bc59e5a13e78c52df01",
+      "bytes": 1749896,
+      "listenSeconds": 294
+    },
+    "ja": {
+      "version": 2,
+      "hash": "56fe0584888ccf5134c6165378d9a6741163a3195973c8ab371e275a4ebff6dc",
+      "bytes": 2001166,
+      "listenSeconds": 340
+    },
+    "nb": {
+      "version": 2,
+      "hash": "b6cd205b18ff7c7f3fd94938e6b3bb2a7477130871edfa9b87b201d42e34a004",
+      "bytes": 1752326,
+      "listenSeconds": 295
+    },
+    "nl": {
+      "version": 2,
+      "hash": "5f3034ccfc8ce29c0b49d524da0ff0a756fa55d4d533e25699388a983f4789d7",
+      "bytes": 1668240,
+      "listenSeconds": 280
+    },
+    "pt": {
+      "version": 2,
+      "hash": "7cb4d6662acad4f9f1a324f51af560d0d79f0c257c8b780a12f4867935231411",
+      "bytes": 1899853,
+      "listenSeconds": 320
+    },
+    "ru": {
+      "version": 2,
+      "hash": "995f6e1f4b5dca89cb1b21456b6d513cf38f6286ddaf2fc83b4db92a9b80e49f",
+      "bytes": 1887829,
+      "listenSeconds": 319
+    },
+    "sv": {
+      "version": 2,
+      "hash": "e674830bc0f6bf985c902689190a6c738f5b09c4a6880eee9c1b4aeae50ffbe2",
+      "bytes": 1792389,
+      "listenSeconds": 304
+    },
+    "zh": {
+      "version": 2,
+      "hash": "141f758b31b4a2093f140acf73734af4c3206342216ac619af1e7a6b951ac5c5",
+      "bytes": 1889344,
+      "listenSeconds": 319
+    }
+  }
+}

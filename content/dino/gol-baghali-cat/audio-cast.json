@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "narrator": {
+    "voice": "Hali",
+    "style": "a warm, lilting, sing-song storyteller voice for young children, like reading a nursery rhyme"
+  },
+  "characters": {
+    "Golbaghali": {
+      "voice": "Zephyr",
+      "style": "a young, bright, bouncy little girl's voice for young children",
+      "direction": "sing-song and playful, like a happy nursery rhyme chant"
+    }
+  },
+  "audioPacks": {
+    "ar": {
+      "version": 2,
+      "hash": "14098f8fa8ea5497293a9127d05d21368b11381572b6c244b2a7547cf518df09",
+      "bytes": 1124680,
+      "listenSeconds": 233
+    },
+    "da": {
+      "version": 2,
+      "hash": "ded1b5e22751dcf16cc6801f3b34ea36571e98434a0138b7accb95104c1e535c",
+      "bytes": 935847,
+      "listenSeconds": 198
+    },
+    "de": {
+      "version": 2,
+      "hash": "1822cd9de2da9e74fd97c5a0171e1130b3d1c531b042248165ba580ae5222de7",
+      "bytes": 979589,
+      "listenSeconds": 208
+    },
+    "en": {
+      "version": 2,
+      "hash": "722e9f587966df42a9dc36ebf0d09329b00846b2142116924df446f7fd217e3a",
+      "bytes": 947618,
+      "listenSeconds": 201
+    },
+    "es": {
+      "version": 2,
+      "hash": "24fa9b8b450dc37b1a04a84f5ca4abf5b166e37c9b4ac97490d5ce867a23fea1",
+      "bytes": 1050083,
+      "listenSeconds": 220
+    },
+    "fa": {
+      "version": 2,
+      "hash": "6daef99a7e52082ff7221444ed2963802dbeac2743617c193a7ce66763710fde",
+      "bytes": 978860,
+      "listenSeconds": 199
+    },
+    "fi": {
+      "version": 2,
+      "hash": "29185d37c7a9691cead40c43f1b1c5341353f01d1ee8f7a9e01b3e4d76b9ed31",
+      "bytes": 1135910,
+      "listenSeconds": 235
+    },
+    "fr": {
+      "version": 2,
+      "hash": "749d4f3405598d9c00b0cfacdb493fa36ee63f7dff5d425c4206e872506b3fd9",
+      "bytes": 981631,
+      "listenSeconds": 204
+    },
+    "ja": {
+      "version": 2,
+      "hash": "a7438a318f223fdeb84b6b50a4f98c2727e6bca9171088eff2f717ab67f423a6",
+      "bytes": 999884,
+      "listenSeconds": 205
+    },
+    "nb": {
+      "version": 2,
+      "hash": "6afea42410049392c2a97bed96e80ea670272472729b5ab440e69f73d32c8c6f",
+      "bytes": 1013035,
+      "listenSeconds": 211
+    },
+    "nl": {
+      "version": 2,
+      "hash": "e38dbe28a82fe633e1ecdd56dd3b77582b4818d9fb3ecc53d128fa08ff542e1b",
+      "bytes": 938074,
+      "listenSeconds": 195
+    },
+    "pt": {
+      "version": 2,
+      "hash": "4938a53952aea6ea218c642a99f9a4da6a8548096cf6771134c00ae286fc69ee",
+      "bytes": 1073605,
+      "listenSeconds": 226
+    },
+    "ru": {
+      "version": 2,
+      "hash": "0449d7602bd35f6efe5e2298ad95e73d621e61c08a26b89ae8355a23eabbfb1f",
+      "bytes": 1074995,
+      "listenSeconds": 224
+    },
+    "sv": {
+      "version": 2,
+      "hash": "ad039ddb3e9b29e4e037c73dee0e1dcf7b436936488cdb29c738da64d8458019",
+      "bytes": 1038514,
+      "listenSeconds": 216
+    },
+    "zh": {
+      "version": 2,
+      "hash": "21bc69232eed1e3f06d3793bd00a7cf8a6d6d4904fb2044bd25e321a1859e6df",
+      "bytes": 1006977,
+      "listenSeconds": 214
+    }
+  }
+}

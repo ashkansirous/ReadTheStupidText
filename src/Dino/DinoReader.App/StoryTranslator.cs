@@ -60,7 +60,16 @@ public sealed class StoryTranslator
 		PieceTranslator table = forSpeech ? BundledTranslations.ComposeSpoken(story, target, null) : BundledTranslations.Compose(story, target, null);
 		// Persian and Arabic say who speaks first (Slice 254): the translated story is joined that way as it is built (Slice 280), from the pieces just translated;
 		// every other language keeps the order it was translated in. The sentences are the ones the voice analysed, so the plan and the spoken grouping can never disagree.
-		var translated = await StoryTranslation.TranslateJoinedAsync(pieces, table, target, story.Language, story.Text, sentences, cancellationToken);
+		// A book that writes a dialogue line whole (Slice 491, its table's line entries) has that line shown as written, with no colon or quote marks added.
+		// A dialogue line a converted book has no entry for is shown with the join's own marks: counted once for the read, never silent.
+		bool missed = false;
+		var translated = await StoryTranslation.TranslateJoinedAsync(
+			pieces, table, target, story.Language, story.Text, sentences, cancellationToken, writtenLines: BundledTranslations.TableFor(story, target), writtenLineMissed: _ => missed = true);
+		if (missed)
+		{
+			Fell(story, FallbackReason.WrittenLineMissing, reading);
+		}
+
 		return new Outcome(translated, true);
 	}
 

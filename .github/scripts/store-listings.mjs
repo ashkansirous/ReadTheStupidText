@@ -25,6 +25,9 @@ import { fileURLToPath } from 'node:url';
 
 export const APPS = { rtst: 'rtst', dino: 'dino' };
 
+/** Dino's website on every Store listing (owner, 2026-12-02: elinsoft.co.uk/dino instead of dinoreader.sirous.uk); RTST has none. */
+export const DINO_WEBSITE_URL = 'https://elinsoft.co.uk/dino';
+
 /** Repo language file stem -> Partner Center listing language code (lower-case, as the submission API names them). */
 export const LANGUAGES = {
   ar: 'ar', zh: 'zh-cn', da: 'da', nl: 'nl', fa: 'fa', fi: 'fi', fr: 'fr',
@@ -161,11 +164,12 @@ function setField(obj, name, value) {
 
 /**
  * Merges built listings into the submission JSON that `msstore submission get` printed, and returns the new submission.
- * Only Title, ShortDescription, Description and Keywords of each built language change; every other field (pricing, packages, images,
- * features, release notes) and every language not built (Dino's en and de; RTST builds de and en) is kept exactly. Refuses a submission without Pricing.PriceId, as
+ * Only Title, ShortDescription, Description and Keywords of each built language change, plus, when `websiteUrl` is given (Dino only),
+ * the website of every existing listing, built or not; every other field (pricing, packages, images, features, release notes) and every
+ * language not built (Dino's en and de; RTST builds de and en) is kept exactly. Refuses a submission without Pricing.PriceId, as
  * `msstore submission update` does, so a bad read can never reset the app's price. Property names follow the casing already present.
  */
-export function mergeListings(submission, built) {
+export function mergeListings(submission, built, websiteUrl) {
   const merged = structuredClone(submission);
   const pricing = merged.Pricing ?? merged.pricing;
   const priceId = pricing && (pricing.PriceId ?? pricing.priceId);
@@ -178,7 +182,22 @@ export function mergeListings(submission, built) {
     if (target) writeBaseListing(target, entry.baseListing, cased);
     if (target && code === 'en') warnOtherEnglish(Object.keys(listings), warnings);
   }
+  if (websiteUrl) setWebsiteOnEveryListing(listings, websiteUrl, cased);
   return { submission: merged, warnings };
+}
+
+/** Sets the website of every listing in the submission, built or not (the Store keeps one website per language). */
+function setWebsiteOnEveryListing(listings, websiteUrl, cased) {
+  for (const listing of Object.values(listings)) {
+    const key = listing && typeof listing === 'object' ? keyIgnoringCase(listing, cased('BaseListing')) : undefined;
+    const base = key === undefined ? undefined : listing[key];
+    if (base && typeof base === 'object') setField(base, cased('WebsiteUrl'), websiteUrl);
+  }
+}
+
+/** The website every listing of `app` gets: Dino's, and none for RTST. */
+export function websiteFor(app) {
+  return app === APPS.dino ? DINO_WEBSITE_URL : undefined;
 }
 
 /** One warning naming every English listing the en build did not write (en-gb and so on), so a stale one is never silent. */
@@ -282,7 +301,7 @@ function main() {
   }
   let result = { listings };
   if (args.submission) {
-    const merged = mergeListings(JSON.parse(readFileSync(args.submission, 'utf8')), listings);
+    const merged = mergeListings(JSON.parse(readFileSync(args.submission, 'utf8')), listings, websiteFor(args.app));
     merged.warnings.forEach((w) => console.error(`::warning::store listing ${args.app} ${w}`));
     result = merged.submission;
   }

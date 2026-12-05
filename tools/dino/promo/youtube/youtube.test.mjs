@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkVideo } from './lib/check.mjs';
-import { closingStill, openingStill, pageStill, textSizePx } from './lib/frame.mjs';
+import { SITE_ADDRESS, SITE_URL, closingStill, openingStill, pageStill, textSizePx } from './lib/frame.mjs';
+import { readLogoSvg } from './lib/logo.mjs';
+import { qrSvg } from './lib/qr.mjs';
 import { playlistTitle, videoMetadata } from './lib/metadata.mjs';
 import { groupByPage, piecesOfLanguage, placePieces, splitPages } from './lib/pages.mjs';
 import { LANGUAGES, STRINGS, fill } from './lib/strings.mjs';
@@ -13,8 +15,8 @@ import { checkedList, parseArgs as parseVoiceArgs, voiceLines } from './voice-li
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CHECK_FILE } from './lib/render-video.mjs';
-import { assertTokenOutsideRepo, backoffMs, ensurePlaylist, insertBody, isQuotaExceeded, uploadVideo } from './lib/youtube.mjs';
-import { UPLOADED_FILE, entryFor, languagesOf, publishIfNeeded, uploadAll, main as mainUpload, parseArgs as parseUpload, plan as planUpload, refusalOf, videoHash } from './upload.mjs';
+import { apiErrorDetail, assertTokenOutsideRepo, backoffMs, ensurePlaylist, insertBody, isQuotaExceeded, playlistHasVideo, uploadVideo } from './lib/youtube.mjs';
+import { UPLOADED_FILE, entryFor, languagesOf, playlistStep, publishIfNeeded, thumbnailStep, uploadAll, main as mainUpload, parseArgs as parseUpload, plan as planUpload, refusalOf, videoHash } from './upload.mjs';
 import { voicePath } from './lib/render-video.mjs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs as parseRender } from './render.mjs';
@@ -102,7 +104,7 @@ test('text never goes below the TV floor and shrinks with length', () => {
 
 test('cards carry the address, the QR only when given, and the grown-ups line', () => {
   const closing = closingStill({ language: 'de', backCoverUrl: 'x', credits: 'c', aiLine: 'a', grownUps: STRINGS.de.grownUps, qrSvg: '<svg></svg>' });
-  assert.match(closing, /dinoreader\.sirous\.uk/);
+  assert.match(closing, /elinsoft\.co\.uk\/dino/);
   assert.match(closing, /<svg>/);
   assert.match(closing, /Für Erwachsene/);
   assert.doesNotMatch(openingStill({ language: 'en', coverUrl: 'x', title: 'T', author: 'A', qrSvg: null }), /<svg/);
@@ -366,6 +368,28 @@ test('an unlisted video never goes into a public playlist; a non-public one is u
   try { assert.equal(await ensurePlaylist(AUTH, 'T', 'en', 'unlisted'), 'PL1'); } finally { privateStub.restore(); }
 });
 
+test('a video already in its playlist is not inserted again on a rerun', async () => {
+  const lists = json({ items: [{ id: 'PL1', snippet: { title: 'T' }, status: { privacyStatus: 'private' } }] });
+  const member = json({ items: [{ contentDetails: { videoId: 'VID1' } }] });
+  const stub = scriptedUpload([lists, member, member]);
+  try {
+    assert.equal(await playlistStep(AUTH, { language: 'en', playlist: 'T' }, 'unlisted', 'VID1'), true);
+  } finally { stub.restore(); }
+  assert.equal(stub.calls.filter((c) => c.method === 'POST').length, 0);
+});
+
+test('a lagging playlist read-back is retried before it counts as missing', async () => {
+  const lists = json({ items: [{ id: 'PL1', snippet: { title: 'T' }, status: { privacyStatus: 'private' } }] });
+  const empty = json({ items: [] });
+  const member = json({ items: [{ contentDetails: { videoId: 'VID1' } }] });
+  const stub = scriptedUpload([lists, empty, { status: 200, body: '{}' }, empty, member]);
+  const pauses = [];
+  try {
+    assert.equal(await playlistStep(AUTH, { language: 'en', playlist: 'T' }, 'unlisted', 'VID1', async (ms) => { pauses.push(ms); }), true);
+  } finally { stub.restore(); }
+  assert.equal(pauses.length, 1);
+});
+
 test('after the owner yes a rerun makes an uploaded unlisted video public with videos.update, without uploading again', async () => {
   const status = { privacyStatus: 'unlisted', selfDeclaredMadeForKids: true, madeForKids: true, embeddable: true, uploadStatus: 'processed' };
   const video = (privacyStatus) => json({ items: [{ snippet: { title: 'T', defaultLanguage: 'en' }, status: { ...status, privacyStatus } }] });
@@ -432,6 +456,73 @@ test('voice lines: one grown-ups line per language and one title line per book a
   assert.throws(() => checkedList(',', LANGUAGES, 'lang'), /lists nothing/);
   assert.throws(() => checkedList('en,zz', LANGUAGES, 'lang'), /unknown code\(s\): zz/);
   assert.deepEqual(checkedList('all', ['a', 'b'], 'book'), ['a', 'b']);
+});
+
+test('item 8: the opening card shows the credits line under the author, in the video language, and the Elinsoft logo; the closing card the logo', () => {
+  const logoSvg = readLogoSvg();
+  const opening = openingStill({ language: 'de', coverUrl: 'x', title: 'T', author: 'A', credits: 'Frei erzählt <Märchen>', logoSvg, qrSvg: null });
+  assert.match(opening, /class="retold">Frei erzählt &lt;Märchen&gt;</);
+  assert.ok(opening.indexOf('class="author"') < opening.indexOf('class="retold"'));
+  assert.ok(opening.includes(`<div class="logo">${logoSvg}</div>`));
+  const closing = closingStill({ language: 'de', backCoverUrl: 'x', credits: 'c', aiLine: 'a', grownUps: 'g', logoSvg, qrSvg: null });
+  assert.ok(closing.includes(`<div class="logo">${logoSvg}</div>`));
+  const bare = openingStill({ language: 'en', coverUrl: 'x', title: 'T', author: 'A', qrSvg: null });
+  assert.doesNotMatch(bare, /class="retold"|class="logo"/);
+});
+
+test('item 8: every card, the QR and the description point at elinsoft.co.uk/dino, never the old address; the logo file is the purple E', async () => {
+  assert.equal(SITE_URL, 'https://elinsoft.co.uk/dino');
+  assert.equal(SITE_ADDRESS, 'elinsoft.co.uk/dino');
+  assert.match(videoMetadata(STORY, 'en').description, /https:\/\/elinsoft\.co\.uk\/dino$/);
+  assert.doesNotMatch(videoMetadata(STORY, 'en').description, /sirous/);
+  assert.match(await qrSvg(), /^<svg/);
+  assert.match(readLogoSvg(), /^<svg[^>]*viewBox="0 0 64 64"/);
+  assert.match(readLogoSvg(), /#7B4DFF/);
+});
+
+test('item 4: the API error body of a failed call is read into status, reason, domain and message', () => {
+  const body = JSON.stringify({ error: { code: 403, message: "The thumbnail can't be set for the specified video.", errors: [{ domain: 'youtube.thumbnail', reason: 'forbidden', message: 'No custom thumbnails' }] } });
+  assert.deepEqual(apiErrorDetail({ status: 403, body, message: 'x' }), { status: 403, reason: 'forbidden', domain: 'youtube.thumbnail', message: 'No custom thumbnails', body });
+  const plain = apiErrorDetail({ status: 502, body: '<html>bad gateway</html>', message: 'POST answered 502' });
+  assert.equal(plain.reason, null);
+  assert.equal(plain.message, 'POST answered 502');
+  assert.equal(plain.body, '<html>bad gateway</html>');
+  assert.equal(apiErrorDetail({ status: 403, body: 'x'.repeat(5000) }).body.length, 2000);
+  assert.equal(apiErrorDetail(new Error('network down')).body, '');
+});
+
+test('item 4: a failed thumbnail is logged in full and recorded, the playlist step still runs, and a rerun retries only the thumbnail', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'yt-thumb-'));
+  const file = join(dir, 'thumbnail.jpg');
+  writeFileSync(file, 'jpg');
+  const refusal = { status: 403, body: JSON.stringify({ error: { code: 403, message: "The thumbnail can't be set for the specified video.", errors: [{ domain: 'youtube.thumbnail', reason: 'forbidden' }] } }) };
+  const logs = [];
+  const realLog = console.log;
+  console.log = (line) => logs.push(line);
+  const entry = { id: 'VID1' };
+  const item = { language: 'en', thumbnail: file };
+  const stub = scriptedUpload([refusal]);
+  let failure;
+  try { failure = await thumbnailStep(AUTH, item, entry, () => {}); } finally { stub.restore(); console.log = realLog; }
+  assert.equal(failure.status, 403);
+  assert.equal(entry.thumbnail, undefined);
+  assert.equal(entry.thumbnailError.reason, 'forbidden');
+  assert.equal(entry.thumbnailError.domain, 'youtube.thumbnail');
+  assert.match(logs.join('\n'), /THUMBNAIL FAILED en VID1: HTTP 403 reason=forbidden/);
+  assert.match(logs.join('\n'), /response body: .*youtube\.thumbnail/);
+  const retry = scriptedUpload([{ status: 200, body: '{}' }]);
+  try { assert.equal(await thumbnailStep(AUTH, item, entry, () => {}), null); } finally { retry.restore(); }
+  assert.equal(entry.thumbnail, true);
+  assert.equal(entry.thumbnailError, undefined);
+});
+
+test('item 4: playlist membership is read back through every page of playlistItems.list', async () => {
+  const page = (ids, next) => json({ items: ids.map((videoId) => ({ contentDetails: { videoId } })), ...(next ? { nextPageToken: next } : {}) });
+  const found = scriptedUpload([page(['A'], 'p2'), page(['VID1'])]);
+  try { assert.equal(await playlistHasVideo(AUTH, 'PL1', 'VID1'), true); } finally { found.restore(); }
+  assert.match(found.calls[1].url, /pageToken=p2/);
+  const absent = scriptedUpload([page(['A'])]);
+  try { assert.equal(await playlistHasVideo(AUTH, 'PL1', 'VID1'), false); } finally { absent.restore(); }
 });
 
 test('an apostrophe in an ffconcat path is escaped the ffmpeg way', () => {

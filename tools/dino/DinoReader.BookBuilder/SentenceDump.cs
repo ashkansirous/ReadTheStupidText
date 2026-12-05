@@ -84,13 +84,13 @@ internal static class SentenceDump
         AttributionResult resolved = StoryCast.Resolve(new SpeakerAttributor(rules).Attribute(story.Text, new StorySegmenter(rules).Split(story.Text, breaks)), story.Cast);
         IReadOnlyList<SplitSegment> source = StoryPieces.Split(story, resolved, spans, 0);
         string key = BundledTranslations.Key(language);
-        (IReadOnlyList<SplitSegment> spoken, IReadOnlyList<SplitSegment> sources) = SpeakerFirstOrder(story, source, spans, key);
+        (IReadOnlyList<SplitSegment> spoken, IReadOnlyList<SplitSegment> sources, IReadOnlyList<int> highlights) = SpeakerFirstOrder(story, source, spans, key);
         var sentences = new List<SpokenSentence>(); // no animal sounds: the app plays a bundled recording for them (Slice 255), so there is nothing to render
         for (int i = 0; i < spoken.Count; i++)
         {
             if (PremadeAudio.IsSpoken(spoken[i].Segment.Text))
             {
-                sentences.Add(Spoken(story, spoken[i], sources[i].Segment.Text, spans, sentences.Count));
+                sentences.Add(Spoken(story, spoken[i], sources[i].Segment.Text, highlights[i], sentences.Count));
             }
         }
 
@@ -100,24 +100,27 @@ internal static class SentenceDump
     // The pieces as the app speaks them: the displayed translation of each, joined speaker first in Persian and Arabic by the same code the app runs as it translates (SpeakerFirst.Join, Slice 280).
     // The text of a joined tag is the one it was translated as (its colon is display only), so its clip is the one it already has. The source texts follow the new order unchanged,
     // so each spoken piece still names the story piece it translates.
-    private static (IReadOnlyList<SplitSegment> Spoken, IReadOnlyList<SplitSegment> Sources) SpeakerFirstOrder(
+    private static (IReadOnlyList<SplitSegment> Spoken, IReadOnlyList<SplitSegment> Sources, IReadOnlyList<int> Highlights) SpeakerFirstOrder(
         Story story, IReadOnlyList<SplitSegment> source, IReadOnlyList<SentenceSpan> spans, string key)
     {
         IReadOnlyList<SplitSegment> translated = source.Select(p => p with { Segment = p.Segment with { Text = BundledTranslations.Lookup(story, key, p.Segment.Text) ?? p.Segment.Text } }).ToList();
         // The app's own decision (SpeakerFirst.Regroups): offline it translates through the book's table only when the table covers every piece (StoryTranslator.Applies).
         bool usesTable = BundledTranslations.Has(story, key) && BundledTranslations.IsComplete(story, key);
+        // A tag whose translation holds an action part (Slice 491) is two pieces, saying and action, each its own clip, whether or not the read is regrouped (the app splits the marker always);
+        // the story's own pieces are repeated in step so a spoken piece still names the piece it translates.
+        (translated, source) = SpeakerFirst.ExpandActions(translated, source);
         if (!SpeakerFirst.Regroups(key, story.Language, usesTable))
         {
-            return (translated, source);
+            return (translated, source, source.Select(p => StorySentences.IndexAt(spans, p.Segment.SourceStart)).ToList());
         }
 
-        return (SpeakerFirst.Join(translated, key, story.Language, story.Text, spans), SpeakerFirst.JoinedSourceOrder(source, key, story.Text, spans));
+        return (SpeakerFirst.Join(translated, key, story.Language, story.Text, spans), SpeakerFirst.JoinedSourceOrder(source, key, story.Text, spans), SpeakerFirst.HighlightSentences(source, key, story.Text, spans));
     }
 
     private static string? SpeakerName(Story story, string? id) =>
         id is null ? null : story.Cast.FirstOrDefault(m => m.CharacterId == id)?.Name ?? id;
 
-    // The highlight is the sentence holding the segment's SourceStart: what the reading screen moves to (ReadingSession.ApplyChunk) and what TranslatedStory shows the piece under.
-    private static SpokenSentence Spoken(Story story, SplitSegment piece, string source, IReadOnlyList<SentenceSpan> spans, int index) =>
-        new(index, StorySentences.IndexAt(spans, piece.Segment.SourceStart), piece.Segment.Text, source, SpeakerName(story, piece.Segment.CharacterId), piece.Segment.CharacterId is null);
+    // The highlight is the sentence the piece is shown under: the one holding its SourceStart, and for a regrouped line the one sentence that shows the whole line (SpeakerFirst.HighlightSentences), so the saved sentence numbers never go backwards (the live read keeps its own mark forward, HighlightMarks).
+    private static SpokenSentence Spoken(Story story, SplitSegment piece, string source, int sentence, int index) =>
+        new(index, sentence, piece.Segment.Text, source, SpeakerName(story, piece.Segment.CharacterId), piece.Segment.CharacterId is null);
 }

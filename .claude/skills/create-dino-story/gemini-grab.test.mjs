@@ -71,9 +71,10 @@ test('the file stores itself in localStorage, and SKILL.md names the same versio
   assert.match(version, /^[0-9a-f]{8}$/);
   assert.equal(result, 'ready ' + version);
   assert.match(stored.grabsrc, /^\(function grabMain\(\)/);
-  const skill = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'SKILL.md'), 'utf8');
-  assert.ok(skill.includes(`localStorage.grabver==='${version}'`), `SKILL.md loader line must name the hash of gemini-grab.js: ${version} (and its "ready ${version}" text)`);
-  assert.ok(skill.includes(`\`ready ${version}\``), `SKILL.md must say the injection answers \`ready ${version}\``);
+  // Slice 499: the loader line lives in the gemini-draw agent file (the one that drives Gemini), not in SKILL.md.
+  const skill = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'agents', 'gemini-draw.md'), 'utf8');
+  assert.ok(skill.includes(`localStorage.grabver==='${version}'`), `gemini-draw.md loader line must name the hash of gemini-grab.js: ${version} (and its "ready ${version}" text)`);
+  assert.ok(skill.includes(`\`ready ${version}\``), `gemini-draw.md must say the injection answers \`ready ${version}\``);
 });
 
 test('the version changes whenever the source changes', () => {
@@ -94,7 +95,7 @@ function drawPage(extra = {}) {
   const original = doc.querySelectorAll;
   doc.querySelectorAll = sel => (sel === 'button' ? buttons : original(sel));
   vm.runInNewContext(source, { window, document: doc, setTimeout: (fn, ms) => { delays.push(ms); fn(); return 0; }, Date, Promise, Set, console });
-  return { window, delays };
+  return { window, delays, doc };
 }
 
 const button = { getAttribute: () => 'Download full size image' };
@@ -106,18 +107,28 @@ test('__drawPicture refuses when the chat already has a sent message or a pictur
   assert.match(await noMessages.window.__drawPicture(PROMPT, 1), /^REFUSED: this chat already has/);
 });
 
-test('__drawPicture returns an error answer from __grab as an error, never as bytes', async () => {
+test('__drawPicture stops after the picture exists: it never grabs and never claims bytes (Slice 489, grab in a fresh tab)', async () => {
   const { window } = drawPage({ earlier: false });
+  window.location = { href: 'https://gemini.google.com/app/abc', pathname: '/app/abc' };
   window.__waitAttached = async () => 1;
   window.__setupPicture = async () => 'ok: create-image';
   window.__waitForPicture = async () => 'READY 1';
-  window.__grab = async () => 'no such picture: 0 on the page';
+  window.__grab = async () => { throw new Error('__drawPicture must not grab'); };
   const result = await window.__drawPicture(PROMPT, 1);
   assert.doesNotMatch(result, /bytes=/);
-  assert.match(result, /grabbed: no such picture: 0/);
-  window.__drawSent = false;
-  window.__grab = async () => 'image/jpeg 1234,image/png 99';
-  assert.match(await window.__drawPicture(PROMPT, 1), /bytes=1234,99$/);
+  assert.match(result, /\| READY 1 \| chat=https:\/\/gemini\.google\.com\/app\/abc/);
+});
+
+test('__setupPicture refuses, touching nothing, unless the page is healthy and the model is Hydrogen', async () => {
+  const { window } = drawPage({ earlier: false });
+  window.__geminiHealth = () => 'HUNG: no prompt box';
+  window.__modelLabel = () => 'Hydrogen';
+  assert.match(await window.__setupPicture(PROMPT, 0), /^REFUSED: page health is HUNG/);
+  window.__geminiHealth = () => 'OK';
+  window.__modelLabel = () => 'Auto';
+  assert.match(await window.__setupPicture(PROMPT, 0, { dryRun: true }), /^REFUSED: model is Auto, need Hydrogen/);
+  window.__modelLabel = () => 'NO PICKER';
+  assert.match(await window.__setupPicture(PROMPT, 0), /^REFUSED: model is NO PICKER/);
 });
 
 test('__drawPicture sends only once per chat even when called again', async () => {
@@ -142,7 +153,18 @@ test('__drawPicture refuses a second send in the same chat but not in a new chat
   await window.__drawPicture(PROMPT, 1);
   assert.match(await window.__drawPicture(PROMPT, 1), /^REFUSED/);
   window.location = { pathname: '/app' };
-  assert.match(await window.__drawPicture(PROMPT, 1), /bytes=5$/);
+  assert.match(await window.__drawPicture(PROMPT, 1), /\| READY 1 \| NO CHAT URL/);
+});
+
+test('__drawPicture answers NO CHAT URL, never chat=, when the tab is still on /app (Slice 489)', async () => {
+  const { window } = drawPage({ earlier: false });
+  window.location = { href: 'https://gemini.google.com/app', pathname: '/app' };
+  window.__waitAttached = async () => 1;
+  window.__setupPicture = async () => 'ok: create-image';
+  window.__waitForPicture = async () => 'READY 1';
+  const result = await window.__drawPicture(PROMPT, 1);
+  assert.match(result, /\| READY 1 \| NO CHAT URL/);
+  assert.doesNotMatch(result, /chat=/);
 });
 
 test('__drawPicture: a URL that updates after the send still refuses that chat and lets a new chat at the old path through', async () => {
@@ -155,7 +177,76 @@ test('__drawPicture: a URL that updates after the send still refuses that chat a
   await window.__drawPicture(PROMPT, 1);
   assert.match(await window.__drawPicture(PROMPT, 1), /^REFUSED/);
   window.location = { pathname: '/app' };
-  assert.match(await window.__drawPicture(PROMPT, 1), /bytes=5$/);
+  assert.match(await window.__drawPicture(PROMPT, 1), /\| READY 1 \| chat=/);
+});
+
+// Slice 499: one call per draw, resumed when Chrome's tool timeout would cut it.
+test('__drawPicture answers still drawing within one call budget, and __resumeDraw finishes the wait without sending again', async () => {
+  const { window, doc } = drawPage({ earlier: false });
+  window.location = { href: 'https://gemini.google.com/app/abc', pathname: '/app/abc' };
+  let setups = 0;
+  let drawn = false;
+  window.__waitAttached = async () => 1;
+  window.__setupPicture = async () => {
+    setups++;
+    const original = doc.querySelectorAll;
+    doc.querySelectorAll = sel => (sel === 'user-query' ? [{ querySelector: () => null, innerText: PROMPT }] : original(sel)); // the sent message now shows
+    return 'ok: create-image';
+  };
+  window.__waitForPicture = async () => (drawn ? 'READY 1' : 'WAITING 0');
+  const first = await window.__drawPicture(PROMPT, 1, { callMs: 5, maxMs: 60000 });
+  assert.match(first, /^ok: create-image \| WAITING 0: still drawing \(call __resumeDraw\(\) again; never send the prompt again/);
+  drawn = true;
+  assert.match(await window.__resumeDraw({ callMs: 5 }), /^ok: create-image \| READY 1 \| chat=https:\/\/gemini\.google\.com\/app\/abc/);
+  assert.equal(setups, 1);
+  assert.match(await window.__resumeDraw({ callMs: 5 }), /^REFUSED: no draw was started in this chat/); // READY cleared it (medium #5)
+});
+
+test('__drawPicture says not drawn once the whole budget is spent, and __resumeDraw refuses when no draw was started', async () => {
+  const { window } = drawPage({ earlier: false });
+  window.location = { href: 'https://gemini.google.com/app/abc', pathname: '/app/abc' };
+  window.__waitAttached = async () => 1;
+  window.__setupPicture = async () => 'ok: create-image';
+  window.__waitForPicture = async () => 'WAITING 0';
+  assert.match(await window.__drawPicture(PROMPT, 1, { callMs: 50, maxMs: 5 }), /: not drawn within 0\.005 s/);
+  const fresh = drawPage({ earlier: false });
+  assert.match(await fresh.window.__resumeDraw(), /^REFUSED: no draw was started in this chat/);
+});
+
+test('__drawPicture counts the attachment wait and the set-up inside the one call budget (review #4)', async () => {
+  const { window } = drawPage({ earlier: false });
+  window.location = { href: 'https://gemini.google.com/app/abc', pathname: '/app/abc' };
+  window.__waitAttached = async () => 1;
+  window.__setupPicture = async () => { await new Promise(r => setTimeout(r, 300)); return 'ok: create-image'; };
+  const asked = [];
+  window.__waitForPicture = async ms => { asked.push(ms); return 'WAITING 0'; };
+  await window.__drawPicture(PROMPT, 1, { callMs: 400, maxMs: 60000 });
+  assert.ok(asked[0] <= 110, `the wait for the picture was ${asked[0]} ms; the 300 ms set-up is part of the 400 ms call budget`);
+});
+
+test('__drawPicture with no attachment skips the attachment wait (review #5)', async () => {
+  const { window } = drawPage({ earlier: false });
+  window.location = { href: 'https://gemini.google.com/app/abc', pathname: '/app/abc' };
+  window.__waitAttached = async () => 'FAILED: UNKNOWN attached after 15 s, expected 0';
+  window.__setupPicture = async (prompt, pictures) => `ok: create-image, ${pictures} attachment`;
+  window.__waitForPicture = async () => 'READY 1';
+  assert.match(await window.__drawPicture(PROMPT, 0), /^ok: create-image, 0 attachment \| READY 1/);
+});
+
+test('__resumeDraw looks once more after the whole budget has passed (review #7)', async () => {
+  const { window, doc } = drawPage({ earlier: false });
+  window.location = { href: 'https://gemini.google.com/app/abc', pathname: '/app/abc' };
+  window.__waitAttached = async () => 1;
+  window.__setupPicture = async () => {
+    const original = doc.querySelectorAll;
+    doc.querySelectorAll = sel => (sel === 'user-query' ? [{ querySelector: () => null, innerText: PROMPT }] : original(sel)); // the sent message now shows
+    return 'ok: create-image';
+  };
+  let drawn = false;
+  window.__waitForPicture = async () => (drawn ? 'READY 1' : 'WAITING 0');
+  assert.match(await window.__drawPicture(PROMPT, 1, { callMs: 50, maxMs: 5 }), /: not drawn within/);
+  drawn = true;
+  assert.match(await window.__resumeDraw({ callMs: 50 }), /\| READY 1 \| chat=/);
 });
 
 test('__recoverChat never waits less than 20 s between downloads and answers one size per picture', async () => {
@@ -172,8 +263,8 @@ test('__recoverChat never waits less than 20 s between downloads and answers one
 });
 
 test('__modelLabel reads the mode picker button', () => {
-  const { window } = drawPage({ downloadButtons: [{ getAttribute: () => 'Open mode picker, currently Pro' }] });
-  assert.equal(window.__modelLabel(), 'Pro');
+  const { window } = drawPage({ downloadButtons: [{ getAttribute: () => 'Open mode picker, currently Hydrogen' }] });
+  assert.equal(window.__modelLabel(), 'Hydrogen');
   assert.equal(drawPage().window.__modelLabel(), 'NO PICKER');
 });
 

@@ -79,6 +79,12 @@ on:
       - '.github/workflows/dinoreader-windows.yml'
       - 'tests/Dino/DinoReader.Tests/**'
       - 'tools/dino/DinoReader.BookBuilder/**'
+      - 'src/Dino/Branding/**'
+      - 'tools/dino/icon/**'
+      - 'site/dino/icon.png'
+      - 'tools/dino/promo/store/assets/images/dino-icon.png'
+      - 'tools/dino/promo/linkedin/*/assets/images/dino-icon.png'
+      - 'docs/store-listings/screenshots/dino/play-feature-graphic.png'
       - '.github/workflows/dinoreader.yml'
       - '.github/workflows/release-dino.yml'
       - '!**/*.md'
@@ -324,6 +330,12 @@ jobs:
     env:
       CAN_PUBLISH: ${{ secrets.DINOREADER_PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
+      - name: Checkout (scripts only)
+        if: ${{ env.CAN_PUBLISH == 'true' }}
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+
       - name: Download the .aab from the release
         if: ${{ env.CAN_PUBLISH == 'true' }}
         env:
@@ -331,15 +343,19 @@ jobs:
           VERSION: ${{ needs.shared.outputs.version }}
         run: gh release download "dino-v${VERSION}" --repo "${{ github.repository }}" --pattern "DinoReader-${VERSION}.aab" --dir play
 
-      - name: Publish to Play Store (internal testing)
+      - name: Set up Node
         if: ${{ env.CAN_PUBLISH == 'true' }}
-        uses: r0adkll/upload-google-play@v1.1.5
+        uses: actions/setup-node@v7
         with:
-          serviceAccountJsonPlainText: ${{ secrets.DINOREADER_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: uk.sirous.dinoreader
-          releaseFiles: play/*.aab
-          tracks: internal
-          status: completed
+          node-version: 26
+
+      # Slice 478: r0adkll/upload-google-play (v1.1.5, the newest) has no changesInReviewBehavior input, so its commit
+      # cancels a submission in review. play-upload.mjs commits with ERROR_IF_IN_REVIEW and skips with a notice instead.
+      - name: Publish to Play Store (internal testing, never cancels a review)
+        if: ${{ env.CAN_PUBLISH == 'true' }}
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.DINOREADER_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node .github/scripts/play-upload.mjs uk.sirous.dinoreader "play/*.aab"
 
   # Slice 67: Dino Reader's own TestFlight upload (ASC app 6825053435, uk.sirous.dinoreader). Runs only when the
   # release was published with its signed .ipa, which needs DINOREADER_IOS_PROVISIONING_PROFILE_BASE64: with that

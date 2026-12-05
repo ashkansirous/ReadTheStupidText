@@ -1,6 +1,8 @@
 # Slice 461 — Dino: after onboarding a new parent sees a book to play, and the store doesn't look empty
 **Product:** Dino
 
+*Plan-cleanup check 2026-11-28: keep open, nothing built yet. Slice 453 is built (plan.md row 453, PR #1390), so the start condition is met. No highlight-first-book, large Play or free-first store ordering code exists on origin/main (git grep of GalleryPage, StorePage, OnboardingSteps.Route). The post-release Ninjalog share check is moved out of this slice as a Watch line (it waits on a release reaching users).*
+
 *Planned 2026-11-27 from the 2026-11-26 usage analysis (Ninjalog `ashkan-sirous/dino-book-reader`, index `dino_usage`, 19-26 Nov).*
 
 **Starts after:** [Slice 453](453-dino-first-books-cancelled-load-copy.md) (both edit `AppResources*.resx`).
@@ -24,7 +26,9 @@
 - Prices and the free list stay as they are. Changing either is the owner's call, asked first.
 - **Decision (Start pass 2026-11-27, obvious choice):** the "one more free German book?" question is asked only after item 1's finding is written; the night changes no prices and no free list.
 
-**Open for the owner:** after item 1, if the German shelf turns out thin, should one more German-language book be made free? Ask then; no change until answered.
+**Decisions (user, 2026-12-05):** the owner answered the German free-book question: no extra free German book; keep the current free set. Nothing is open for the owner here any more.
+
+~~**Open for the owner:** after item 1, if the German shelf turns out thin, should one more German-language book be made free?~~ Answered 2026-12-05 above: no.
 
 **Work:**
 - [ ] 1. Check a fresh install in German, then English, on Android and Windows, with scripted flows and screenshots. Look at the shelf after the intro, the corner store (prices loading, prices failed, offline) and Restore with nothing bought. Count which books have German text and German audio. Write the findings into this file.
@@ -36,4 +40,4 @@
 **Verification:**
 - Unit tests for the store ordering and for the loading and failed states.
 - Scripted device flows on Android, iOS and the Windows VM show the shelf highlight and the store order on a fresh install.
-- Ninjalog, after release, for first-launch real sessions that finished the intro: the share that opens a book within 2 minutes (`index=dino_usage event=book_opened` within 120 s of `onboarding_done`, by session), against the 19-26 Nov baseline of 15 of 21. Also the share that leaves right after `corner_store`, against 5 of 9.
+- (Moved to a Watch line 2026-11-28, not slice work) Ninjalog, after release, for first-launch real sessions that finished the intro: the share that opens a book within 2 minutes (`index=dino_usage event=book_opened` within 120 s of `onboarding_done`, by session), against the 19-26 Nov baseline of 15 of 21. Also the share that leaves right after `corner_store`, against 5 of 9.

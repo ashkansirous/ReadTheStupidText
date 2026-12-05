@@ -29,6 +29,8 @@ const PLAY_PATH_KEY = 'DINOREADER_PLAY_SERVICE_ACCOUNT_JSON';
 const APPLE_KEYS = ['ASC_API_KEY_P8_BASE64', 'ASC_API_KEY_ID', 'ASC_API_ISSUER_ID'];
 const MS_KEY_MAP = { MS_STORE_TENANT_ID: 'MS_SUBMISSION_TENANT_ID', MS_STORE_CLIENT_ID: 'MS_SUBMISSION_CLIENT_ID', MS_STORE_CLIENT_SECRET: 'MS_SUBMISSION_CLIENT_SECRET' };
 const DINO_STORE_APP_ID = '9N9VHRLCZXN5';
+const TEMPLATE_ADDON_KEY = 'MICROSOFT_TEMPLATE_ADDON_ID';
+const DEFAULT_TEMPLATE_ADDON_ID = '9P7HG6S98TVG'; // the published Goldilocks book add-on (uk.sirous.dinoreader.book.goldilocks), verified live 2026-12-02 (Slice 492)
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'store-products.mjs');
 
 /** Pure: one value text with its inline comment (` #...` after an unquoted value) and one pair of quotes removed. */
@@ -77,9 +79,14 @@ export function missingKeys(env, args) {
     return needed.filter((key) => !env[key]);
 }
 
+/** Pure: the child environment with the template add-on id defaulted unless the caller's environment already sets it (Slice 492). */
+export function withTemplateDefault(env) {
+    return env[TEMPLATE_ADDON_KEY]?.trim() ? env : { ...env, [TEMPLATE_ADDON_KEY]: DEFAULT_TEMPLATE_ADDON_ID };
+}
+
 function main() {
     const args = process.argv.slice(2);
-    const env = { ...process.env, ...loadStoreEnv(undefined, args.includes('--check-prices')) };
+    const env = withTemplateDefault({ ...process.env, ...loadStoreEnv(undefined, args.includes('--check-prices')) });
     const missing = missingKeys(env, args);
     if (missing.length > 0) throw new Error(`these keys are missing from the secrets store: ${missing.join(', ')}`);
     const result = spawnSync(process.execPath, [SCRIPT, ...args], { env, stdio: 'inherit' });

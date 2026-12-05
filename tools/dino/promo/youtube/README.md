@@ -39,6 +39,9 @@ Make them (needs the Gemini key; `D:/secrets/readthestupidtext/secrets.env` or t
 
 `voice-lines.mjs` lists the lines; `make_voice.py` speaks each with the book's narrator voice (every grown-ups line with the Lion and the Mouse narrator) through premade-audio's Gemini adapter.
 An existing clip is kept, never a second paid request (delete it to remake). With no key it stops at once, and a 401/402/403/429 (daily cap) stops the run and prints how many lines are left; rerun later.
+The remaining lines go faster and past the daily cap through the Gemini Batch API (Slice 435 item 9): `python batch_voice.py --lines ../../../../tmp/lines.json [--dry-run]` sends every missing line
+as batch jobs (premade-audio's `batch.py` helpers; batch jobs are not counted against the 100-a-day request cap), keeps the batch names in `tmp/youtube-voice-batch-state.json` and polls them; if the wait runs out (exit 8) rerun the same command.
+Same voices, files and keep-existing rule as `make_voice.py`; only a 429 (spending cap) or an auth error stops it.
 Tests (offline): `node --test` and `python -I -m unittest discover -s . -p "test_*.py"` in this folder.
 
 ## Upload

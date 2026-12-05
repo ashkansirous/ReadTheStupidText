@@ -211,7 +211,7 @@ onFlowComplete:
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: store-dino-phone-5-shelf
-# Shot 6: the grown-ups corner, Books tab (the books list shows no price): "For ages 3 to 9. No ads."
+# Shot 6: the grown-ups corner, Books tab (the books list shows no price): "For ages 1 to 9. No ads."
 - launchApp:
     stopApp: false
     arguments:

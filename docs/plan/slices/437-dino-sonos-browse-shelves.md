@@ -30,7 +30,7 @@ apps. there is no filter, no sorting, no nothing." The owner then brought the Cl
 >   q order). No header, or no match: root stays today's language list.
 > - Root shows a search box (see Slice D), then these folders, each playable (canPlay, so Play queues all of it) and
 >   hidden when empty: Bedtime: 10 minutes or less (listenSeconds <= 600, shortest first) · New stories (store tag New) ·
->   Ages 3–5 (ageMin <= 5) · Ages 6–9 (ageMax >= 6; a 3–9 book is in both) · Free stories (access free) · All stories, A–Z
+>   Ages 1–5 (ageMin <= 5; "Ages 3–5" until Slice 504, the id `age-3-5` is kept) · Ages 6–9 (ageMax >= 6; a 3–9 book is in both) · Free stories (access free) · All stories, A–Z
 >   (that language's alphabet via Intl.Collator, ignoring a leading "The"). Then a row for the second language from
 >   Accept-Language, if it has tracks, then Other languages (14 rows: own name as title, "<name in the parent's
 >   language> · N stories" as subtitle, the parent's other languages first).
@@ -70,7 +70,7 @@ From `docs/design/sonos/` (EN-Home, EN-Bedtime, EN-Languages, FA-Home, FA-Bedtim
 
 - **Root (EN-Home):** title "Dino: Kids Books & Stories"; search box "Search stories" (Slice 440 builds it; this slice
   leaves room only); rows in order: "Bedtime: 10 minutes or less" / "6 stories · shortest first · press play for all",
-  "New stories" / "2 stories", "Ages 3–5" / "N stories", "Ages 6–9", "Free stories", "All stories, A–Z", then the
+  "New stories" / "2 stories", "Ages 1–5" / "N stories", "Ages 6–9", "Free stories", "All stories, A–Z", then the
   second language row (FA-Home: own name "English", subtitle "انگلیسی · ۸ داستان"), then "Other languages" /
   "14 languages".
 - **Farsi root (FA-Home):** "قصه‌های شب: ۱۰ دقیقه یا کمتر" / "۶ داستان · کوتاه‌ترها اول · پخش همه", "داستان‌های تازه",
@@ -81,7 +81,7 @@ From `docs/design/sonos/` (EN-Home, EN-Bedtime, EN-Languages, FA-Home, FA-Bedtim
 - **Other languages (EN-Languages):** title = the language's own name ("Deutsch"), subtitle "German · 8 stories" in the
   parent's language, art = a tile with the two-letter code. Order: the parent's other header languages first, then by
   the parent-language name.
-- **Folder art:** one square tile per shelf: Bedtime moon (#3B3F8F), New sparkle (#9A6412), Ages 3–5 sprout (#2F6B3A),
+- **Folder art:** one square tile per shelf: Bedtime moon (#3B3F8F), New sparkle (#9A6412), Ages 1–5 sprout (#2F6B3A),
   Ages 6–9 book (#1F6670), Free gift (#8A3A62), A–Z letters (#4A4E57), Other languages globe (#2C5C9A); white stroke
   icon. The icon paths are in EN-Home.dc.html.
 

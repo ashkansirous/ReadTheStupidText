@@ -9,6 +9,9 @@
 # replaced by the download's own, and the path actually written is printed ("Saved <path> ...").
 # Both modes then write <name>.small.jpg beside the picture (896x1200, JPEG 85; Slice 375): the copy agents look at.
 # With -Untouched the original stays byte for byte. A move or rename of the picture moves <name>.small.jpg with it.
+# -From <file> (Slice 496, installing an earlier saved try the owner accepted): no download is waited for; a COPY of the local picture
+# <file> (the try's own full-size copy) is saved at <file> exactly as a download would be (accepted-page guard, previous/ backup,
+# JPEG q95 or -Untouched, small copy). <file> itself is never changed or moved. Give no -Stem/-Page (nothing is logged here).
 # Exit codes: 0 saved with its small copy; 1 nothing saved (no download, save failed; the error says where the file is);
 # 2 the picture IS saved but the small copy failed ("SAVED <path>; small copy failed: <reason>"): never retry the download, run pwsh tools/dino/picture-review-copy.ps1 <path>.
 param(
@@ -19,7 +22,11 @@ param(
   [switch]$UserAskedRedo,   # Slice 447: only when the user named this page; without it a page on art.md's "## Accepted by the user" list is refused
   [int]$FreshSeconds = 120,   # how old a download may be; gemini-step.ps1 collect raises it for a recovery that spans minutes
   [string]$BackupFolder = '',   # Slice 447: where a replaced picture is copied (the working folder's previous/); see Get-BackupFolder in accepted-pages.ps1 for the default
-  [string]$DownloadsFolder = ''   # tests point this at an empty temp folder; default is the user's Downloads
+  [string]$From = '',   # Slice 496: install this saved local picture instead of waiting for a download
+  [string]$DownloadsFolder = '',   # tests point this at an empty temp folder; default is the user's Downloads
+  # Picture log (Slice 495): called alone with -Stem and -Page it logs a `saved` line; gemini-step.ps1 save logs its own, so it passes none of these.
+  [string]$Stem = '', [string]$Page = '', [string]$Group = '', [string]$Account = '', [string]$Model = '',
+  [string]$Chat = '', [string]$Attachments = '', [string]$Prompt = '', [string]$PromptFile = '', [string]$Reason = ''
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
@@ -139,21 +146,57 @@ function Move-ToFailedFolder([System.IO.FileInfo]$source) {
   return Get-Item -LiteralPath $target
 }
 
+# -From: the picture to install is a local file, never moved: it is copied to a scratch name in the failed folder and treated as the download.
+function Get-FromSource([string]$from, [string]$target) {
+  $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($from)
+  if (-not (Test-Path -LiteralPath $resolved -PathType Leaf)) { throw "-From file not found: $resolved" }
+  if ($resolved -ieq $target) { throw "-From and the target are the same file: $resolved" }
+  if ([System.IO.Path]::GetExtension($resolved) -notin '.jpg', '.jpeg', '.png') { throw "-From must be a .jpg, .jpeg or .png picture: $resolved" }
+  return Get-Item -LiteralPath $resolved
+}
+
+function Copy-FromToScratch([System.IO.FileInfo]$source) {
+  New-Item -ItemType Directory -Force -Path $failedFolder | Out-Null
+  $scratch = Join-Path $failedFolder "from-$([guid]::NewGuid().ToString('N'))$($source.Extension)"
+  Copy-Item -LiteralPath $source.FullName -Destination $scratch
+  return Get-Item -LiteralPath $scratch
+}
+
 $target = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
 Assert-NotAccepted $target $UserAskedRedo.IsPresent   # throws before anything is touched: exit 1, the file unchanged
 Assert-BackupFolder $target $BackupFolder   # book content needs -BackupFolder <working folder>/previous: exit 1 before anything is touched
 if ($Untouched -and -not $UserAskedRedo) { Assert-NameFree $target }
-$original = Wait-ForDownload
+$original = if ($From) { Get-FromSource $From $target } else { Wait-ForDownload }
 Backup-BeforeReplace $target
-$download = Move-ToFailedFolder $original
+$download = if ($From) { Copy-FromToScratch $original } else { Move-ToFailedFolder $original }
 $script:smallCopyFailed = $false
 try { if ($Untouched) { Save-Untouched $download $target } else { Save-AsJpeg $download $target } }
 catch {
-  $restored = Join-Path $downloads $original.Name
-  try { Move-Item -LiteralPath $download.FullName -Destination $restored -Force -ErrorAction Stop; $where = $restored }
-  catch { $where = $download.FullName }
+  if ($From) { Remove-Item -LiteralPath $download.FullName -ErrorAction SilentlyContinue; $where = $original.FullName }
+  else {
+    $restored = Join-Path $downloads $original.Name
+    try { Move-Item -LiteralPath $download.FullName -Destination $restored -Force -ErrorAction Stop; $where = $restored }
+    catch { $where = $download.FullName }
+  }
   $kept = if ($script:backedUp.Count) { "; the replaced picture is copied at $($script:backedUp -join ', ')" } else { '' }
   throw "Saving $target failed ($($_.Exception.Message)); the picture is at $where$kept"
 }
 if (-not $Untouched) { Remove-Item -LiteralPath $download.FullName }
+
+# Slice 495: one `saved` line in the book's picture log. Fails open: an error here is one warning line, never a failed save.
+function Write-PictureLog([string]$savedFile) {
+  if ($Stem -xor $Page) { Write-Host 'LOG NOTE: no picture-log line written (-Stem and -Page are both needed)'; return }
+  if (-not $Stem -and -not $Page) { return }
+  try {
+    $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path   # this checkout, never the caller's folder
+    $fields = @{ Stem = $Stem; Page = $Page; Event = 'saved'; Group = $Group; Account = $Account; Model = $Model; Chat = $Chat
+      Attachments = $Attachments; Prompt = $Prompt; PromptFile = $PromptFile; File = $savedFile; Reason = $Reason; By = 'illustrator'; Root = $root }
+    $global:LASTEXITCODE = 0
+    $line = & (Join-Path $root 'tools\dino\picture-log.ps1') 'add' @fields 6>&1 2>&1
+    if ($LASTEXITCODE -ne 0) { Write-Host "LOG WARNING: picture-log add exited $($LASTEXITCODE): $(($line | ForEach-Object { "$_" }) -join ' ')" }
+  }
+  catch { Write-Host "LOG WARNING: picture log not written: $($_.Exception.Message)" }
+  finally { $global:LASTEXITCODE = 0 }   # a failed log call must not change this script's own exit code
+}
+Write-PictureLog $(if ($script:smallCopyFailed) { $script:savedPath } elseif ($Untouched) { [System.IO.Path]::ChangeExtension($target, $download.Extension.ToLowerInvariant()) } else { $target })
 if ($script:smallCopyFailed) { Write-Host "SAVED $script:savedPath; small copy failed: $script:smallCopyReason"; exit 2 }

@@ -360,7 +360,7 @@ public partial class GalleryPage : ContentPage, IDinoKeyTarget, IInkUnderStatusB
 			// Slice 317 item 6 (313 check 3 #1): with the page alive, no token of the gallery's own reaches this pass (the wait is canCancel: false), so an OperationCanceledException here is an HttpClient timeout
 			// or a cancelled inner wait, a real failure: it is reported like any other, not dropped without a line.
 			Debug.WriteLine($"Dino Reader gallery refresh failed: {ex}");
-			DinoFallbacks.Report(FallbackArea.Library, FallbackReason.StoryUnreadable); // Slice 325: the shelf keeps what it showed and is rebuilt on the next request; the same for every merged requester
+			DinoFallbacks.Report(FallbackArea.Library, FallbackUsage.ShelfRebuildReasonOf(ex)); // Slice 325: the shelf keeps what it showed and is rebuilt on the next request; the same for every merged requester
 		}
 		finally
 		{
@@ -1127,7 +1127,7 @@ public partial class GalleryPage : ContentPage, IDinoKeyTarget, IInkUnderStatusB
 		}
 
 #if DEBUG
-		Sirous.Reading.Mobile.Shared.Testing.TestHookLog.Write($"[Subscription] shelf columns={columns} grownUp={_mode.IsGrownUp}"); // the subscription flow pins the mock's 3 columns on a phone held upright (SB6)
+		Sirous.Reading.Mobile.Shared.Testing.TestHookLog.Write($"[Subscription] shelf columns={columns} grownUp={_mode.IsGrownUp}"); // the subscription flow pins the 2 columns of a phone held upright (Slice 465; Slice 418 made it 2); written once per layout key (ApplyShapeOnce), so the flow relies on the first layout of its clearState launch being inside the captured log window
 #endif
 		SetResourceIfChanged(TileWidthKey, -1.0);
 		SetResourceIfChanged(TileTitleLinesKey, 2);

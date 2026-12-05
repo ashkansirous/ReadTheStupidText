@@ -18,6 +18,7 @@ on:
       - 'src/Dino/DinoReader.App/Platforms/Windows/Package.appxmanifest'
       - 'src/Dino/DinoReader.App/Resources/Strings/AppResources.resx'
       - 'tools/dino/*.mjs'
+      - 'tools/dino/picture-lessons/**'
       - 'tools/dino/public-name.json'
       - 'docs/store-listings/dino/*.md'
       - 'docs/analytics/ninjalog-*.template.json'
@@ -36,6 +37,7 @@ on:
       - 'src/Dino/DinoReader.App/Platforms/Windows/Package.appxmanifest'
       - 'src/Dino/DinoReader.App/Resources/Strings/AppResources.resx'
       - 'tools/dino/*.mjs'
+      - 'tools/dino/picture-lessons/**'
       - 'tools/dino/public-name.json'
       - 'docs/store-listings/dino/*.md'
       - 'docs/analytics/ninjalog-*.template.json'
@@ -68,4 +70,4 @@ jobs:
         run: node tools/dino/check-public-name.mjs
 
       - name: Test the check
-        run: node --test "tools/dino/*.test.mjs"
+        run: node --test "tools/dino/*.test.mjs" "tools/dino/picture-lessons/*.test.mjs"

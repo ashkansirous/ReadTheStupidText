@@ -21,8 +21,11 @@ public partial class SonosLinkPage : ContentPage
 	private readonly IReadOnlyList<string> _languages = SonosLink.LanguagesFor(LanguageChoice.Current());
 	private readonly WaitController _wait;
 	private readonly BookPurchases _purchases;
+	private readonly GrownUpGate _gate;
+	private readonly GrownUpMode _mode;
 	private string _code = string.Empty;
 	private bool _done;
+	private Uri? _pendingCallback;
 	private bool _connecting;
 	private string? _sentProof;
 	private string? _sentClaim;
@@ -31,9 +34,11 @@ public partial class SonosLinkPage : ContentPage
 	private bool _proofSent;
 	private bool _proofRefused;
 
-	public SonosLinkPage(BookPurchases purchases)
+	public SonosLinkPage(BookPurchases purchases, GrownUpGate gate, GrownUpMode mode)
 	{
 		_purchases = purchases;
+		_gate = gate;
+		_mode = mode;
 		InitializeComponent();
 		LanguagePicker.ItemsSource = _languages.Select(code => LanguageNames.NativeName(code)).ToList();
 		LanguagePicker.SelectedIndex = 0;
@@ -58,6 +63,7 @@ public partial class SonosLinkPage : ContentPage
 
 		_code = code;
 		_done = false;
+		_pendingCallback = null;
 		ErrorLabel.IsVisible = false;
 	}
 
@@ -74,7 +80,14 @@ public partial class SonosLinkPage : ContentPage
 		_connecting = true;
 		try
 		{
-			await ConnectAsync(language);
+			if (_pendingCallback is { } pending)
+			{
+				await OpenSonosAsync(pending);
+			}
+			else
+			{
+				await ConnectAsync(language);
+			}
 		}
 		catch (Exception ex)
 		{
@@ -190,7 +203,6 @@ public partial class SonosLinkPage : ContentPage
 
 	private async Task HandBackAsync(Uri callback, string language)
 	{
-		_done = true;
 		await SonosLinkedProof.RememberAsync(_sentProof, _sentClaim); // C4: later renewals replace this proof at the Worker; a link made without one forgets the old one (review 1, finding 7)
 
 		Log($"connected language={language}");
@@ -200,6 +212,23 @@ public partial class SonosLinkPage : ContentPage
 			await DisplayAlertAsync(AppResources.SonosLink_Title, AppResources.SonosLink_FreeOnly, AppResources.Common_Ok);
 		}
 
+		await OpenSonosAsync(callback);
+	}
+
+	// Slice 504 (Kids category): leaving the app for Sonos is a link out, so a child who opened this screen must pass the grown-up gate first; the home stays linked either way.
+	// A refused or cancelled gate keeps the callback (the code is used up) and leaves _done clear, so a later Connect press re-runs only the gate and the opening (review finding 1).
+	private async Task OpenSonosAsync(Uri callback)
+	{
+		if (!_mode.IsGrownUp && !await _gate.RequestAsync(Navigation))
+		{
+			_pendingCallback = callback;
+			ConnectButton.Text = AppResources.SonosLink_TryAgain;
+			Log("sonos not opened: grown-up gate not passed");
+			return;
+		}
+
+		_pendingCallback = null;
+		_done = true;
 		try
 		{
 			await Launcher.Default.OpenAsync(callback);

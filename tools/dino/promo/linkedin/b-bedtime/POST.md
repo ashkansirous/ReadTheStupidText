@@ -20,7 +20,7 @@ What it does:
 - The app, the books and the audio come in 15 languages, so the same page can be read in English tonight and in Farsi
   or German tomorrow.
 - Grown-ups can record their own voice for any character. The recording stays on the phone.
-- Classic tales, retold for ages 3 to 9 so nobody gets hurt.
+- Classic tales, retold for ages 1 to 9 so nobody gets hurt.
 
 I built it in 5 weeks with Claude.
 
@@ -38,7 +38,7 @@ It's live now:
 - A voice per character, Google's Gemini voices: `tools/dino/premade-audio` (`gemini-3.8-flash-tts`).
 - Record your voice, stays on the phone: `Record_Title`; the app's "Your voice" screen says "Your voice stays on this
   phone. It is never uploaded."
-- Retold for ages 3-9 so nobody is hurt: the slice's facts list.
+- Retold for ages 1-9 so nobody is hurt: the slice's facts list.
 - 5 weeks: first Dino commit 2026-10-20.
 - Why (children between two or three languages, second-generation migrant families): the slice's Storyline, from the
   user.

@@ -10,6 +10,7 @@ import { assembleAudio } from './audio.mjs';
 import { checkVideo } from './check.mjs';
 import { closingStill, openingStill, pageStill, thumbnailStill, PAGE_HEIGHT, PAGE_WIDTH } from './frame.mjs';
 import { videoMetadata } from './metadata.mjs';
+import { readLogoSvg } from './logo.mjs';
 import { qrSvg } from './qr.mjs';
 import { creditsIn, loadPieces, titleIn } from './story.mjs';
 import { stringsFor } from './strings.mjs';
@@ -124,15 +125,15 @@ async function artFor({ story, language, bookDir, workDir, noQr }) {
     if (!urls.has(name)) urls.set(name, pathToFileURL(materialise(join(bookDir, 'high-res', name), join(workDir, 'pictures', name))).href);
     return urls.get(name);
   };
-  return { url, strings: stringsFor(language), qr: await qrSvg({ noQr }), title: titleIn(story, language) };
+  return { url, strings: stringsFor(language), qr: await qrSvg({ noQr }), logo: readLogoSvg(), title: titleIn(story, language) };
 }
 
 /** One Chrome still per state: the opening and closing cards, then one page still per highlighted sentence. */
 function captureStills({ story, language, groups, timeline, workDir, art }) {
   const pngs = new Map();
   const checkStills = [];
-  pngs.set('opening', stillPng(openingStill({ language, coverUrl: art.url('cover.jpg'), title: art.title, author: story.author, qrSvg: art.qr }), workDir, sizeOf));
-  pngs.set('closing', stillPng(closingStill({ language, backCoverUrl: art.url('back-cover.jpg'), credits: creditsIn(story, language), aiLine: art.strings.ai, grownUps: art.strings.grownUps, qrSvg: art.qr }), workDir, sizeOf));
+  pngs.set('opening', stillPng(openingStill({ language, coverUrl: art.url('cover.jpg'), title: art.title, author: story.author, credits: creditsIn(story, language), logoSvg: art.logo, qrSvg: art.qr }), workDir, sizeOf));
+  pngs.set('closing', stillPng(closingStill({ language, backCoverUrl: art.url('back-cover.jpg'), credits: creditsIn(story, language), aiLine: art.strings.ai, grownUps: art.strings.grownUps, logoSvg: art.logo, qrSvg: art.qr }), workDir, sizeOf));
   for (const scene of timeline.scenes.filter((s) => s.kind === 'page')) {
     const group = groups.find((g) => g.page === scene.page);
     for (const still of scene.stills) {

@@ -262,7 +262,7 @@ export function catalogToken(tracks: readonly Track[], origin = ""): string {
 }
 
 /**
- * The line under a book. In the story language's own words it is "Ages 3–5 · 6 min · Free"; with a phone language that differs and a title in it,
+ * The line under a book. In the story language's own words it is "Ages 3–5 · 6 min · Free" (the book's own range; the shelf title "Ages 1–5" is a wider band on purpose); with a phone language that differs and a title in it,
  * the title leads and the age part drops: "The Lion and the Mouse · 6 min · Free" (Slice 438, SET-Saved).
  */
 function bookLine(track: Track, label: string): string {

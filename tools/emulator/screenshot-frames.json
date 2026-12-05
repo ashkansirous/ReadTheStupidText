@@ -50,5 +50,17 @@
   { "shot": "sound-pill-getting", "flow": "reading-sound-pill-states", "label": "Reading page sound pill, Getting with a count (Slice 452)", "mock": "Dino Reader Batch 50 Sound States and Sonos.dc.html", "frame": "197" },
   { "shot": "sound-pill-wifi", "flow": "reading-sound-pill-states", "label": "Reading page sound pill, waiting for the internet (Slice 452)", "mock": "Dino Reader Batch 50 Sound States and Sonos.dc.html", "frame": "198" },
   { "shot": "sound-pill-preparing", "flow": "reading-sound-pill-states", "label": "Reading page sound pill, getting ready (Slice 452)", "mock": "Dino Reader Batch 50 Sound States and Sonos.dc.html", "frame": "198" },
-  { "shot": "sound-pill-nosound", "flow": "reading-sound-pill-states", "label": "Reading page sound pill, no sound (Slice 452)", "mock": "Dino Reader Batch 50 Sound States and Sonos.dc.html", "frame": "199" }
+  { "shot": "sound-pill-nosound", "flow": "reading-sound-pill-states", "label": "Reading page sound pill, no sound (Slice 452)", "mock": "Dino Reader Batch 50 Sound States and Sonos.dc.html", "frame": "199" },
+  { "shot": "spkfirst-pages-1-fa-tortoise-p3", "flow": "spkfirst-pages", "label": "Slice 491 fa tortoise p3", "mock": "none", "frame": "491" },
+  { "shot": "spkfirst-pages-3-ar-tortoise-p3", "flow": "spkfirst-pages", "label": "Slice 491 ar tortoise p3", "mock": "none", "frame": "491" },
+  { "shot": "spkfirst-pages-4-en-tortoise-p3", "flow": "spkfirst-pages", "label": "Slice 491 en tortoise p3", "mock": "none", "frame": "491" },
+  { "shot": "spkfirst-play-1", "flow": "spkfirst-play", "label": "Slice 491 read aloud 1", "mock": "none", "frame": "491" },
+  { "shot": "spkfirst-play-2", "flow": "spkfirst-play", "label": "Slice 491 read aloud 2", "mock": "none", "frame": "491" },
+  { "shot": "spkfirst-play-3", "flow": "spkfirst-play", "label": "Slice 491 read aloud 3", "mock": "none", "frame": "491" },
+  { "shot": "spkfirst-play-4", "flow": "spkfirst-play", "label": "Slice 491 read aloud 4", "mock": "none", "frame": "491" },
+  { "shot": "spkfirst-play-5", "flow": "spkfirst-play", "label": "Slice 491 read aloud 5", "mock": "none", "frame": "491" },
+  { "shot": "spkfirst-play-6", "flow": "spkfirst-play", "label": "Slice 491 read aloud 6", "mock": "none", "frame": "491" },
+  { "shot": "spkfirst-pages-2-fa-tortoise-p4", "flow": "spkfirst-pages", "label": "Slice 491 fa tortoise p4", "mock": "none", "frame": "491" },
+  { "shot": "spkfirst-action-after-fa-p4", "flow": "spkfirst-action-after", "label": "Slice 491 action after quote fa p4", "mock": "none", "frame": "491" },
+  { "shot": "spkfirst-action-after-ar-p4", "flow": "spkfirst-action-after", "label": "Slice 491 action after quote ar p4", "mock": "none", "frame": "491" }
 ]

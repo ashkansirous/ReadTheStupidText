@@ -250,6 +250,28 @@ async function prepareRetry({ auth, file, size, body, step, state, io, retries }
 
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
+const ERROR_BODY_LOG_LIMIT = 2000;
+
+/**
+ * Pure: what a failed API call said, from the error `call` throws: HTTP status, the Google error's first `reason` and `domain`
+ * (error.errors[0]), its message, and the whole response body (cut to ERROR_BODY_LOG_LIMIT). A body that is not the Google
+ * error JSON keeps `reason` null and the raw text, so nothing the API said is lost. Slice 435 item 4: thumbnails.set answered 403
+ * "The thumbnail can't be set for the specified video" and the cause was never read, so the next failure is logged in full.
+ */
+export function apiErrorDetail(error) {
+  const raw = String(error?.body ?? '');
+  let parsed = null;
+  try { parsed = JSON.parse(raw)?.error ?? null; } catch { parsed = null; }
+  const first = parsed?.errors?.[0];
+  return {
+    status: error?.status ?? null,
+    reason: first?.reason ?? parsed?.status ?? null,
+    domain: first?.domain ?? null,
+    message: first?.message ?? parsed?.message ?? (parsed ? null : error?.message ?? null),
+    body: raw.slice(0, ERROR_BODY_LOG_LIMIT),
+  };
+}
+
 export async function setThumbnail(token, videoId, file) {
   await call(token, 'POST', `${UPLOAD_API}/thumbnails/set?videoId=${videoId}`, readFileSync(file), { 'Content-Type': 'image/jpeg' });
 }
@@ -287,6 +309,18 @@ export async function ensurePlaylist(token, title, language, privacy) {
 
 export async function addToPlaylist(token, playlistId, videoId) {
   await call(token, 'POST', `${API}/playlistItems?part=snippet`, JSON.stringify({ snippet: { playlistId, resourceId: { kind: 'youtube#video', videoId } } }), { 'Content-Type': 'application/json' });
+}
+
+/** Read-back of a playlist's membership: walks playlistItems.list (part=contentDetails, playlistId, nextPageToken) and is true when an item's contentDetails.videoId is this video. */
+export async function playlistHasVideo(token, playlistId, videoId) {
+  let pageToken = '';
+  do {
+    const url = `${API}/playlistItems?part=contentDetails&playlistId=${encodeURIComponent(playlistId)}&maxResults=${PLAYLIST_FETCH_LIMIT}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+    const page = await (await call(token, 'GET', url)).json();
+    if (page.items?.some((item) => item.contentDetails?.videoId === videoId)) return true;
+    pageToken = page.nextPageToken ?? '';
+  } while (pageToken);
+  return false;
 }
 
 const UPDATABLE_STATUS = ['embeddable', 'license', 'publicStatsViewable', 'selfDeclaredMadeForKids', 'containsSyntheticMedia'];

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings with a Listening group</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}button{font:inherit;margin:0}</style>
+</helmet>
+<div style="width:405px;display:flex;flex-direction:column;gap:12px;font-family:'Fredoka',system-ui,sans-serif;color:#2b2540">
+<div style="width:405px;height:864px;box-sizing:border-box;border-radius:55px;overflow:hidden;background:#F3EFE6;border:6px solid #2b2540;display:flex;flex-direction:column;position:relative">
+<div style="height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 40px;font-size:15px;font-weight:600;position:relative"><span>9:41</span><div style="position:absolute;left:50%;top:11px;margin-left:-63px;width:126px;height:37px;border-radius:19px;background:#000"></div><span>100%</span></div>
+<div style="display:flex;align-items:center;gap:10px;padding:8px 14px 8px 18px;flex-shrink:0"><span style="font-size:20px;font-weight:600">Settings</span><span style="height:26px;padding:0 10px;border-radius:13px;background:#ECE7FF;color:#3f3bc4;font-size:12.5px;font-weight:700;display:flex;align-items:center">Unlocked · 9s</span></div>
+
+<div style="flex:1;min-height:0;padding:0 14px;overflow:hidden">
+<div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#5a5470;text-transform:uppercase;padding:10px 4px 6px">Reading</div>
+<div style="background:#ffffff;border-radius:18px;overflow:hidden">
+<div style="min-height:50px;display:flex;align-items:center;gap:10px;padding:6px 16px"><span style="flex:1;font-size:15px">Language</span><span style="font-size:14px;font-weight:600;color:#5a5470">English</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></div>
+<div style="min-height:50px;display:flex;align-items:center;gap:10px;padding:6px 16px;border-top:1px solid #efe9dd"><span style="flex:1;font-size:15px">Story languages</span><span style="font-size:14px;font-weight:600;color:#5a5470">English, فارسی</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></div>
+<div style="min-height:50px;display:flex;align-items:center;gap:10px;padding:6px 16px;border-top:1px solid #efe9dd"><span style="flex:1;font-size:15px">Reading speed</span><span style="font-size:14px;font-weight:600;color:#5a5470">1x</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></div>
+</div>
+
+<div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#5a5470;text-transform:uppercase;padding:14px 4px 6px">Listening</div>
+<div style="background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 2px #c9c0f5">
+<div style="min-height:58px;display:flex;align-items:center;gap:12px;padding:6px 16px"><div style="width:34px;height:34px;border-radius:10px;background:#ECE7FF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B57E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5.5l11-2V16"></path><circle cx="6.5" cy="18" r="2.5"></circle><circle cx="17.5" cy="16" r="2.5"></circle></svg></div><div style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px">Background music</span><span style="font-size:12.5px;color:#5a5470">Whole playlist · 10 tracks</span></div><span style="font-size:14px;font-weight:600;color:#5a5470">On</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></div>
+<div style="min-height:58px;display:flex;align-items:center;gap:12px;padding:6px 16px;border-top:1px solid #efe9dd"><div style="width:34px;height:34px;border-radius:10px;background:#ECE7FF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B57E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3"></path><path d="M4 11V9a3 3 0 0 1 3-3h13"></path><path d="M7 21l-3-3 3-3"></path><path d="M20 13v2a3 3 0 0 1-3 3H4"></path></svg></div><div style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px">Non-stop reading</span><span style="font-size:12.5px;color:#5a5470">One book, then stop</span></div><span style="font-size:14px;font-weight:600;color:#5a5470">Off</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></div>
+</div>
+
+<div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#5a5470;text-transform:uppercase;padding:14px 4px 6px">Books and buying</div>
+<div style="background:#ffffff;border-radius:18px;overflow:hidden">
+<div style="min-height:50px;display:flex;align-items:center;gap:10px;padding:6px 16px"><div style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px">Subscription</span><span style="font-size:12.5px;color:#5a5470">Yearly · renews on 15 Nov 2027</span></div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></div>
+<div style="min-height:50px;display:flex;align-items:center;gap:10px;padding:6px 16px;border-top:1px solid #efe9dd"><span style="flex:1;font-size:15px">Restore purchases</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></div>
+</div>
+</div>
+
+<div style="flex-shrink:0;background:#ffffff;border-top:1px solid #e8e1d3;padding:6px 8px 34px;display:grid;grid-template-columns:repeat(4, minmax(0, 1fr))">
+<div style="height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5a5470"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4z"></path><path d="M16 5.5l3.5-.8 3 14.3-3.5.8z"></path></svg><span style="font-size:12px;font-weight:600">Books</span></div>
+<div style="height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5a5470"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5L5.5 4h13L20 9.5"></path><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"></path><path d="M5.5 11.5V20h13v-8.5"></path></svg><span style="font-size:12px;font-weight:600">Store</span></div>
+<div style="height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5B57E8"><div style="width:52px;height:28px;border-radius:14px;background:#ECE7FF;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"></path></svg></div><span style="font-size:12px;font-weight:600">Settings</span></div>
+<div style="height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5B57E8"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5B57E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.8-1.2"></path></svg><span style="font-size:12px;font-weight:700">Unlocked</span></div>
+</div>
+<div style="position:absolute;bottom:8px;left:50%;margin-left:-67px;width:134px;height:5px;border-radius:3px;background:#2b2540"></div>
+</div>
+<div style="font-size:12.5px;color:#5a5470;line-height:1.5">A new “Listening” group in Settings (behind the grown-up lock as today), right under Reading. Each row opens its own page (MU2, MU3) and shows its state. The purple edge is only to point it out in this mock.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":405,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -76,6 +76,7 @@ internal static class BookCommands
             string folder = Path.Combine(StoreBuilder.StoreFolder(), spec.Id);
             File.Delete(Path.Combine(folder, StoreBuilder.PackageFileName(spec.Version)));
             File.Delete(Path.Combine(folder, HighResPack.HdPackageFileName(spec.Version)));
+            File.Delete(Path.Combine(folder, QuickPack.QuickPackageFileName(spec.Version)));
             return $"{book.Stem} did not build: {e.Message}";
         }
     }
@@ -85,7 +86,7 @@ internal static class BookCommands
     {
         try
         {
-            await StoreBuilder.WritePackageAsync(story, spec, library, book.CoverThumbPath, HighResPack.Find(book));
+            await StoreBuilder.WritePackageAsync(story, spec, library, book.CoverThumbPath, HighResPack.Find(book), QuickPack.Find(book));
             return null;
         }
         catch (Exception e) when (e is InvalidOperationException or JsonException or IOException or InvalidDataException)
@@ -93,6 +94,7 @@ internal static class BookCommands
             string folder = Path.Combine(StoreBuilder.StoreFolder(), spec.Id);
             File.Delete(Path.Combine(folder, StoreBuilder.PackageFileName(spec.Version)));
             File.Delete(Path.Combine(folder, HighResPack.HdPackageFileName(spec.Version)));
+            File.Delete(Path.Combine(folder, QuickPack.QuickPackageFileName(spec.Version)));
             return $"{book.Stem} did not build: {e.Message}";
         }
     }
@@ -127,6 +129,7 @@ internal static class BookCommands
         problems.AddRange(CheckStoreTitles());
         problems.AddRange(await CheckHighResAsync());
         problems.AddRange(await CheckStartersAsync());
+        problems.AddRange(SpeakerFirstLines.CheckBooks(Books.All, strict: true, SpeakerFirstLines.Baseline()));
         problems.ForEach(p => Console.Error.WriteLine(p));
         Console.WriteLine(problems.Count == 0 ? $"All {Books.All.Count} books are current." : $"{problems.Count} problem(s).");
         return problems.Count == 0 ? 0 : 1;

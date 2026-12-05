@@ -29,19 +29,19 @@ public class StoreFilterTests
         Assert.Equal(["Peter", "Duckling", "Lion", "Plain"], Titles(StoreAgeBand.UpTo5));
 
     [Fact]
-    public void From6To8_MatchesOverlap_IncludingARangeThatStartsEarlier() =>
-        Assert.Equal(["Peter", "Duckling", "Lion", "Plain"], Titles(StoreAgeBand.From6To8));
+    public void From6To9_MatchesOverlap_IncludingARangeThatStartsEarlier() =>
+        Assert.Equal(["Peter", "Duckling", "Lion", "Teen", "Plain"], Titles(StoreAgeBand.From6To9));
 
     [Fact]
-    public void From9To12_MatchesOnlyRangesReachingNine() =>
-        Assert.Equal(["Teen", "Plain"], Titles(StoreAgeBand.From9To12));
-
-    [Fact]
-    public void From9To12_IncludesStoriesAgedThirteenAndOver()
+    public void From6To9_IncludesStoriesAgedTenAndOver_AndSkipsTheYoungest()
     {
-        StoreItem[] items = [Item("Older", 13, 16), Item("Young", 3, 6)];
-        Assert.Equal(["Older"], StoreFilter.Apply(items, StoreAgeBand.From9To12, null).Select(i => i.Title).ToArray());
+        StoreItem[] items = [Item("Older", 13, 16), Item("Young", 1, 4)];
+        Assert.Equal(["Older"], StoreFilter.Apply(items, StoreAgeBand.From6To9, null).Select(i => i.Title).ToArray());
     }
+
+    [Fact]
+    public void TheShelvesAreOneToFiveAndSixToNine() =>
+        Assert.Equal([StoreAgeBand.All, StoreAgeBand.UpTo5, StoreAgeBand.From6To9], Enum.GetValues<StoreAgeBand>());
 
     // Slice 394: BandsWithBooks / EffectiveBand and the one-band-per-book ranges.
     [Fact]
@@ -53,7 +53,7 @@ public class StoreFilterTests
 
     [Fact]
     public void BandsWithBooks_TwoBands_NeverListsAllAgesOrAnEmptyBand() =>
-        Assert.Equal([StoreAgeBand.UpTo5, StoreAgeBand.From6To8], StoreFilter.BandsWithBooks([Item("A", 3, 5), Item("B", 6, 8)]));
+        Assert.Equal([StoreAgeBand.UpTo5, StoreAgeBand.From6To9], StoreFilter.BandsWithBooks([Item("A", 3, 5), Item("B", 6, 8)]));
 
     [Fact]
     public void BandsWithBooks_ABookWithNoRange_DoesNotMakeAnEmptyBandLookFull() =>
@@ -65,14 +65,16 @@ public class StoreFilterTests
     [Fact]
     public void EffectiveBand_FallsBackToAll_WhenTheBandLostItsLastBook()
     {
-        Assert.Equal(StoreAgeBand.All, StoreFilter.EffectiveBand(StoreAgeBand.From9To12, [StoreAgeBand.UpTo5, StoreAgeBand.From6To8]));
-        Assert.Equal(StoreAgeBand.UpTo5, StoreFilter.EffectiveBand(StoreAgeBand.UpTo5, [StoreAgeBand.UpTo5, StoreAgeBand.From6To8]));
+        Assert.Equal(StoreAgeBand.All, StoreFilter.EffectiveBand(StoreAgeBand.From6To9, [StoreAgeBand.UpTo5]));
+        Assert.Equal(StoreAgeBand.UpTo5, StoreFilter.EffectiveBand(StoreAgeBand.UpTo5, [StoreAgeBand.UpTo5, StoreAgeBand.From6To9]));
         Assert.Equal(StoreAgeBand.All, StoreFilter.EffectiveBand(StoreAgeBand.All, []));
     }
 
     [Theory]
     [InlineData(3, 5, StoreAgeBand.UpTo5)]
-    [InlineData(6, 8, StoreAgeBand.From6To8)]
+    [InlineData(1, 5, StoreAgeBand.UpTo5)]
+    [InlineData(6, 8, StoreAgeBand.From6To9)]
+    [InlineData(6, 9, StoreAgeBand.From6To9)]
     public void NarrowedRanges_PutABookUnderExactlyOneBand(int min, int max, StoreAgeBand expected)
     {
         StoreItem item = Item("Book", min, max);
@@ -125,15 +127,16 @@ public class StoreFilterTests
         Assert.Equal(StoreAgeBand.UpTo5, s.Band);
         Assert.Equal("Aesop", s.Author);
         Assert.True(s.ChipsShown);
-        Assert.Equal([StoreAgeBand.UpTo5, StoreAgeBand.From6To8, StoreAgeBand.From9To12], s.VisibleBands);
+        Assert.Equal([StoreAgeBand.UpTo5, StoreAgeBand.From6To9], s.VisibleBands);
         Assert.True(s.AuthorRowShown);
     }
 
     [Fact]
     public void Resolve_AfterAChipTap_DropsAnAuthorTheNewBandDoesNotOffer()
     {
-        StoreFilterState s = StoreFilter.Resolve(Items, StoreAgeBand.From9To12, "Potter");
-        Assert.Equal(StoreAgeBand.From9To12, s.Band);
+        StoreItem[] items = [Item("A", 3, 5, "Potter"), Item("B", 3, 5, "Aesop"), Item("C", 7, 9, "Aesop")];
+        StoreFilterState s = StoreFilter.Resolve(items, StoreAgeBand.From6To9, "Potter");
+        Assert.Equal(StoreAgeBand.From6To9, s.Band);
         Assert.Null(s.Author);
         Assert.Equal(["Aesop"], s.AuthorsInBand);
         Assert.False(s.AuthorRowShown);
@@ -142,8 +145,8 @@ public class StoreFilterTests
     [Fact]
     public void Resolve_AfterAnAuthorTap_KeepsTheBand()
     {
-        StoreFilterState s = StoreFilter.Resolve(Items, StoreAgeBand.From6To8, "Andersen");
-        Assert.Equal((StoreAgeBand.From6To8, "Andersen"), (s.Band, s.Author));
+        StoreFilterState s = StoreFilter.Resolve(Items, StoreAgeBand.From6To9, "Andersen");
+        Assert.Equal((StoreAgeBand.From6To9, "Andersen"), (s.Band, s.Author));
         Assert.Equal(["Duckling"], StoreFilter.Apply(Items, s.Band, s.Author).Select(i => i.Title));
     }
 
@@ -155,7 +158,7 @@ public class StoreFilterTests
     public void Resolve_ABandThatEmpties_FallsBackToAll_AndTheListIsNotFiltered()
     {
         StoreItem[] items = [Item("A", 3, 5, "X"), Item("B", 3, 5, "Y")];
-        StoreFilterState s = StoreFilter.Resolve(items, StoreAgeBand.From9To12, null);
+        StoreFilterState s = StoreFilter.Resolve(items, StoreAgeBand.From6To9, null);
         Assert.Equal(StoreAgeBand.All, s.Band);
         Assert.False(s.ChipsShown);
         Assert.Equal(2, StoreFilter.Apply(items, s.Band, s.Author).Count);
@@ -176,14 +179,14 @@ public class StoreFilterTests
     public void Resolve_BandEmptiesAndReturns_BandComesBack_AuthorDoesNot()
     {
         StoreItem[] young = [Item("A", 3, 5, "X"), Item("B", 3, 5, "Y")];
-        StoreItem[] withTeens = [.. young, Item("C", 10, 12, "Z"), Item("D", 10, 12, "W")];
-        Assert.Equal("Z", StoreFilter.Resolve(withTeens, StoreAgeBand.From9To12, "Z").Author);
+        StoreItem[] withTeens = [.. young, Item("C", 7, 9, "Z"), Item("D", 7, 9, "W")];
+        Assert.Equal("Z", StoreFilter.Resolve(withTeens, StoreAgeBand.From6To9, "Z").Author);
 
-        StoreFilterState emptied = StoreFilter.Resolve(young, StoreAgeBand.From9To12, "Z");
+        StoreFilterState emptied = StoreFilter.Resolve(young, StoreAgeBand.From6To9, "Z");
         Assert.Equal((StoreAgeBand.All, null), (emptied.Band, emptied.Author));
 
-        StoreFilterState returned = StoreFilter.Resolve(withTeens, StoreAgeBand.From9To12, emptied.Author);
-        Assert.Equal((StoreAgeBand.From9To12, null), (returned.Band, returned.Author));
+        StoreFilterState returned = StoreFilter.Resolve(withTeens, StoreAgeBand.From6To9, emptied.Author);
+        Assert.Equal((StoreAgeBand.From6To9, null), (returned.Band, returned.Author));
         Assert.Equal(2, StoreFilter.Apply(withTeens, returned.Band, returned.Author).Count);
     }
 
@@ -191,9 +194,9 @@ public class StoreFilterTests
     [Fact]
     public void Resolve_AfterClearingAnEmptyRequestedBand_StaysOnAll_WhenTheBandReturns()
     {
-        StoreItem[] withTeens = [Item("A", 3, 5, "X"), Item("B", 3, 5, "Y"), Item("C", 10, 12, "Z")];
+        StoreItem[] withTeens = [Item("A", 3, 5, "X"), Item("B", 3, 5, "Y"), Item("C", 7, 9, "Z")];
         Assert.Equal(StoreAgeBand.All, StoreFilter.Resolve(withTeens, StoreAgeBand.All, null).Band);
-        Assert.Equal(StoreAgeBand.From9To12, StoreFilter.Resolve(withTeens, StoreAgeBand.From9To12, null).Band);
+        Assert.Equal(StoreAgeBand.From6To9, StoreFilter.Resolve(withTeens, StoreAgeBand.From6To9, null).Band);
     }
 
     [Fact]

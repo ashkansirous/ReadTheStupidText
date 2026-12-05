@@ -1,6 +1,9 @@
 // Measures one dino-story-illustrator run from its subagent transcript (a .jsonl under
 // ~/.claude/projects/<project>/<session>/subagents/). Dependency-free Node (Slice 356).
 // Usage: node illustrator-usage.mjs <subagent.jsonl> [more.jsonl ...]
+// Slice 499: pass the illustrator's transcript and every `gemini-draw` transcript it started (their brief opens with `GEMINI-DRAW BRIEF`);
+// after the per-run reports it prints turns and tokens by model and the tokens per picture. The first-turn context of a draw run is the
+// "context first" line of its own report (the target is below 40k).
 // Prints turns, context size (first, median, peak, last), cache reads, image blocks by kind, calls by tool,
 // pictures saved (a javascript_tool result of `image/jpeg <bytes>`, what `__grab` returns) and, per picture, seconds, context and cache reads.
 import fs from 'node:fs';
@@ -53,9 +56,48 @@ async function readRun(file) {
   return run;
 }
 
+// Slice 499: the illustrator starts one `gemini-draw` agent per picture; its brief opens with this marker line, so its transcript is told apart
+// from the illustrator's own even when both are passed in one list.
+export const DRAW_BRIEF_MARKER = 'GEMINI-DRAW BRIEF';
+function hasDrawMarker(content) {
+  const text = typeof content === 'string' ? content : (Array.isArray(content) ? content.filter(p => p.type === 'text').map(p => p.text).join('\n') : '');
+  return text.includes(DRAW_BRIEF_MARKER);
+}
+export const roleOf = content => (hasDrawMarker(content) ? 'draw' : 'illustrator');
+
+export const tokensOf = usage => contextOf(usage) + (usage.output_tokens || 0);
+
+// Adds up turns and tokens by model over every run, and the pictures the `gemini-draw` runs saved (their `__grab` results),
+// so one number shows what a picture costs on each model.
+export function costByModel(runs) {
+  const models = {};
+  let pictures = 0;
+  for (const run of runs) {
+    const key = run.model || 'unknown';
+    const row = models[key] || (models[key] = { runs: 0, turns: 0, tokens: 0 });
+    row.runs++;
+    row.turns += run.turns.length;
+    row.tokens += run.turns.reduce((sum, turn) => sum + tokensOf(turn.usage), 0);
+    if (run.role === 'draw') pictures += run.saves.length;
+  }
+  return { models, pictures, drawRuns: runs.filter(run => run.role === 'draw').length };
+}
+
+function printCost(runs) {
+  const cost = costByModel(runs);
+  if (!cost.drawRuns) return;
+  console.log(`\nall runs together: ${runs.length} runs (${cost.drawRuns} gemini-draw), pictures saved by gemini-draw ${cost.pictures}`);
+  for (const [model, row] of Object.entries(cost.models)) {
+    const perPicture = cost.pictures ? `, ${Math.round(row.tokens / cost.pictures)} tokens and ${(row.turns / cost.pictures).toFixed(1)} turns per picture` : '';
+    console.log(`  ${model}: ${row.runs} runs, ${row.turns} turns, ${row.tokens} tokens${perPicture}`);
+  }
+}
+
 function readMessage(run, entry, seenMessages, toolUses) {
   const message = entry.message;
   if (entry.type === 'assistant' && message.usage) recordTurn(run, entry, seenMessages);
+  if (entry.type === 'assistant' && message.model && !run.model) run.model = message.model;
+  if (entry.type === 'user' && run.role !== 'draw' && hasDrawMarker(message.content)) run.role = 'draw';
   const content = Array.isArray(message.content) ? message.content : [];
   for (const block of content) {
     if (block.type === 'tool_use') recordCall(run, entry, block, toolUses);
@@ -173,7 +215,13 @@ async function main(files) {
     console.error('usage: node illustrator-usage.mjs <subagent.jsonl> [more.jsonl ...]');
     process.exit(2);
   }
-  for (const file of files) report(file, await readRun(file));
+  const runs = [];
+  for (const file of files) {
+    const run = await readRun(file);
+    runs.push(run);
+    report(file, run);
+  }
+  printCost(runs);
 }
 
 const isEntryScript = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);

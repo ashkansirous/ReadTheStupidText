@@ -1084,7 +1084,7 @@ test("the link page sends a phone without the app to the store of its system", (
   assert.equal(storeFor(ipadAsMac, 5).system, "ios");
   assert.equal(storeFor(ipadAsMac, 0).system, "other");
   assert.equal(storeFor(windows, 0).url, "https://apps.microsoft.com/detail/9N9VHRLCZXN5");
-  assert.deepEqual(storeFor("Mozilla/5.0 (X11; Linux x86_64) Firefox/120", 0), { system: "other", url: "https://dinoreader.sirous.uk/" });
+  assert.deepEqual(storeFor("Mozilla/5.0 (X11; Linux x86_64) Firefox/120", 0), { system: "other", url: "https://elinsoft.co.uk/dino" });
   assert.equal(storeFor("", 0).system, "other");
   const home = readFileSync(new URL("../site/dino/index.html", import.meta.url), "utf8");
   for (const url of [PLAY, "https://apps.apple.com/app/id6825053435", "https://apps.microsoft.com/detail/9N9VHRLCZXN5"]) assert.ok(home.includes(url), `${url} is on the Dino home page`);

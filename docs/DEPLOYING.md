@@ -20,12 +20,14 @@ The same Worker also serves `https://dinoreader.sirous.uk/` (a second custom dom
 `site/dino/`, anything else serves the Read The Stupid Text files above. The host names
 are constants (`Host` in `worker/downloads.ts`, routing in `resolveSite`).
 
+**Third host (Slice 467):** `https://dino.elinsoft.co.uk/` is a third custom domain in `wrangler.jsonc` (`elinsoft.co.uk` is already a Cloudflare zone on this account, so the release pipeline creates the DNS record; never a shell deploy) and serves the same Dino site as `dinoreader.sirous.uk`: `DINO_HOSTS`/`isDinoHost` in `worker/download-keys.mjs` are the one list, and `check-configs` fails when either custom domain is missing. The Sonos integration's host. Its Reporting Endpoint is `https://dino.elinsoft.co.uk/sonos/v2` (Sonos portal, an owner step): `POST /sonos/v2/timePlayed` and `/sonos/v2.0/timePlayed` count plays, and `GET`/`HEAD` on `/sonos/v2` or `/sonos/v2.0` (with or without a trailing slash) answer 200 with an empty body for the portal's reachability check.
+
 | URL on `dinoreader.sirous.uk` | Served from |
 | --- | --- |
 | `/`, `/index.html` | `site/dino/index.html` |
 | `/privacy`, `/privacy.html` | `site/dino/privacy.html` (the Play Console privacy policy URL) |
 | `/download`, `/download/*` | 302 to `/#platforms` |
-| `/dino/icon.png` | `site/dino/icon.png` (the "Book hug" icon, copied from `docs/design/dino-reader/icons/android/play-store-512.png`) |
+| `/dino/icon.png` | `site/dino/icon.png` (the new Dino icon, made from `src/Dino/Branding/dino-icon-full.png` by `node tools/dino/icon/make-icons.mjs`; Slice 498) |
 | `/img/control-panel.webp` (on `readthestupidtext.sirous.uk`) | `site/img/control-panel.webp` (the hero screenshot of the Windows control panel) |
 | `/dino/shot-reading.webp` (on `dinoreader.sirous.uk`) | `site/dino/shot-reading.webp` (the hero screenshot of the reading screen) |
 
@@ -42,7 +44,7 @@ creates the DNS record. If a record named `dinoreader` already exists, Cloudflar
 returned NXDOMAIN from 1.1.1.1 and 8.8.8.8, so there is none to remove. The Workers Builds
 watch paths already cover `worker/**`, `site/**` and `wrangler.jsonc`.
 
-**After the first deploy** the user pastes `https://dinoreader.sirous.uk/privacy` into Play
+**After the first deploy** the user pastes `https://elinsoft.co.uk/dino/privacy` into Play
 Console (Dino Reader, App content, Privacy policy). Fetch `/` and `/privacy` first and check
 the three security headers.
 
@@ -57,7 +59,9 @@ Dashboard settings for Workers Builds (Workers & Pages -> `readthestupidtext` ->
 Settings -> Builds):
 
 - Git repository: `ashkansirous/ReadTheStupidText`, production branch `main`.
-- Build command: empty. Deploy command: `npx wrangler deploy`. Root directory: `/`.
+- Build command: empty. Deploy command: `npx wrangler deploy`. Root directory: `/`. The CRLF check on `site/`
+  (`node worker/check-site-eol.mjs`) still runs on every `wrangler deploy`, Workers Builds included, because both
+  wrangler configs carry it as `build.command` (Slice 501).
 - **Build watch paths** (include): `worker/**`, `site/**`, `wrangler.jsonc`,
   `package.json`, `package-lock.json`. A push that only touches `src/**` or the
   other docs does not trigger a build.
@@ -122,7 +126,7 @@ deploy attaches the domain, which takes seconds; HTTPS answered within ~10 s.
    `/privacy`, `/privacy.html` return 200 with the security headers; `/nope` returns 404.
 2. **Switch the hostname.** Delete the `readthestupidtext` CNAME in the Cloudflare
    dashboard (DNS → Records), then immediately run `npm run deploy` (= the CRLF check +
-   `npx wrangler deploy`, real config), which attaches the custom domain. Verify
+   `npx wrangler deploy`, real config; wrangler runs the same check again through `build.command`), which attaches the custom domain. Verify
    `https://readthestupidtext.sirous.uk/` and `/privacy.html`: the response has a
    `cf-ray` header and no `server: GitHub.com`, and the bodies are byte-identical to the
    Pages copies. Compare against the committed LF blobs on `origin/main`, **not** the
@@ -237,4 +241,4 @@ A Worker deployed first still works: without `prev_token_*` the media route take
 
 ## Deploying from Windows
 
-A Windows checkout with `core.autocrlf=true` writes `site/` with CRLF line endings, which would upload different bytes than git (and than Workers Builds on Linux). `npm run deploy` runs `worker/check-site-eol.mjs` first and refuses; fix with `git -c core.autocrlf=false checkout -- site/`.
+A Windows checkout with `core.autocrlf=true` writes `site/` with CRLF line endings, which would upload different bytes than git (and than Workers Builds on Linux). `npm run deploy` runs `worker/check-site-eol.mjs` first and refuses, and every plain `wrangler deploy` (Workers Builds included) runs it too through `build.command` in both wrangler configs; fix with `git -c core.autocrlf=false checkout -- site/`.

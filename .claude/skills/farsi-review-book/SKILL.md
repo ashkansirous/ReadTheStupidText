@@ -13,6 +13,7 @@ Arabic is out of scope (user, 2026-10-27).
 ## Rules the user set (do not relax)
 
 - **Prefill.** Copy the user's answers from every earlier book's page, matched by the Farsi word, into the new page as done.
+  Names in `docs/books/fa-glossary.md` are prefilled the same way, from their "Sounds like" column.
   Only words never answered before show under "To check". "95% of the time they're pronounced the same; don't waste my time."
 - **Never accept a misaligned spelling.** A Finglish answer counts as checked only when `finglish_to_marks` lines it up with
   the word's letters. A misaligned one stays under "To check" with the problem shown.

@@ -64,14 +64,14 @@
 		<RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And '$(Platform)' == 'x64'">win-x64</RuntimeIdentifier>
 		<RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And '$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
 	</PropertyGroup>
-	<!-- The ready-made "Book hug" tile, store and splash art, copied from docs/design/dino-reader/icons/windows.
+	<!-- The tile, store and splash art, made by tools/dino/icon/make-icons.mjs from src/Dino/Branding/dino-icon-full.png.
 	     Deliberately NO <MauiIcon>: it would generate different art over these. -->
 	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
 		<Content Include="Platforms\Windows\Assets\*.png" Link="Assets\%(Filename)%(Extension)" />
 	</ItemGroup>
 
-	<!-- iOS app icon (Slice 67): the ready-made "Book hug" asset catalog (iOS 18 light/dark/tinted
-	     1024s), copied from docs/design/dino-reader/icons/ios, never regenerated. Deliberately NO
+	<!-- iOS app icon (Slice 67): the asset catalog (iOS 18 light/dark/tinted
+	     1024s), made by tools/dino/icon/make-icons.mjs, never hand-edited. Deliberately NO
 	     <MauiIcon> for the same reason as Android: it would generate a different icon. The legacy
 	     sizes are unused because the deployment target uses single-size icons, which actool expands.
 	     The catalog is declared explicitly as ImageAsset items linked at Assets.xcassets\ and named by
@@ -136,13 +136,13 @@
 	</Target>
 
 	<!-- App icon: deliberately NO <MauiIcon>. MauiIcon generates a mipmap/appicon adaptive icon
-	     and rewrites the manifest's android:icon, which would overwrite the ready-made "Book hug"
+	     and rewrites the manifest's android:icon, which would overwrite the icon
 	     set in Platforms/Android/Resources/mipmap-*. Those folders are picked up as Android
 	     resources by convention and AndroidManifest.xml points at @mipmap/ic_launcher(_round). -->
 	<ItemGroup>
 		<!-- Fonts (SIL OFL 1.1, licences in Licenses/ and STORE.md): bundled, never fetched at runtime. -->
 		<MauiFont Include="Resources\Fonts\*" />
-		<!-- The gallery's top-bar app icon (copied from docs/design/dino-reader/icons/android/play-store-512.png). -->
+		<!-- The gallery's top-bar app icon (made by tools/dino/icon/make-icons.mjs). -->
 		<MauiImage Include="Resources\Images\dino_icon.png" BaseSize="40,40" />
 		<!-- Slice 143: the app icon at the wait overlay's 84 size (dino_icon is a 40 base and would blur). -->
 		<MauiImage Include="Resources\Images\dino_wait.png" BaseSize="84,84" />

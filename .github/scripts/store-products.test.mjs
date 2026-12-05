@@ -10,15 +10,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
     ALL_STORES, MANUAL_STEPS, Outcome, Store, activateBody, addOnProductIds, appleAvailabilityBody, appleLocalizationBody, applePriceScheduleBody, appleProductBody, applyStore,
     findApplePricePoint, googleAssertion, createAppleProduct, createPlayProduct, PlayStage, playProductStage, parseServiceAccount, applePricePointId, applePagePath, microsoftNextUrl, microsoftAddOnBody, paidBooksFrom, parseArgs, planLines, playHasUsPrice, playProductBody, playUsdPrice, productIdProblem, readContentEntries,
-    appleTerritoryIds, createMicrosoftProduct, cut, jsonOrNull, isNonJsonBody, readReviewScreenshot, appleScreenshotNeed, requireReviewScreenshot,
+    appleTerritoryIds, createMicrosoftProduct, cut, jsonOrNull, isNonJsonBody, readReviewScreenshot, reviewScreenshotSizeProblem, appleScreenshotNeed, requireReviewScreenshot,
 } from './store-products.mjs';
 
 import {
     checkMicrosoftPrices, completeMicrosoftBook, createMicrosoftBook, itemsForStore, microsoftCatalogUrl, microsoftCommitVerdict, microsoftLivePrice, microsoftPriceProblem, microsoftRateLimitSeconds, microsoftSubmissionBody,
-    microsoftSubmissionKind, MsSubmissionKind, RateLimitedError, resultOf, retryingMicrosoft, selectBooks, memoisedOnce, isEntryScript,
+    microsoftKnownIds, existingIdsOf, withKnownIds, microsoftAddOnMap, microsoftSubmissionKind, MsSubmissionKind, RateLimitedError, resultOf, retryingMicrosoft, selectBooks, memoisedOnce, isEntryScript,
 } from './store-products.mjs';
 
-import { exitCodeOf, loadStoreEnv, missingKeys, parseEnvText, storeEnvFrom, isEntryScript as isLocalEntryScript } from './store-products-local.mjs';
+import { exitCodeOf, loadStoreEnv, missingKeys, parseEnvText, storeEnvFrom, withTemplateDefault, isEntryScript as isLocalEntryScript } from './store-products-local.mjs';
 
 import {
     applePlanForAvailability, appleRetryDelayMs, retryingAsc, SUBSCRIPTION_PLANS, SUBSCRIPTION_PRODUCT_ID, TRIAL_DAYS, appleSubscriptionAvailabilityBody, applePricePlan, appleSubscriptionBody, appleSubscriptionPriceBody, appleTrialBody, createAppleSubscription, createPlaySubscription, microsoftSubscriptionManual,
@@ -181,7 +181,7 @@ const okJson = (json) => ({ status: 200, ok: true, json });
 
 const MS = 'https://manage.devcenter.microsoft.com/v1.0/my';
 const TEMPLATE_SUBMISSION = {
-    id: 'tpl-sub', contentType: 'BookDownload', keywords: ['book'], lifetime: 'Forever', visibility: 'Private', privacyPolicyRequired: true, privacyPolicyUrl: 'https://dinoreader.sirous.uk/privacy',
+    id: 'tpl-sub', contentType: 'BookDownload', keywords: ['book'], lifetime: 'Forever', visibility: 'Private', privacyPolicyRequired: true, privacyPolicyUrl: 'https://elinsoft.co.uk/dino/privacy',
     pricing: { priceId: 'Base', isAdvancedPricingModel: true, marketSpecificPricings: { LB: 'NotAvailable', EH: 'NotAvailable' } },
 };
 const SEAGULL = { stem: 'seagull', title: 'Love from Seagull Island', productId: 'uk.sirous.dinoreader.book.seagull' };
@@ -218,7 +218,7 @@ test('Slice 411: the submission body sets Tier1012, the en-us listing with the f
     const body = microsoftSubmissionBody(SEAGULL, { id: 'sub1', status: 'PendingCommit', statusDetails: { errors: [] }, fileUploadUrl: 'x', pricing: { priceId: 'Base' } }, TEMPLATE_SUBMISSION);
     assert.deepEqual(body.pricing, { priceId: 'Tier1012', marketSpecificPricings: { LB: 'NotAvailable', EH: 'NotAvailable' }, sales: [] });
     assert.deepEqual(body.listings, { 'en-us': { title: 'Love from Seagull Island', description: 'A picture-book story in Dino.' } });
-    assert.deepEqual([body.contentType, body.lifetime, body.visibility, body.privacyPolicyRequired, body.privacyPolicyUrl], ['BookDownload', 'Forever', 'Private', true, 'https://dinoreader.sirous.uk/privacy']);
+    assert.deepEqual([body.contentType, body.lifetime, body.visibility, body.privacyPolicyRequired, body.privacyPolicyUrl], ['BookDownload', 'Forever', 'Private', true, 'https://elinsoft.co.uk/dino/privacy']);
     assert.deepEqual([body.id, body.targetPublishMode, 'status' in body, 'statusDetails' in body, 'fileUploadUrl' in body], ['sub1', 'Immediate', false, false, false]);
 });
 
@@ -463,6 +463,133 @@ test('Slice 411: a new book creates its shell, copies the newest published book 
         'GET /inappproducts/ADD1/submissions/sub1/status': okJson({ status: 'Certification' }),
     });
     assert.equal((await createMicrosoftBook('t', SEAGULL, { storeAppId: '9N1' }, { request: pending.request, sleep: noSleep, log: () => {} })).outcome, Outcome.Completed);
+});
+
+const LIST_REFUSED = { status: 400, ok: false, json: { code: 'NotAllowed', message: 'API does not support in-app-product type: Subscription' } };
+
+test('Slice 492: the refused add-on list (400 NotAllowed) is carried on without; the create answer gives the id and the template id comes from the env', async () => {
+    const api = fakeMs({
+        'GET /inappproducts?top=100': LIST_REFUSED,
+        'POST /inappproducts': okJson({ id: 'ADD1' }),
+        'GET /inappproducts/TPL': okJson({ id: 'TPL', lastPublishedInAppProductSubmission: { id: 'p1' } }),
+        'GET /inappproducts/TPL/submissions/p1': okJson(TEMPLATE_SUBMISSION),
+        'GET /inappproducts/ADD1': okJson({ id: 'ADD1' }),
+        'POST /inappproducts/ADD1/submissions': okJson({ id: 'sub1', status: 'PendingCommit' }),
+        'PUT /inappproducts/ADD1/submissions/sub1': okJson({ id: 'sub1' }),
+        'POST /inappproducts/ADD1/submissions/sub1/commit': okJson({}),
+        'GET /inappproducts/ADD1/submissions/sub1/status': okJson({ status: 'PendingPublication' }),
+    });
+    const logs = [];
+    const result = await createMicrosoftBook('t', SEAGULL, { storeAppId: '9N1' }, { request: api.request, sleep: noSleep, log: (line) => logs.push(line), env: { MICROSOFT_TEMPLATE_ADDON_ID: 'TPL' } });
+    assert.equal(result.outcome, Outcome.Created);
+    assert.ok(logs.some((line) => /Store id ADD1/.test(line)), 'the new Store id is logged as soon as it is created');
+});
+
+const ALREADY_EXISTS = { status: 409, ok: false, json: { code: 'InvalidState', message: 'The in-app product already exists' } };
+
+test('Slice 492: with the list refused, a 409 already-exists means the add-on exists, and its unknown id is reported with the Partner Center link', async () => {
+    const api = fakeMs({ 'GET /inappproducts?top=100': LIST_REFUSED, 'POST /inappproducts': ALREADY_EXISTS });
+    await assert.rejects(() => createMicrosoftBook('t', SEAGULL, { storeAppId: '9N1' }, { request: api.request, sleep: noSleep, log: () => {}, env: { MICROSOFT_TEMPLATE_ADDON_ID: 'TPL' } }), /cannot be found.*partner\.microsoft\.com\/en-us\/dashboard\/products\/9N1.*tier 1012/);
+    assert.equal(await createMicrosoftProduct('t', SEAGULL, new Set(), '9N1', { request: async () => ALREADY_EXISTS, listUnavailable: true }), Outcome.Exists);
+});
+
+test('Slice 492 review #3: with the list refused, a 409 of another kind throws with Microsoft\'s own words', async () => {
+    const unsupported = { status: 409, ok: false, json: { message: 'the app uses a feature the API does not support' } };
+    await assert.rejects(() => createMicrosoftProduct('t', SEAGULL, new Set(), '9N1', { request: async () => unsupported, listUnavailable: true }), /409.*the app uses a feature the API does not support/);
+    await assert.rejects(() => createMicrosoftProduct('t', SEAGULL, new Set(), '9N1', { request: async () => ({ status: 409, ok: false, json: null }), listUnavailable: true }), /409/);
+});
+
+test('Slice 492 medium review #1: a create answer with no Store id and a refused list says the add-on WAS created, with the add-ons link; a rerun with MICROSOFT_ADDON_IDS finishes it', async () => {
+    const noId = fakeMs({ 'GET /inappproducts?top=100': LIST_REFUSED, 'POST /inappproducts': okJson({}) });
+    await assert.rejects(() => createMicrosoftBook('t', SEAGULL, { storeAppId: '9N1' }, { request: noId.request, sleep: noSleep, log: () => {}, env: { MICROSOFT_TEMPLATE_ADDON_ID: 'TPL' } }), /WAS created.*partner\.microsoft\.com\/en-us\/dashboard\/products\/9N1\/addons.*MICROSOFT_ADDON_IDS/);
+    const api = fakeMs({
+        'GET /inappproducts?top=100': LIST_REFUSED,
+        'GET /inappproducts/TPL': okJson({ id: 'TPL', lastPublishedInAppProductSubmission: { id: 'p1' } }),
+        'GET /inappproducts/TPL/submissions/p1': okJson(TEMPLATE_SUBMISSION),
+        'GET /inappproducts/KNOWN': okJson({ id: 'KNOWN' }),
+        'POST /inappproducts/KNOWN/submissions': okJson({ id: 'sub1', status: 'PendingCommit' }),
+        'PUT /inappproducts/KNOWN/submissions/sub1': okJson({ id: 'sub1' }),
+        'POST /inappproducts/KNOWN/submissions/sub1/commit': okJson({}),
+        'GET /inappproducts/KNOWN/submissions/sub1/status': okJson({ status: 'PendingPublication' }),
+    });
+    const env = { MICROSOFT_TEMPLATE_ADDON_ID: 'TPL', MICROSOFT_ADDON_IDS: JSON.stringify({ [SEAGULL.productId]: 'KNOWN' }) };
+    const rerun = await createMicrosoftBook('t', SEAGULL, { storeAppId: '9N1' }, { request: api.request, sleep: noSleep, log: () => {}, env });
+    assert.equal(rerun.outcome, Outcome.Completed);
+    assert.ok(!api.keys().includes('POST /inappproducts'), 'the rerun skips the create');
+});
+
+test('Slice 492 medium review #2: the re-check list keeps listUnavailable, so a 409 is read as in no-list mode', async () => {
+    assert.equal(existingIdsOf(Object.assign(new Map([['a', '1']]), { listUnavailable: true })).listUnavailable, true);
+    assert.equal(existingIdsOf(new Map()).listUnavailable, false);
+    const refused = async () => existingIdsOf(Object.assign(new Map(), { listUnavailable: true }));
+    assert.equal(await createMicrosoftProduct('t', SEAGULL, new Set(), '9N1', { request: async () => ALREADY_EXISTS, list: refused }), Outcome.Exists);
+    await assert.rejects(() => createMicrosoftProduct('t', SEAGULL, new Set(), '9N1', { request: async () => ({ status: 409, ok: false, json: { message: 'unsupported feature' } }), list: refused }), /409.*unsupported feature/);
+});
+
+test('Slice 492 review #2: with the list refused and no template id, no shell is created', async () => {
+    const api = fakeMs({ 'GET /inappproducts?top=100': LIST_REFUSED });
+    await assert.rejects(() => createMicrosoftBook('t', SEAGULL, { storeAppId: '9N1' }, { request: api.request, sleep: noSleep, log: () => {}, env: {} }), /MICROSOFT_TEMPLATE_ADDON_ID.*Nothing was created/);
+    assert.ok(!api.keys().includes('POST /inappproducts'));
+    const listed = fakeMs({ 'GET /inappproducts?top=100': okJson({ value: [] }) });
+    await assert.rejects(() => createMicrosoftBook('t', SEAGULL, { storeAppId: '9N1' }, { request: listed.request, sleep: noSleep, log: () => {} }), /no published book add-on.*Nothing was created/);
+    assert.ok(!listed.keys().includes('POST /inappproducts'));
+});
+
+test('Slice 492 review #5: MICROSOFT_ADDON_IDS gives the Store id of an existing add-on, so a refused list does not stop it being finished', async () => {
+    assert.equal(microsoftKnownIds({ MICROSOFT_ADDON_IDS: '{"uk.sirous.dinoreader.book.happy_birthday_seagull":"9P5GD121FLXG"}' }).get('uk.sirous.dinoreader.book.happy_birthday_seagull'), '9P5GD121FLXG');
+    assert.equal(microsoftKnownIds({}).size, 0);
+    assert.throws(() => microsoftKnownIds({ MICROSOFT_ADDON_IDS: 'secret-not-json' }), (error) => /not valid JSON/.test(error.message) && !error.message.includes('secret-not-json'));
+    assert.throws(() => microsoftKnownIds({ MICROSOFT_ADDON_IDS: '[1]' }), /JSON object/);
+    const api = fakeMs({
+        'GET /inappproducts?top=100': LIST_REFUSED,
+        'GET /inappproducts/TPL': okJson({ id: 'TPL', lastPublishedInAppProductSubmission: { id: 'p1' } }),
+        'GET /inappproducts/TPL/submissions/p1': okJson(TEMPLATE_SUBMISSION),
+        'GET /inappproducts/KNOWN': okJson({ id: 'KNOWN' }),
+        'POST /inappproducts/KNOWN/submissions': okJson({ id: 'sub1', status: 'PendingCommit' }),
+        'PUT /inappproducts/KNOWN/submissions/sub1': okJson({ id: 'sub1' }),
+        'POST /inappproducts/KNOWN/submissions/sub1/commit': okJson({}),
+        'GET /inappproducts/KNOWN/submissions/sub1/status': okJson({ status: 'PendingPublication' }),
+    });
+    const env = { MICROSOFT_TEMPLATE_ADDON_ID: 'TPL', MICROSOFT_ADDON_IDS: JSON.stringify({ [SEAGULL.productId]: 'KNOWN' }) };
+    const result = await createMicrosoftBook('t', SEAGULL, { storeAppId: '9N1' }, { request: api.request, sleep: noSleep, log: () => {}, env });
+    assert.equal(result.outcome, Outcome.Completed);
+    assert.ok(!api.keys().includes('POST /inappproducts'), 'a known add-on is finished, not created again');
+    assert.equal(withTemplateDefault({}).MICROSOFT_TEMPLATE_ADDON_ID, '9P7HG6S98TVG');
+    assert.equal(withTemplateDefault({ MICROSOFT_TEMPLATE_ADDON_ID: 'MINE' }).MICROSOFT_TEMPLATE_ADDON_ID, 'MINE');
+});
+
+test('Slice 492 review #1: --check-prices with the list refused names the books as not checked, never as a missing add-on, and checks the ones with a given id', async () => {
+    const refused = Object.assign(new Map(), { listUnavailable: true });
+    const catalog = (price) => ({ Product: { DisplaySkuAvailabilities: [{ Availabilities: [{ Actions: ['Purchase'], OrderManagementData: { Price: { CurrencyCode: 'USD', ListPrice: price } } }] }] } });
+    const other = { stem: 'x', title: 'X', productId: 'uk.sirous.dinoreader.book.x' };
+    const results = await checkMicrosoftPrices([SEAGULL, other], withKnownIds(refused, { MICROSOFT_ADDON_IDS: JSON.stringify({ [SEAGULL.productId]: 'ADD1' }) }), async () => catalog(0.99), noSleep);
+    assert.deepEqual(results.map((result) => [result.unknownId, result.problem]), [[false, null], [true, null]]);
+    assert.equal(withKnownIds(new Map([['a', '1']]), { MICROSOFT_ADDON_IDS: '{"b":"2"}' }).size, 1, 'with a list, the given ids are not mixed in');
+});
+
+test('Slice 492 review #7: a refusal on a later page keeps the ids read on the first page', async () => {
+    const next = `${MS}/inappproducts?top=100&skip=100`;
+    const api = fakeMs({
+        'GET /inappproducts?top=100': okJson({ value: [{ id: 'A1', productId: 'uk.sirous.dinoreader.book.a' }], '@nextLink': next }),
+        'GET /inappproducts?top=100&skip=100': LIST_REFUSED,
+    });
+    const map = await microsoftAddOnMap('t', api.request);
+    assert.equal(map.listUnavailable, true);
+    assert.equal(map.get('uk.sirous.dinoreader.book.a'), 'A1');
+});
+
+test('Slice 492: only the 400 NotAllowed answer counts as a refused list; any other failure still throws', async () => {
+    const other = fakeMs({ 'GET /inappproducts?top=100': { status: 400, ok: false, json: { code: 'InvalidParameter' } } });
+    await assert.rejects(() => createMicrosoftBook('t', SEAGULL, { storeAppId: '9N1' }, { request: other.request, sleep: noSleep, log: () => {} }), /list add-ons/);
+});
+
+test('Slice 492: the review screenshot must be an Apple-accepted size; the committed file is', () => {
+    const png = (w, h) => { const b = Buffer.alloc(33); Buffer.from('89504e470d0a1a0a', 'hex').copy(b); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); return b; };
+    assert.equal(reviewScreenshotSizeProblem(png(1242, 2688)), null);
+    assert.equal(reviewScreenshotSizeProblem(png(2688, 1242)), null);
+    assert.match(reviewScreenshotSizeProblem(png(1080, 2400)), /is 1080x2400; Apple accepts only/);
+    assert.match(reviewScreenshotSizeProblem(Buffer.from('not a png at all, not at all')), /not a PNG/);
+    assert.ok(readReviewScreenshot().length > 0);
 });
 
 test('Slice 411: the live price comes from the displaycatalog Purchase availability; only USD 0.99 passes', async () => {

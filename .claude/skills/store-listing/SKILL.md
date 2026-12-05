@@ -63,7 +63,7 @@ the differentiators first, in that language's own words: record, family voice, g
 bilingual, the language name itself ("Farsi stories", "arabiska sagor"), bedtime; generic words (kids,
 books) only if bytes are left. Never repeat a word already in the app name.
 
-### Dino: Kids Books & Stories (ages 3-9)
+### Dino: Kids Books & Stories (ages 1-9)
 
 The public name is `publicName` in `tools/dino/public-name.json` (Slice 412); the old names "Dino Book Reader" and "Dino Reader"
 never appear in a listing. The opening words of the description are the phrases parents search for ("bedtime stories for kids",
@@ -125,7 +125,7 @@ or book shot: no empty rows, no "no stories" state, only the last row may be par
 | 3 | Record screen, "Who will you record?" | Record your voice. Be the wolf. |
 | 4 | The same story page in Spanish (Japanese as an extra file) | Stories in 15 languages |
 | 5 | Kids' shelf, 12 books | New books on the shelf |
-| 6 | Grown-ups page (books), no prices | For ages 3 to 9. No ads. |
+| 6 | Grown-ups page (books), no prices | For ages 1 to 9. No ads. |
 
 (Slice 433, the note `docs/plan/notes/2026-11-23-dino-store-screenshots-and-video.md`; the Play tablet set has no captions.)
 Flows: `.maestro/dino/needs-file/store-shot-{phone,tablet}.yaml`, names `store-dino-<form>-<n>-<screen>`,

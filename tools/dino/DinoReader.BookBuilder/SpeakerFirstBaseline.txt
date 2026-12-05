@@ -1,0 +1,2 @@
+# Books whose Persian/Arabic dialogue is still stored quote first (Slice 491). `check` skips them; every other book must write each dialogue line whole.
+# The list may only shrink: convert a book (speaker-first-lines <stem>), then delete its line. A listed book that is already converted fails the check.

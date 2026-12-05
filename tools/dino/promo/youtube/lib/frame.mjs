@@ -4,8 +4,8 @@
 
 import { RTL_LANGUAGES } from './strings.mjs';
 
-export const SITE_ADDRESS = 'dinoreader.sirous.uk';
-export const SITE_URL = `https://${SITE_ADDRESS}/`;
+export const SITE_ADDRESS = 'elinsoft.co.uk/dino';
+export const SITE_URL = `https://${SITE_ADDRESS}`;
 export const PAGE_WIDTH = 1920;
 export const PAGE_HEIGHT = 1080;
 
@@ -43,6 +43,9 @@ body{display:flex;align-items:center;justify-content:center;gap:72px;padding:0 9
 .qr svg{width:150px;height:150px;background:#fff;border-radius:12px;padding:8px}
 .title{font-size:92px;line-height:1.15;font-weight:800}
 .author{margin-top:28px;font-size:38px;opacity:.75}
+.logo{position:absolute;top:44px;inset-inline-end:60px}
+.logo svg{width:120px;height:120px;display:block}
+.retold{margin-top:14px;font-size:32px;opacity:.7}
 .credits{font-size:36px;line-height:1.5;opacity:.85;margin-bottom:36px}
 .grownups{font-size:52px;line-height:1.5;font-weight:700}
 `;
@@ -75,13 +78,23 @@ export function pageStill({ language, pictureUrl, pieces, activeIndex }) {
   return pageDocument({ language, body });
 }
 
-export function openingStill({ language, coverUrl, title, author, qrSvg }) {
-  const body = `<img class="art" src="${coverUrl}"><div class="panel"><div class="title">${escapeHtml(title)}</div>${author ? `<div class="author">${escapeHtml(author)}</div>` : ''}</div>${qrBlock(qrSvg)}`;
+/** The Elinsoft mark (inline SVG from elinsoft-logo.svg) in the top corner of the opening and closing cards; nothing when no logo is given. */
+function logoBlock(logoSvg) {
+  return logoSvg ? `<div class="logo">${logoSvg}</div>` : '';
+}
+
+/** Under the author on the opening card: the book's own credits line ("Retold traditional tale") in the video's language, when it has one. */
+function retoldBlock(credits) {
+  return credits ? `<div class="retold">${escapeHtml(credits)}</div>` : '';
+}
+
+export function openingStill({ language, coverUrl, title, author, credits, logoSvg, qrSvg }) {
+  const body = `<img class="art" src="${coverUrl}"><div class="panel"><div class="title">${escapeHtml(title)}</div>${author ? `<div class="author">${escapeHtml(author)}</div>` : ''}${retoldBlock(credits)}</div>${logoBlock(logoSvg)}${qrBlock(qrSvg)}`;
   return pageDocument({ language, body });
 }
 
-export function closingStill({ language, backCoverUrl, credits, aiLine, grownUps, qrSvg }) {
-  const body = `<img class="art" src="${backCoverUrl}"><div class="panel"><div class="credits">${escapeHtml(credits)}<br>${escapeHtml(aiLine)}</div><div class="grownups">${escapeHtml(grownUps)}</div></div>${qrBlock(qrSvg)}`;
+export function closingStill({ language, backCoverUrl, credits, aiLine, grownUps, logoSvg, qrSvg }) {
+  const body = `<img class="art" src="${backCoverUrl}"><div class="panel"><div class="credits">${escapeHtml(credits)}<br>${escapeHtml(aiLine)}</div><div class="grownups">${escapeHtml(grownUps)}</div></div>${logoBlock(logoSvg)}${qrBlock(qrSvg)}`;
   return pageDocument({ language, body });
 }
 

@@ -77,12 +77,12 @@ test("words from the mock: English and Farsi", () => {
   assert.equal(shelfTitle("en", Shelf.Bedtime), "Bedtime: 10 minutes or less");
   assert.equal(shelfSubtitle("en", Shelf.Bedtime, 6), "6 stories · shortest first · press play for all");
   assert.equal(shelfSubtitle("en", Shelf.Bedtime, 1), "1 story · shortest first · press play for all");
-  assert.equal(shelfTitle("en", Shelf.Ages35), "Ages 3–5");
+  assert.equal(shelfTitle("en", Shelf.Ages35), "Ages 1–5");
   assert.equal(shelfTitle("en", Shelf.All), "All stories, A–Z");
   assert.equal(shelfSubtitle("en", Shelf.Others, 14), "14 languages");
   assert.equal(shelfTitle("fa", Shelf.Bedtime), "قصه‌های شب: ۱۰ دقیقه یا کمتر");
   assert.equal(shelfSubtitle("fa", Shelf.Bedtime, 6), "۶ داستان · کوتاه‌ترها اول · پخش همه");
-  assert.equal(shelfTitle("fa", Shelf.Ages35), "۳ تا ۵ سال");
+  assert.equal(shelfTitle("fa", Shelf.Ages35), "۱ تا ۵ سال");
   assert.equal(shelfTitle("fa", Shelf.Ages69), "۶ تا ۹ سال");
   assert.equal(shelfTitle("fa", Shelf.All), "همه‌ی داستان‌ها، الفبایی");
   assert.equal(shelfSubtitle("fa", Shelf.Others, 14), "۱۴ زبان");

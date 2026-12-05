@@ -1,0 +1,65 @@
+{
+  "kind": "Store",
+  "id": "5cc5d42c940d4da882d236116fa8e55f",
+  "title": "Golbaghali Kitten",
+  "version": 1,
+  "ageMin": 2,
+  "ageMax": 5,
+  "author": "Ashkan Sirous",
+  "credits": "A picture book from Dino: Kids Books & Stories",
+  "colour": 3,
+  "added": "2026-12-01",
+  "order": 14,
+  "characters": [
+    "Golbaghali"
+  ],
+  "cast": [
+    {
+      "name": "Golbaghali",
+      "voice": "kitten",
+      "gender": "Female",
+      "age": "Child",
+      "qualities": [
+        "Bright",
+        "Bouncy"
+      ]
+    }
+  ],
+  "animals": {
+    "Golbaghali": "Cat"
+  },
+  "creditsByLanguage": {
+    "ar": "كتاب مصوّر من Dino: Kids Books & Stories",
+    "da": "En billedbog fra Dino: Kids Books & Stories",
+    "de": "Ein Bilderbuch von Dino: Kids Books & Stories",
+    "es": "Un libro ilustrado de Dino: Kids Books & Stories",
+    "fa": "یک کتاب تصویری از Dino: Kids Books & Stories",
+    "fi": "Kuvakirja sovelluksesta Dino: Kids Books & Stories",
+    "fr": "Un livre illustré de Dino: Kids Books & Stories",
+    "ja": "Dino: Kids Books & Storiesの絵本",
+    "nb": "En bildebok fra Dino: Kids Books & Stories",
+    "nl": "Een prentenboek van Dino: Kids Books & Stories",
+    "pt": "Um livro ilustrado do Dino: Kids Books & Stories",
+    "ru": "Книжка с картинками Dino: Kids Books & Stories",
+    "sv": "En bilderbok från Dino: Kids Books & Stories",
+    "zh": "Dino: Kids Books & Stories绘本"
+  },
+  "storyBy": "traditional",
+  "retold": true,
+  "namesByLanguage": {
+    "ar": { "Ashkan Sirous": "أشكان سيروس" },
+    "da": { "Ashkan Sirous": "Ashkan Sirous" },
+    "de": { "Ashkan Sirous": "Ashkan Sirous" },
+    "es": { "Ashkan Sirous": "Ashkan Sirous" },
+    "fa": { "Ashkan Sirous": "اشکان سیروس" },
+    "fi": { "Ashkan Sirous": "Ashkan Sirous" },
+    "fr": { "Ashkan Sirous": "Ashkan Sirous" },
+    "ja": { "Ashkan Sirous": "アシュカン・シルース" },
+    "nb": { "Ashkan Sirous": "Ashkan Sirous" },
+    "nl": { "Ashkan Sirous": "Ashkan Sirous" },
+    "pt": { "Ashkan Sirous": "Ashkan Sirous" },
+    "ru": { "Ashkan Sirous": "Ашкан Сирус" },
+    "sv": { "Ashkan Sirous": "Ashkan Sirous" },
+    "zh": { "Ashkan Sirous": "阿什坎·西鲁斯" }
+  }
+}
