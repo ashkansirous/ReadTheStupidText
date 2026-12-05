@@ -211,7 +211,6 @@ public static class AppResources
 	public static string Store_AllAges => Get();
 	public static string Store_AgeUpTo5 => Get();
 	public static string Store_Age6To8 => Get();
-	public static string Store_Age9To12 => Get();
 	public static string Store_Author => Get();
 	public static string Store_Anyone => Get();
 	public static string Store_Ages => Get();

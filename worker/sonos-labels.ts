@@ -85,7 +85,7 @@ export function shelfTitle(language: string, shelf: ShelfName): string {
   const text = {
     [Shelf.Bedtime]: labels.bedtime,
     [Shelf.New]: labels.newStories,
-    [Shelf.Ages35]: ages(3, 5),
+    [Shelf.Ages35]: ages(1, 5), // Slice 504: the shelf is "Ages 1–5"; its id (age-3-5) and constant stay so saved Sonos favourites keep working
     [Shelf.Ages69]: ages(6, 9),
     [Shelf.Free]: labels.free,
     [Shelf.All]: labels.all,
@@ -107,7 +107,7 @@ function accessWord(track: Track, labels: { readonly paidTag: string; readonly f
   return track.paid ? labels.paidTag : labels.freeTag;
 }
 
-/** "Ages 3–5 · 6 min · Free" (or "In the Dino app"): the age part only when the book has an age range. A paid book a linked home's subscription opens (`unlocked`, Slice 439) drops the access word: "Ages 3–5 · 7 min". */
+/** "Ages 3–5 · 6 min · Free" (the book's own range, not the shelf's: shelf "Ages 1–5" is a wider band on purpose) (or "In the Dino app"): the age part only when the book has an age range. A paid book a linked home's subscription opens (`unlocked`, Slice 439) drops the access word: "Ages 3–5 · 7 min". */
 export function bookSubtitle(track: Track, language: string): string {
   const labels = labelsFor(language);
   const minutes = Math.max(1, Math.round(track.seconds / 60));

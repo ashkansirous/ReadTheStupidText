@@ -9,7 +9,7 @@ Play short description (<= 80): 睡前故事与儿童绘本，每个角色有声
 Play search phrases used in the text: 睡前故事, 儿童绘本, 童话故事, 朗读
 App Store subtitle (<= 30): 用你的声音讲睡前故事
 App Store keywords (<= 100 bytes): 童话,朗读,有声书,幼儿,早教,宝宝,亲子,录音,双语,启蒙,晚安
-App Store promotional text (<= 170): 为 3 至 9 岁孩子朗读的故事，每个角色都有自己的声音，还能录上您自己的声音。无广告。订阅即可读全部故事，也可只购买喜欢的。
+App Store promotional text (<= 170): 为 1 至 9 岁孩子朗读的故事，每个角色都有自己的声音，还能录上您自己的声音。无广告。订阅即可读全部故事，也可只购买喜欢的。
 Microsoft search terms (7): 睡前故事; 儿童绘本; 儿童故事; 故事朗读; 童话; 亲子阅读; 有声绘本
 
 ## Google Play full description (<= 4,000), live 2026-11-15
@@ -24,7 +24,7 @@ Dino 里每个角色都有自己的声音。旁白讲故事，大灰狼和小猪
 
 四个插图故事免费：狮子和老鼠、姜饼人、三只小猪、X 标出宝藏。其他故事买一次就永远属于您，每个 0.99 美元（Google Play 会以您的货币显示价格）。大人在家长锁后面购买，之后可随时恢复以前的购买。
 
-适合 3 至 9 岁的孩子
+适合 1 至 9 岁的孩子
 孩子听故事、看图画、跟着读：适合睡前故事，也适合正在学习两种语言词汇的双语儿童。大人负责设置、挑选书籍，并在家长锁后面录音。
 
 经典童话，温柔重述
@@ -47,7 +47,7 @@ Dino 里每个角色都有自己的声音。旁白讲故事，大灰狼和小猪
 
 ## Description
 
-Dino 为 3 至 9 岁的孩子朗读绘本故事，每个角色都有不同的声音。旁白讲述故事，大灰狼、小猪和姜饼人各用自己的声音说话。
+Dino 为 1 至 9 岁的孩子朗读绘本故事，每个角色都有不同的声音。旁白讲述故事，大灰狼、小猪和姜饼人各用自己的声音说话。
 
 挑选故事
 由大人从故事书架上挑选图书：温柔重述的经典童话，每一页都有插图。四个故事免费。每本书都带有预先制作好的配音，语言由您选择。
@@ -79,7 +79,7 @@ Dino 为 3 至 9 岁的孩子朗读绘本故事，每个角色都有不同的声
 
 Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
-Dino Book Reader 为 3 至 9 岁的孩子朗读绘本故事，每个角色都有不同的声音。旁白讲述故事，大灰狼、小猪和姜饼人各用自己的声音说话。
+Dino Book Reader 为 1 至 9 岁的孩子朗读绘本故事，每个角色都有不同的声音。旁白讲述故事，大灰狼、小猪和姜饼人各用自己的声音说话。
 
 挑选故事
 由大人从故事书架上挑选图书：温柔重述的经典童话，每一页都有插图。四个故事免费。每本书都带有预先制作好的配音，语言由您选择。

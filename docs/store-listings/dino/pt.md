@@ -9,7 +9,7 @@ Play short description (<= 80): Histórias de dormir e livros ilustrados para cr
 Play search phrases used in the text: histórias para dormir, contos infantis, livros ilustrados, leitura em voz alta
 App Store subtitle (<= 30): Contos de dormir na sua voz
 App Store keywords (<= 100 bytes): infantis,crianças,ler,alta,audiolivro,ilustrado,gravar,vovó,bilíngue,bebé,pré-escola,fábulas
-App Store promotional text (<= 170): Histórias lidas para crianças de 3 a 9 anos, com uma voz para cada personagem e espaço para a sua. Sem anúncios. Assine para ter tudo ou compre só o que gostar.
+App Store promotional text (<= 170): Histórias lidas para crianças de 1 a 9 anos, com uma voz para cada personagem e espaço para a sua. Sem anúncios. Assine para ter tudo ou compre só o que gostar.
 Microsoft search terms (7): histórias infantis; livros infantis; histórias de dormir; leitura em voz alta; livros ilustrados; contos de fadas; histórias para crianças
 
 ## Google Play full description (<= 4,000), live 2026-11-15
@@ -47,7 +47,7 @@ SEGURO E PRIVADO
 
 ## Description
 
-O Dino lê em voz alta histórias de livros ilustrados para crianças de 3 a 9 anos, com uma voz diferente para cada personagem. O narrador conta a história, e o lobo, os porquinhos e o homem-biscoito falam cada um com a sua própria voz.
+O Dino lê em voz alta histórias de livros ilustrados para crianças de 1 a 9 anos, com uma voz diferente para cada personagem. O narrador conta a história, e o lobo, os porquinhos e o homem-biscoito falam cada um com a sua própria voz.
 
 ESCOLHA AS HISTÓRIAS
 Um adulto escolhe livros na estante de histórias: contos clássicos recontados com carinho, com uma imagem em cada página. Quatro histórias são grátis. Cada livro vem com as suas próprias vozes já gravadas, no idioma que você escolher.
@@ -79,7 +79,7 @@ FEITO PARA CRIANÇAS
 
 Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
-O Dino Book Reader lê em voz alta histórias de livros ilustrados para crianças de 3 a 9 anos, com uma voz diferente para cada personagem. O narrador conta a história, e o lobo, os porquinhos e o homem-biscoito falam cada um com a sua própria voz.
+O Dino Book Reader lê em voz alta histórias de livros ilustrados para crianças de 1 a 9 anos, com uma voz diferente para cada personagem. O narrador conta a história, e o lobo, os porquinhos e o homem-biscoito falam cada um com a sua própria voz.
 
 ESCOLHA AS HISTÓRIAS
 Um adulto escolhe livros na estante de histórias: contos clássicos recontados com carinho, com uma imagem em cada página. Quatro histórias são grátis. Cada livro vem com as suas próprias vozes já gravadas, no idioma que você escolher.

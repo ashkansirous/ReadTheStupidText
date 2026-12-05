@@ -65,9 +65,8 @@
   <data name="Store_GetStory" xml:space="preserve"><value>{0}をもらう</value></data>
   <!-- Slice 112: store age and author filters -->
   <data name="Store_AllAges" xml:space="preserve"><value>すべての年齢</value></data>
-  <data name="Store_AgeUpTo5" xml:space="preserve"><value>5歳以下</value></data>
-  <data name="Store_Age6To8" xml:space="preserve"><value>6–8</value></data>
-  <data name="Store_Age9To12" xml:space="preserve"><value>9–12</value></data>
+  <data name="Store_AgeUpTo5" xml:space="preserve"><value>1–5</value></data>
+  <data name="Store_Age6To8" xml:space="preserve"><value>6–9</value></data>
   <data name="Store_Author" xml:space="preserve"><value>作者</value></data>
   <data name="Store_Anyone" xml:space="preserve"><value>指定なし</value></data>
   <data name="Store_Ages" xml:space="preserve"><value>{0}–{1}歳</value></data>

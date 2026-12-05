@@ -9,7 +9,7 @@ Play short description (<= 80): Iltasatuja ja kuvakirjoja lapsille. Äänitä my
 Play search phrases used in the text: iltasadut, lastensadut, kuvakirjat, ääneen luku
 App Store subtitle (<= 30): Iltasadut omalla äänelläsi
 App Store keywords (<= 100 bytes): kuvakirja,satukirja,ääneen,luku,äänikirja,lapset,tarinat,nauhoita,mummo,kaksikielinen,esikoulu
-App Store promotional text (<= 170): Satuja luettuna ääneen 3-9-vuotiaille, jokaiselle hahmolle oma ääni ja tilaa omalle äänellesi. Ei mainoksia. Tilaa kaikki kirjat tai osta vain suosikkisi.
+App Store promotional text (<= 170): Satuja luettuna ääneen 1-9-vuotiaille, jokaiselle hahmolle oma ääni ja tilaa omalle äänellesi. Ei mainoksia. Tilaa kaikki kirjat tai osta vain suosikkisi.
 Microsoft search terms (7): iltasadut; lastenkirjat; lasten sadut; ääneen luku; kuvakirjat; satukirjat; lastentarinat
 
 ## Google Play full description (<= 4,000), live 2026-11-15
@@ -24,7 +24,7 @@ Ei mainoksia. Ei tiliä. Ladattu satu toimii ilman verkkoa, ja äänityksesi pys
 
 Neljä kuvitettua satua on ilmaista: Leijona ja hiiri, Piparkakkumies, Kolme pientä porsasta ja X merkitsee aarteen paikan. Jokaisen muun sadun ostat kerran ja pidät, 0,99 USD kappale (Google Play -kauppa näyttää hinnan omassa valuutassasi). Aikuinen ostaa aikuisten lukon takana ja voi palauttaa aiemmat ostokset milloin tahansa.
 
-3-9-VUOTIAILLE LAPSILLE
+1-9-VUOTIAILLE LAPSILLE
 Lapset kuuntelevat, katsovat kuvia ja seuraavat mukana: hyvä iltasaduksi ja kaksikielisille lapsille, jotka oppivat sanoja kahdella kielellä. Aikuinen tekee asetukset, valitsee kirjat ja äänittää äänet aikuisten lukon takana.
 
 KLASSISIA SATUJA, LEMPEÄSTI KERROTTUINA
@@ -47,7 +47,7 @@ TURVALLINEN JA YKSITYINEN
 
 ## Description
 
-Dino lukee kuvakirjojen satuja ääneen 3-9-vuotiaille lapsille, ja jokaisella hahmolla on eri ääni. Kertoja kertoo tarinan, ja susi, possut ja piparkakkumies puhuvat kukin omalla äänellään.
+Dino lukee kuvakirjojen satuja ääneen 1-9-vuotiaille lapsille, ja jokaisella hahmolla on eri ääni. Kertoja kertoo tarinan, ja susi, possut ja piparkakkumies puhuvat kukin omalla äänellään.
 
 VALITSE SADUT
 Aikuinen valitsee kirjat satuhyllystä: klassisia satuja kerrottuna lempeästi, jokaisella sivulla kuva. Neljä satua on ilmaista. Jokaisen kirjan mukana tulevat sen omat valmiit äänet valitsemallasi kielellä.
@@ -79,7 +79,7 @@ TEHTY LAPSILLE
 
 Includes the subscription paragraph, the purchase bullet, and the Terms of Use and Privacy Policy lines (privacy URL `https://elinsoft.co.uk/dino/privacy`). This text is the App Store description; it replaces the "Google Play" to "App Store" derivation described above. Machine draft, native read open.
 
-Dino Book Reader lukee kuvakirjojen satuja ääneen 3-9-vuotiaille lapsille, ja jokaisella hahmolla on eri ääni. Kertoja kertoo tarinan, ja susi, possut ja piparkakkumies puhuvat kukin omalla äänellään.
+Dino Book Reader lukee kuvakirjojen satuja ääneen 1-9-vuotiaille lapsille, ja jokaisella hahmolla on eri ääni. Kertoja kertoo tarinan, ja susi, possut ja piparkakkumies puhuvat kukin omalla äänellään.
 
 VALITSE SADUT
 Aikuinen valitsee kirjat satuhyllystä: klassisia satuja kerrottuna lempeästi, jokaisella sivulla kuva. Neljä satua on ilmaista. Jokaisen kirjan mukana tulevat sen omat valmiit äänet valitsemallasi kielellä.

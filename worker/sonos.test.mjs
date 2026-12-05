@@ -389,7 +389,7 @@ test("root opens in the first Accept-Language language that has books, region dr
   assert.deepEqual(titlesOf(text).slice(0, 2), ["قصه‌های شب: ۱۰ دقیقه یا کمتر", "داستان‌های تازه"]);
   assert.match(text, /<title>English<\/title><artist>انگلیسی · ۴ داستان<\/artist>/);
   assert.match(text, /<title>زبان‌های دیگر<\/title><artist>۲ زبان<\/artist>/);
-  assert.match(text, /<title>۳ تا ۵ سال<\/title><artist>۲ داستان<\/artist>/);
+  assert.match(text, /<title>۱ تا ۵ سال<\/title><artist>۲ داستان<\/artist>/);
 });
 
 test("an Accept-Language with no language that has books keeps today's language list, and so does no header", async () => {

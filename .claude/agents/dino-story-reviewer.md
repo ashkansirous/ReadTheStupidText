@@ -1,6 +1,6 @@
 ---
 name: dino-story-reviewer
-description: Independently review one Dino Reader book for children aged 3-9, as a careful parent and picture-book editor - the text (after dino-story-writer) or the text plus every picture's small copy (after dino-story-illustrator) - for safety, story quality, each picture matching its page, and characters, places and time of day staying consistent across the whole book. Returns pass or a numbered list of pages to redo, and changes nothing. Use PROACTIVELY after the writer and again after the illustrator, before anything is built or shipped.
+description: Independently review one Dino Reader book for children aged 1-9, as a careful parent and picture-book editor - the text (after dino-story-writer) or the text plus every picture's small copy (after dino-story-illustrator) - for safety, story quality, each picture matching its page, and characters, places and time of day staying consistent across the whole book. Returns pass or a numbered list of pages to redo, and changes nothing. Use PROACTIVELY after the writer and again after the illustrator, before anything is built or shipped.
 model: opus
 effort: high
 tools: Read, Grep, Glob, Bash

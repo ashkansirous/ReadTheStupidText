@@ -1,11 +1,11 @@
 ---
 name: create-dino-story
-description: Make or illustrate a Dino Reader book - gentle story text for ages 3-9, cast descriptions, a cover and one picture per page drawn by driving the Gemini web app in the user's Chrome, a quality check of every picture on its small copy, then build, test, upload and set up its sale product in every store. Use when the user says "make a Dino story", "illustrate <story>", "add pictures to <story>", "add a story to the store", "next book", "approve <book>", or anything in `book-plan.md`.
+description: Make or illustrate a Dino Reader book - gentle story text for ages 1-9, cast descriptions, a cover and one picture per page drawn by driving the Gemini web app in the user's Chrome, a quality check of every picture on its small copy, then build, test, upload and set up its sale product in every store. Use when the user says "make a Dino story", "illustrate <story>", "add pictures to <story>", "add a story to the store", "next book", "approve <book>", or anything in `book-plan.md`.
 ---
 
 # Create or illustrate a Dino Reader story
 
-Dino Reader's readers are **3 to 9 years old**. Two rules beat everything else in this skill, including
+Dino Reader's readers are **1 to 9 years old**. Two rules beat everything else in this skill, including
 the classic tale and Gemini's output (Decision 130, Slice 119):
 
 1. **Nobody gets hurt.** No eating, burning, boiling, drowning, beating, dying, falling to death, or

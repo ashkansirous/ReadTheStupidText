@@ -26,20 +26,15 @@ name: Store age chips every tap never crashes
     id: GalleryStore
     waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
-    visible: "5 & under"
+    visible: "1–5"
     timeout: 30000
-- tapOn: "5 & under"
-- tapOn: "6–8"
-- runFlow:
-    when:
-      visible: "9–12"
-    commands:
-      - tapOn: "9–12"
-      - tapOn: "5 & under"
-      - tapOn: "9–12"
+- tapOn: "1–5"
+- tapOn: "6–9"
+- tapOn: "1–5"
+- tapOn: "6–9"
 - tapOn: "All ages"
-- tapOn: "6–8"
+- tapOn: "6–9"
 - tapOn: "All ages"
 - extendedWaitUntil:
-    visible: "5 & under"
+    visible: "1–5"
     timeout: 10000
