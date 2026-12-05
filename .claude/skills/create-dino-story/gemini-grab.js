@@ -292,21 +292,39 @@ if (!window.__grabReady) {
   // Returns one line: '<setup line> | READY <n> | chat=<url> ...' (grab in a fresh own tab on that URL), or the
   // first problem (a __setupPicture answer, 'WAITING <n>: not drawn within ...'). Never send again into the same chat.
   // The send mark is keyed to the chat (its URL path), so a new chat is not refused; a second send in the same chat still is.
+  const DRAW_CALL_MS = 35000; // from the call's start: leaves about 5 s for the chat-URL wait below, so a call stays under Chrome's 45 s cut
   const chatKey = () => `chat:${(window.location && window.location.pathname) || ''}`;
   window.__drawPicture = async (prompt, pictures, options) => {
     const maxMs = (options && options.maxMs) || 150000;
     const sentKey = chatKey(); // read before the send: the SPA may change the URL only later (refreshed below once drawn)
     if (window.__drawSent === chatKey() || document.querySelectorAll('user-query').length > 0 || downloadButtons().length > 0) return 'REFUSED: this chat already has a sent message or a picture (one prompt per chat: start a new chat, or read this one with __recoverChat)';
-    const attached = await window.__waitAttached(pictures);
+    const callStart = Date.now(); // the call budget covers the attachment wait and the set-up too (Chrome cuts the call at about 45 s)
+    // Nothing is pasted for a text-only picture: the empty box has no Send button to count in, so __setupPicture checks 0 after the fill.
+    const attached = pictures === 0 ? 0 : await window.__waitAttached(pictures);
     if (attached !== pictures) return `REFUSED: ${attached}`;
     const sent = await window.__setupPicture(prompt, pictures);
     if (!/^ok:/.test(sent)) { if (/^(SENT|UNCONFIRMED)/.test(sent)) window.__drawSent = sentKey; return sent; }
     window.__drawSent = sentKey;
-    const start = Date.now();
-    let state = 'WAITING 0';
-    while (!state.startsWith('READY') && Date.now() - start < maxMs) state = await window.__waitForPicture(Math.min(40000, maxMs - (Date.now() - start)));
+    window.__draw = { sent, start: Date.now(), maxMs };
+    return finishDraw(options, callStart);
+  };
+  // Slice 499: Chrome cuts one javascript_tool call at about 45 s, so one call waits at most `callMs` (default DRAW_CALL_MS, 35 s, which leaves about 5 s for the chat-URL wait inside the same 45 s cut) and then answers
+  // 'WAITING <n> ... resume with __resumeDraw()'; the draw's whole budget (maxMs, default 150 s) runs from the send. Sends nothing.
+  window.__resumeDraw = async options => {
+    if (!window.__draw || document.querySelectorAll('user-query').length === 0) return 'REFUSED: no draw was started in this chat (use __drawPicture; never send from here)';
+    return finishDraw(options);
+  };
+  const finishDraw = async (options, callStart = Date.now()) => {
+    const { sent, start, maxMs } = window.__draw;
+    const callMs = (options && options.callMs) || DRAW_CALL_MS;
+    let state;
+    do { // at least one look, so a picture that finished after the whole budget is still found
+      state = await window.__waitForPicture(Math.max(1, Math.min(40000, callMs - (Date.now() - callStart), maxMs - (Date.now() - start))));
+    } while (!state.startsWith('READY') && Date.now() - callStart < callMs && Date.now() - start < maxMs);
+    if (!state.startsWith('READY') && Date.now() - start < maxMs) return `${sent} | ${state}: still drawing (call __resumeDraw() again; never send the prompt again in this chat)`;
     window.__drawSent = chatKey(); // the chat's own URL by now, so a later new chat at the old path is not refused
-    if (!state.startsWith('READY')) return `${sent} | ${state}: not drawn within ${maxMs / 1000} s (read the chat; never send the prompt again in this chat)`;
+    if (!state.startsWith('READY')) return `${sent} | ${state}: not drawn within ${maxMs / 1000} s (read the chat; never send the prompt again in this chat)`; // kept: __resumeDraw may still find a late picture (review #7)
+    window.__draw = null; // READY: a later __resumeDraw must not replay this draw
     // No grab here (Slice 489): a tab writes only its first download, so bytes grabbed in the drawing tab are never confirmed.
     // Grab in a fresh own tab opened on this chat URL (`__grab(1)` there gives the bytes for `gemini-step.ps1 save`).
     const chatUrl = () => { const href = (window.location && (window.location.href || window.location.pathname)) || ''; return /\/app\/[^/?#]+/.test(href) ? href : ''; };
