@@ -1,6 +1,8 @@
 ### Slice 435 — Dino: a YouTube channel with the four free books as read-aloud videos in 15 languages, rendered from the book files
 **Product:** Dino
 
+*In progress (wave 2026-12-05), draft PR.*
+
 **Starts after:** Slice 498 (the new app icon everywhere, docs/plan/slices/498-dino-new-app-icon-everywhere.md): no video, card or channel picture is made with the old icon. Item 7's channel picture is the new dino icon, not the Elinsoft "E" (owner, 2026-12-02: "Use the dino"); the "E" stays only in the video credits.
 
 *Plan-cleanup check 2026-11-28 (origin/main d3cb55e4): verdict keep open. Live: item 8 not built (`lib/frame.mjs` still has `SITE_ADDRESS = 'dinoreader.sirous.uk'`; no logo file; elinsoft.co.uk/dino answers 200); item 9 not built (no batch code in `tools/dino/promo/youtube/`; only 2 of 75 clips in `voice/`); video `Fjo-TUF3EoU` is live (oembed answers); token file exists. The owner's yes on the first video is settled by the 2026-11-27 decision (items 6-7 wait only on item 8), so the "[owner] watch" line and the "73 wait on the Gemini daily cap" wording below are superseded by it and by item 9. The three "Follow-up, check2" review lines and the CI/test follow-ups under From review are not this slice's work: moved to a proposed new slice (Dino YouTube tooling follow-ups). Left own work: item 4 (thumbnail, playlist), item 5 (73 clips), items 8, 9, then 6, 7.*
