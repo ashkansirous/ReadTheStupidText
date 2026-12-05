@@ -76,6 +76,20 @@ Every slice's open Not yet verified checks, newest slice first. A line leaves wh
 
 ## Dino Reader
 
+### Slice 500: Dino: see how long children stay, how often they listen, and what trial users do ([slice](slices/500-dino-retention-buckets.md))
+- [owner] **You:** run the stats.sql D1 schema before the Worker deploy | `npx wrangler d1 execute dino-stats --remote --file worker/schema/stats.sql` (safe to run twice; `wrangler login` needs `d1 (write)`); the D1 dashboard: https://dash.cloudflare.com/?to=/:account/workers/d1
+- [phone] S21 Release build with telemetry on: open the app, listen past 30 s; `/api/events/beta` shows install age, launch range, listen range and plan state filled.
+- [owner] iOS (TestFlight or simulator, Release): the same check as the S21 for the new events.
+- [owner] After the Worker deploy and one nightly rollup: the D1 `retention_stats` table has rows with the new columns and the "Staying with you" view on the stats page shows real data.
+
+### Slice 466: Dino: Sonos subscription follow-ups from Slice 439's review ([slice](slices/466-dino-sonos-subscription-follow-ups.md))
+- [owner] **You:** run the five Sonos ALTER lines before the Worker deploy, then the iPhone check | from `docs/DEPLOYING.md` (the Sonos ALTER list): `npx wrangler d1 execute dino-stats --remote --command "ALTER TABLE sonos_homes ADD COLUMN claim_hash TEXT"`, the same for `sonos_homes ADD COLUMN prev_token_hash TEXT`, `sonos_homes ADD COLUMN prev_token_at INTEGER`, `sonos_pending_links ADD COLUMN claim_hash TEXT`, `sonos_homes ADD COLUMN prev_proof_hash TEXT` (the older `proof TEXT` ALTERs on both tables come first if not yet applied); the D1 dashboard: https://dash.cloudflare.com/?to=/:account/workers/d1. After the deploy, link a Sonos home on the iPhone (item below).
+- [phone] **Device:** the whole Sonos link flow on the S21: link with and without a subscription, subscribe later, token refresh while a track is queued (run by a device-test run).
+- [owner] The same flow on an iPhone (iOS device check; no tool reaches it).
+- [phone] Item 6 (the `SonosLink_FreeOnly` alert before Sonos opens, 15 languages) on a device: link with a proof the Worker answers 403 for and see the alert (log `linked free-only, subscription not confirmed`).
+- [phone] Items 3 and 1 on the S21 and an iPhone: link, subscribe later and see the proof attached; kill and restart the app and see the old Preferences proof moved (log `[SonosLink] proof loaded migrated=...`).
+- [phone] Write-result design W1-W4 on a device: on the S21 and an iPhone, the tombstone write (`SecureStorage.SetAsync(key, "")`) must not throw on the iOS Keychain (if it does, removal rests on Remove alone, which is still correct); no log line `sonos pending claim kept` after a normal link.
+
 ### Slice 504: Dino for ages 1 to 9, Apple Kids category and the iOS resubmission ([slice](slices/504-dino-ages-1-to-9-and-apple-kids-category.md))
 - [owner] **You:** say "go" for the Slice 504 store writes (item 8; nothing is sent without your own message that turn) | App Store: Made for Kids, band "5 and under", 14 locales of text, then the 1.137.2 resubmission, in [App Store Connect](https://appstoreconnect.apple.com/apps/6825053435/distribution); Play text and target audience in the [Play Console](https://play.google.com/console/u/0/developers/5892509739539100062/app/4974567301865424326/publishing) (a commit replaces anything waiting in review); Microsoft text in [Partner Center draft 120](https://partner.microsoft.com/dashboard/products/9N9VHRLCZXN5/submissions/1152921505702585470). The slice file holds no store links, these come from plan.md's Slice 498 lines.
 - [owner] **You:** read the Kids-category sentence on `site/dino/privacy.html` against Apple 5.1.4 and the `ja`, `ar`, `fa` store text; the Sonos portal service description must say 1 to 9 (no API found) | Sonos portal: https://developer.sonos.com/s/ (service description edit); the other two are file reads in the worktree.
@@ -814,6 +828,13 @@ Every slice's open Not yet verified checks, newest slice first. A line leaves wh
 - [phone] **Device:** Emulator in Farsi (gallery, gate, wizard, store, backup, reader, swipe direction, highlight on RTL lines); Windows head gallery and reader.
 
 ## Shared
+
+### Slice 478: CI uploads to Play's internal track never cancel a submission in review ([slice](slices/478-play-ci-never-cancels-review.md))
+- [owner] A real CI release run against Play with a submission in review shows the skip notice and leaves the review in place; CI-only, reads live on the next release after a submission.
+
+### Slice 472: Dino and shared: route the two unrouted response-body reads through OpenBodyAsync ([slice](slices/472-dino-route-response-body-reads-through-openbodyasync.md))
+- [phone] RemoteConfigClient: the config fetch through `CappedBodyReader` was not run on a device or the WinUI app.
+- [phone] SubscriptionEndClient: the subscription-end read through `CappedBodyReader` was not run on a device or the WinUI app.
 
 ### Slice 451: A Debug hook that makes the user-report endpoint refuse ([slice](slices/451-debug-hook-user-report-endpoint-refuses.md))
 - [session] The flow `.maestro/dino/user-report-not-kept-usage-off.yaml` has not been run against the old behaviour (without the not-kept text) to show it fails there; that needs a second build and D: was under 2 GB.

@@ -2,7 +2,7 @@
 
 **Product:** Shared
 
-*Built 2026-12-05, PR #1538, awaiting merge. The two client paths (WinUI/Android) were not run on a device.*
+*Built 2026-12-05, merged as PR #1538 (c409c52d2, 2026-12-05), merged, not yet released. The two client paths (WinUI/Android) were not run on a device.*
 
 Moved out of Slice 400 (plan-cleanup 2026-11-28). Slice 400's stream-close fix (PR #1240, e5ac6c92) routes download bodies through `OpenBodyAsync`; two small direct reads were left (review `reviews/s400-check3-medium.md` #5), still on origin/main 2026-11-28:
 

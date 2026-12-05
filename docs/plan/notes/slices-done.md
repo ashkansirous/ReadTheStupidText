@@ -332,6 +332,8 @@ Rows moved out of `plan.md`'s status table once a slice is `built` or `verified`
 | 497 | Dino: a lessons skill that improves the illustrator's prompts every two weeks, merged directly | built (2026-12-02; task DinoPictureLessons registered) | #1516 | | [497-dino-picture-lessons-skill.md](../slices/497-dino-picture-lessons-skill.md) |
 | 498 | Dino: the new app icon everywhere (Android, iOS, Windows, in-app, site, promo media; store pages prepared) | built (items 1-8 #1515; item 9 stores prepared 2026-12-02, device checks in unverified.md) | #1515 | | [498-dino-new-app-icon-everywhere.md](../slices/498-dino-new-app-icon-everywhere.md) |
 | 501 | Dino: dinoreader.sirous.uk home and download pages move to elinsoft.co.uk/dino (301) | verified (live 2026-12-02) | #1522 | | [501-dino-old-host-redirect.md](../slices/501-dino-old-host-redirect.md) |
+| 466 | Dino: Sonos subscription follow-ups from Slice 439's review (relink-free proof, token refresh, SecureStorage, low items) | built, merged not yet released (checks in unverified.md) | #1437 | | [466-dino-sonos-subscription-follow-ups.md](../slices/466-dino-sonos-subscription-follow-ups.md) |
+| 500 | Dino: see how long children stay (install-age ranges up to years), which listen this is per phone, trial/paid/expired on every row, long-term daily totals and a "Staying with you" stats view | built, merged not yet released (checks in unverified.md) | #1539 | | [500-dino-retention-buckets.md](../slices/500-dino-retention-buckets.md) |
 
 ## Shared
 
@@ -472,6 +474,8 @@ Rows moved out of `plan.md`'s status table once a slice is `built` or `verified`
 | 442 | Phone, emulator and iOS harness follow-ups from Slice 393 | built (checks in unverified.md) | #1439 | — | [442-phone-emulator-ios-harness-followups.md](../slices/442-phone-emulator-ios-harness-followups.md) |
 | 451 | A Debug hook that makes the user-report endpoint refuse | built | #1450 | | [451-debug-hook-user-report-endpoint-refuses.md](../slices/451-debug-hook-user-report-endpoint-refuses.md) |
 | 343 | Listening page: four Farsi voices | built (owner re-listen in unverified.md) | #1098, #1422 | | [343-four-farsi-voices.md](../slices/343-four-farsi-voices.md) |
+| 472 | Dino and shared: route the two unrouted response-body reads through OpenBodyAsync | built, merged not yet released (checks in unverified.md) | #1538 | | [472-dino-route-response-body-reads-through-openbodyasync.md](../slices/472-dino-route-response-body-reads-through-openbodyasync.md) |
+| 478 | CI uploads to Play's internal track never cancel a submission in review | built, merged not yet released (check in unverified.md) | #1540 | | [478-play-ci-never-cancels-review.md](../slices/478-play-ci-never-cancels-review.md) |
 
 ## Batch ordering notes
 

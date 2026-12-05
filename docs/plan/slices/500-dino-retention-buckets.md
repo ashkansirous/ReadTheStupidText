@@ -1,7 +1,7 @@
 # Slice 500 — Dino: see how long children stay, how often they listen, and what trial users do
 **Product:** Dino
 
-*Built 2026-12-05, not merged. Not yet run on a device or against real data; the D1 schema must be applied before the Worker deploys (see Not yet verified).*
+*Built 2026-12-05, merged as PR #1539 (a8dbaec75, 2026-12-05), merged, not yet released. Not yet run on a device or against real data; the D1 schema must be applied before the Worker deploys (see Not yet verified).*
 
 **Touches:** `worker/ninjalog.ts`, `worker/ninjalog*.test.mjs`, `docs/DEPLOYING.md`, `src/Dino/DinoReader.App/UsageLaunch.cs`, `src/Dino/DinoReader.App/UsageLaunchStore.cs`,
 `src/Dino/DinoReader.App/UsageCounter.cs`, `src/Dino/DinoReader.App/UsageSession.cs`, `src/Dino/DinoReader.Core/UsageEvent.cs`,
