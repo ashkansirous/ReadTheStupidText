@@ -25,6 +25,7 @@ Open slices only. Finished slices (448 rows) are in [slices-done](docs/plan/note
 
 | # | Slice | Status | PR | Story | File |
 | --- | --- | --- | --- | --- | --- |
+| 504 | **Priority:** Dino for ages 1 to 9: Apple Kids category (5 and under), shelves 1-5 and 6-9, store text and screenshots, then resubmit iOS 1.137.2 (rejected 2026-12-04, Guideline 2.3.8) | planned | | | [504-dino-ages-1-to-9-and-apple-kids-category.md](docs/plan/slices/504-dino-ages-1-to-9-and-apple-kids-category.md) |
 | 502 | Dino: mark store test purchases (Play license tester, Apple sandbox) with a test flag so they go to the beta dataset, never counted as sales | planned | | | [502-dino-test-purchase-flag.md](docs/plan/slices/502-dino-test-purchase-flag.md) |
 | 503 | Dino: ask parents for a store rating after grown-up unlock (every 14 days and 10 opens; Rate, Not now, Don't ask again) | planned | | | [503-dino-rate-us-reminder.md](docs/plan/slices/503-dino-rate-us-reminder.md) |
 | 500 | Dino: see how long children stay (install-age ranges up to years), which listen this is per phone, trial/paid/expired on every row, long-term daily totals and a "Staying with you" stats view | planned | | | [500-dino-retention-buckets.md](docs/plan/slices/500-dino-retention-buckets.md) |
