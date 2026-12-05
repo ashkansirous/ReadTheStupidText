@@ -14,6 +14,8 @@ The owner is about to publish three new books and Dino has no way to tell famili
 
 ## Decisions
 
+**Update 2026-12-05:** the owner's mock is in: `docs/design/dino-reader/2026-11-28-new-books/` exists on `origin/main` (checked 2026-12-05). The plan row no longer waits on mocks and reads plain `planned`.
+
 Owner, 2026-11-28, this session (the earlier answers, kept):
 
 - The takeover shows on a **cold start** (not on a resume) when the Store has books released after the family's **last Store visit**. It shows the covers of those books, **newest first**.

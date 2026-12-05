@@ -31,6 +31,8 @@ What `origin/main` already does (checked 2026-12-02 by `ground-in-code`):
   and any history older than the ~3 months Analytics Engine keeps (`site/dino/privacy.html:111`).
 - All 20 blobs of `dino_usage` are in use (`blob20` = screen); doubles 7-20 are free.
 
+**Decisions (user, 2026-12-05):** asked whether the Kids category (Slice 504) blocks Firebase push / analytics, the owner answered: "firebase push is irrelevant to tracking! shut up and implement it". This slice, including any Play Data safety form change it needs, proceeds as planned, and nothing here waits on Slice 504's audit. Never re-ask this.
+
 ## Decisions (owner, 2026-12-02: "agree with all")
 
 1. **Install age uses the owner's ranges:** first day, 2–7 days, 8–30 days, 1–3 months, 3–6 months, 6–9 months,

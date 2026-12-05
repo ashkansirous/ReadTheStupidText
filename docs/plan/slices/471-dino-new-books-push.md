@@ -14,6 +14,8 @@ Families should hear about new books even when they don't open the app. The owne
 
 ## Decisions (owner, 2026-11-28, this session)
 
+**Decisions (user, 2026-12-05):** asked whether the Kids category (Slice 504) blocks Firebase push or analytics, the owner answered: "firebase push is irrelevant to tracking! shut up and implement it". So this slice is built as planned: Firebase push is not tracking, and it does not wait on Slice 504's audit. Never re-ask this.
+
 - **Firebase push** (owner: "firebase push"). This was chosen over a free daily check inside the app after being told that the privacy page and the store privacy forms would need updating.
 - **Ask only inside the grown-up area** (owner: "agreed"). There is one gentle offer the first time a grown-up opens the Store, and a "Tell me about new books" switch in Settings that turns it off at any time. The phone's own permission pop-up appears only after the grown-up says yes, so a child never sees it.
 - **Opening the notification always shows the takeover** (Slice 470's full-screen new-books page, no grown-up lock) for the books it announced: from a cold start, from a warm start, and even if it was already seen (owner: "clicking on push notification should still open the banner even if visited once"; the owner's 2026-11-28 mock made that banner a full-screen takeover, and the mock supersedes the word "banner").

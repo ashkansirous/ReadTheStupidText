@@ -34,6 +34,8 @@ On origin/main (2026-11-24): a store proof is the header `X-Purchase-Proof: <sto
 
 ## Decisions
 
+**Decisions (user, 2026-12-05):** the owner approved the night run uploading the 15 subscribe clips to R2 at `dinoreader/sonos/subscribe-<lang>.m4a`. The owner adds the auto-mode allow line for it.
+
 - **Subscription only** (owner, 2026-11-18, Slice 415 decision 1; 2026-11-24: "sonos only works with subscriptions"):
   a single-book or bundle purchase opens nothing on Sonos; only an active Dino subscription does.
 - Slice 415 Q-A answer (owner, 2026-11-18): a linked home without an active subscription (lapsed, or never bought)
