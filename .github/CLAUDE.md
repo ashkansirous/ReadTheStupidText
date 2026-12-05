@@ -20,7 +20,13 @@ Loaded when you edit workflows or scripts. Complements the root `CLAUDE.md`.
 > `windows.yml` / `android.yml` / `ios.yml` or `dinoreader-android.yml` / `-ios.yml` / `-windows.yml` (reusable;
 > they also run on their own PR paths, never signing or uploading on PRs) -> release-publish-rtst / -dino ->
 > store-submit, play-submit, testflight-submit (the `-dino` twins in `release-dino.yml`). `site-checks` (advisory) is in
-> `release-rtst.yml` only. **Push `paths`:** `release-rtst.yml` is everything except what only Dino reads (its app, Core, tests,
+> `release-rtst.yml` only.
+>
+> **Play uploads never cancel a review (Slice 478):** `play-submit` runs `.github/scripts/play-upload.mjs`
+> (commit with `changesInReviewBehavior=ERROR_IF_IN_REVIEW`; the r0adkll action has no such input); with a submission in review it
+> deletes the edit, writes "Play internal upload skipped: a submission is in review." and passes. A skipped upload is not retried: re-run `play-submit` after the review ends or that version never reaches the internal track.
+>
+> **Push `paths`:** `release-rtst.yml` is everything except what only Dino reads (its app, Core, tests,
 > book builder, `GitVersion.dino.yml`, its workflows and scripts) and `content/dino/**`; `release-dino.yml`'s list is derived from
 > `ship-targets.mjs`'s `GROUPS` (core, every Dino group, `sharedroot`, `dinorelease`). A shared code path starts both, a Dino-only
 > file only Dino, a tray-only file only RTST; `ship-targets.test.mjs` fails on drift. `batch-release.mjs` (ClaudeSkills, run-wave)
