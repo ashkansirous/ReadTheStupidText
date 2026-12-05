@@ -471,4 +471,5 @@
   <data name="SonosLink_Expired" xml:space="preserve"><value>Tämä linkki on vanhentunut. Aloita alusta Sonos-sovelluksesta.</value></data>
   <data name="SonosLink_Busy" xml:space="preserve"><value>Dinon kauppa on juuri nyt kiireinen. Yritä hetken kuluttua uudelleen.</value></data>
   <data name="SonosLink_TryAgain" xml:space="preserve"><value>Yritä uudelleen</value></data>
+  <data name="SonosLink_FreeOnly" xml:space="preserve"><value>Yhdistetty, mutta Sonosissa soivat vain ilmaiset kirjat. Dino ei voinut vahvistaa tilaustasi. Avaa Dino uudelleen, kun tilaus näkyy aktiivisena, niin maksulliset kirjat tulevat mukaan.</value></data>
 </root>

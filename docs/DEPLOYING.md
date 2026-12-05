@@ -227,6 +227,18 @@ A linked home that holds a Dino subscription plays the paid books; the Worker as
 2. Upload the 15 spoken "subscribe in the Dino app" clips to R2 as `dinoreader/sonos/subscribe-<language>.m4a` (languages: `en ar da de es fa fi fr ja nb nl pt ru sv zh`; AAC in an `.m4a`, the apps' narrator voice, text in `SUBSCRIBE_MESSAGES` in `worker/sonos-labels.ts`). A language with no clip answers 404 on `/sonos/subscribe/<language>.m4a`, so a paid book of that language plays nothing instead of the message.
 3. Homes linked before this slice have no proof: their paid books play the message until the grown-up links again.
 
+### Slice 466 columns (claim and previous token)
+
+A home linked without a subscription gets one later through a claim the app made at the link (`claim_hash`), and a token refresh keeps the replaced token for an hour on the media route (`prev_token_hash`, `prev_token_at`). Before the merge deploys the Worker, on the database where the tables already exist (a fresh database gets them from `worker/schema/sonos-homes.sql`), run each line once (a second run says "duplicate column name", which is fine):
+
+- `npx wrangler d1 execute dino-stats --remote --command "ALTER TABLE sonos_homes ADD COLUMN claim_hash TEXT"`
+- `npx wrangler d1 execute dino-stats --remote --command "ALTER TABLE sonos_homes ADD COLUMN prev_token_hash TEXT"`
+- `npx wrangler d1 execute dino-stats --remote --command "ALTER TABLE sonos_homes ADD COLUMN prev_token_at INTEGER"`
+- `npx wrangler d1 execute dino-stats --remote --command "ALTER TABLE sonos_pending_links ADD COLUMN claim_hash TEXT"`
+- `npx wrangler d1 execute dino-stats --remote --command "ALTER TABLE sonos_homes ADD COLUMN prev_proof_hash TEXT"` (the hash of the proof a renew replaced: a repeated renew is answered "already renewed" only when the home holding the new proof recorded the old one here; without the column the swap works and a repeated renew answers 404 `unknown_home`, logged `fallback=no-prev-proof-column`; a relink clears it, so run this line with the others)
+
+A Worker deployed first still works: without `prev_token_*` the media route takes only the current token (logged `fallback=no-previous-token-column`); without `claim_hash` the link keeps the proof and stores no claim (logged `fallback=no-claim-column`) and a renew by claim falls back to the old proof (503, which the app retries, when it sent none). Run all five lines: a relink clears the previous token, so with `claim_hash` but not `prev_token_*` a link is kept with the proof and no claim. Homes linked before this have no claim: they keep the old-proof renew path, or are linked again.
+
 ## Deploying from Windows
 
 A Windows checkout with `core.autocrlf=true` writes `site/` with CRLF line endings, which would upload different bytes than git (and than Workers Builds on Linux). `npm run deploy` runs `worker/check-site-eol.mjs` first and refuses, and every plain `wrangler deploy` (Workers Builds included) runs it too through `build.command` in both wrangler configs; fix with `git -c core.autocrlf=false checkout -- site/`.

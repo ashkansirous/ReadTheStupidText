@@ -54,6 +54,14 @@ public class SonosLinkTests
     [InlineData(null, false)]
     public void ProofStoredOf_IsTrueOnlyWhenTheWorkerSaysItKeptTheProof(string? json, bool expected) => Assert.Equal(expected, SonosLink.ProofStoredOf(json));
 
+    [Theory]
+    [InlineData("{\"callback\":\"sonos://x\",\"claimStored\":true}", true)]
+    [InlineData("{\"callback\":\"sonos://x\",\"claimStored\":false}", false)]
+    [InlineData("{\"callback\":\"sonos://x\"}", false)]
+    [InlineData("not json", false)]
+    [InlineData(null, false)]
+    public void ClaimStoredOf_IsTrueOnlyWhenTheWorkerSaysItKeptTheClaim(string? json, bool expected) => Assert.Equal(expected, SonosLink.ClaimStoredOf(json));
+
     [Fact]
     public void ConfirmBody_CarriesTheOperationCodeAndLanguage_AndTheProofOnlyWhenThereIsOne()
     {

@@ -471,4 +471,5 @@
   <data name="SonosLink_Expired" xml:space="preserve"><value>Länken har gått ut. Börja om från Sonos-appen.</value></data>
   <data name="SonosLink_Busy" xml:space="preserve"><value>Dinos butik är upptagen just nu. Försök igen om en stund.</value></data>
   <data name="SonosLink_TryAgain" xml:space="preserve"><value>Försök igen</value></data>
+  <data name="SonosLink_FreeOnly" xml:space="preserve"><value>Ansluten, men på Sonos spelas bara de gratis böckerna. Dino kunde inte bekräfta din prenumeration. Öppna Dino igen när den visas som aktiv, så följer de betalda böckerna med.</value></data>
 </root>

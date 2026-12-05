@@ -472,4 +472,5 @@
   <data name="SonosLink_Expired" xml:space="preserve"><value>Este enlace ha caducado. Empieza de nuevo desde la app de Sonos.</value></data>
   <data name="SonosLink_Busy" xml:space="preserve"><value>La tienda de Dino está ocupada ahora mismo. Inténtalo de nuevo en un momento.</value></data>
   <data name="SonosLink_TryAgain" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="SonosLink_FreeOnly" xml:space="preserve"><value>Conectado, pero en Sonos solo se reproducirán los libros gratis. Dino no pudo confirmar tu suscripción. Abre Dino de nuevo cuando aparezca como activa y los libros de pago se sumarán.</value></data>
 </root>

@@ -20,8 +20,11 @@ public static class SonosLink
     private const string ConfirmOperation = "confirm";
     private const string LanguageField = "language";
     private const string ProofField = "proof";
+    private const string ClaimField = "claim";
+    private const int ClaimBytes = 16;
     private const string CallbackField = "callback";
     private const string ProofStoredField = "proofStored";
+    private const string ClaimStoredField = "claimStored";
 
     /// <summary>
     /// The link code of a link the app was opened with (<c>dinoreader://sonos-link?code=...</c>, or the same query on the Dino site's
@@ -61,8 +64,11 @@ public static class SonosLink
         return [first, .. UiLanguage.Supported.Where(code => code != first)];
     }
 
+    /// <summary>A new random claim for one link (Slice 466 item 1): 32 lower-case hex digits, the shape the Worker accepts. The app keeps it in SecureStorage; the Worker keeps only its hash.</summary>
+    public static string NewClaim() => Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(ClaimBytes)).ToLowerInvariant();
+
     /// <summary>The JSON the app posts to the Worker when the grown-up presses Connect. <paramref name="proof"/> is the subscription proof key (Slice 439), null until then.</summary>
-    public static string ConfirmBody(string code, string language, string? proof = null)
+    public static string ConfirmBody(string code, string language, string? proof = null, string? claim = null)
     {
         var fields = new Dictionary<string, string>
         {
@@ -73,6 +79,11 @@ public static class SonosLink
         if (!string.IsNullOrEmpty(proof))
         {
             fields[ProofField] = proof;
+        }
+
+        if (!string.IsNullOrEmpty(claim))
+        {
+            fields[ClaimField] = claim;
         }
 
         return JsonSerializer.Serialize(fields);
@@ -112,7 +123,12 @@ public static class SonosLink
     /// True only when the Worker's answer says it kept the subscription proof (<c>proofStored: true</c>); an answer without the field, or one that is not JSON, counts as not kept, so the app
     /// remembers a proof for renewal only when the Worker holds one to replace (review 3, finding 1).
     /// </summary>
-    public static bool ProofStoredOf(string? answerJson)
+    public static bool ProofStoredOf(string? answerJson) => FlagOf(answerJson, ProofStoredField);
+
+    /// <summary>True only when the Worker's answer says it kept the link's claim (<c>claimStored: true</c>); a database without the claim column answers false, so the app does not remember a claim nothing can match.</summary>
+    public static bool ClaimStoredOf(string? answerJson) => FlagOf(answerJson, ClaimStoredField);
+
+    private static bool FlagOf(string? answerJson, string field)
     {
         if (string.IsNullOrEmpty(answerJson))
         {
@@ -123,7 +139,7 @@ public static class SonosLink
         {
             using JsonDocument document = JsonDocument.Parse(answerJson);
             return document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty(ProofStoredField, out JsonElement value)
+                && document.RootElement.TryGetProperty(field, out JsonElement value)
                 && value.ValueKind == JsonValueKind.True;
         }
         catch (JsonException)

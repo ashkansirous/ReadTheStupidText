@@ -472,4 +472,5 @@
   <data name="SonosLink_Expired" xml:space="preserve"><value>此链接已失效。请从 Sonos 应用重新开始。</value></data>
   <data name="SonosLink_Busy" xml:space="preserve"><value>Dino 商店现在较忙。请稍后再试。</value></data>
   <data name="SonosLink_TryAgain" xml:space="preserve"><value>重试</value></data>
+  <data name="SonosLink_FreeOnly" xml:space="preserve"><value>已连接，但 Sonos 上只能播放免费图书。Dino 无法确认你的订阅。订阅显示为有效后，请再次打开 Dino，付费图书就会加入。</value></data>
 </root>

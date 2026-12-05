@@ -28,6 +28,11 @@ public partial class SonosLinkPage : ContentPage
 	private Uri? _pendingCallback;
 	private bool _connecting;
 	private string? _sentProof;
+	private string? _sentClaim;
+	private string? _claim;
+	private bool _claimResolved;
+	private bool _proofSent;
+	private bool _proofRefused;
 
 	public SonosLinkPage(BookPurchases purchases, GrownUpGate gate, GrownUpMode mode)
 	{
@@ -48,6 +53,12 @@ public partial class SonosLinkPage : ContentPage
 		if (_connecting)
 		{
 			return;
+		}
+
+		if (_code != code)
+		{
+			_claim = null;
+			_claimResolved = false;
 		}
 
 		_code = code;
@@ -108,9 +119,10 @@ public partial class SonosLinkPage : ContentPage
 		{
 			ShowError(AppResources.SonosLink_Expired, "expired");
 		}
-		else if (SonosProofRenewal.StoreBusy((int?)answer.status))
+		else if (_proofSent && SonosProofRenewal.StoreBusy((int?)answer.status))
 		{
-			// review 3, finding 1: the store could not be asked (429, 503): never link without the proof here, the grown-up tries again in a moment
+			// review 3, finding 1: the store could not be asked (429, 503): never link without the proof here, the grown-up tries again in a moment.
+			// Slice 466 item 8: only when a proof was sent; a 503 on a link with no proof is the Worker or its database, which the could-not-reach line below says
 			ShowError(AppResources.SonosLink_Busy, "store busy");
 			ConnectButton.Text = AppResources.SonosLink_TryAgain;
 		}
@@ -129,16 +141,38 @@ public partial class SonosLinkPage : ContentPage
 	private async Task<(HttpStatusCode? Status, string Body)> PostAsync(string language, CancellationToken cancel)
 	{
 		string? proof = await SubscriptionProofAsync(cancel);
-		(HttpStatusCode? status, string body) answer = await SendConfirmAsync(language, proof, cancel);
+		string? claim = await ClaimForThisCodeAsync();
+		(HttpStatusCode? status, string body) answer = await SendConfirmAsync(language, proof, claim, cancel);
 		if (proof is not null && answer.status is HttpStatusCode.BadRequest or HttpStatusCode.Forbidden)
 		{
 			Log("subscription proof refused, linking without it");
 			proof = null;
-			answer = await SendConfirmAsync(language, null, cancel);
+			answer = await SendConfirmAsync(language, null, claim, cancel);
+			_proofRefused = answer.status == HttpStatusCode.OK; // Slice 466 item 6: the home is linked free-only, so the grown-up is told before Sonos opens
+		}
+		else
+		{
+			_proofRefused = false;
 		}
 
+		_proofSent = proof is not null;
 		_sentProof = answer.status == HttpStatusCode.OK && SonosLink.ProofStoredOf(answer.body) ? proof : null; // review 3, finding 1: remembered only when the Worker kept it
+		_sentClaim = answer.status == HttpStatusCode.OK && SonosLink.ClaimStoredOf(answer.body) ? claim : null; // Slice 466 review medium #1: remembered only when the Worker kept the claim
 		return answer;
+	}
+
+	// Slice 466 item 1: a handle for this link, so a proof bought later is attached to the home with no relink; one per code, kept in SecureStorage until the link settles, so a retry (or a restart after a kill) never replaces it
+	// (the Worker stores the claim each confirm sends, so a retry sends the same one). Storage design S4: null when the store cannot be read, so the home is linked without a claim.
+	// Review high #5: that answer, null included, is settled once per code: an unreadable store is not asked again on a Connect retry, so a first confirm sent without a claim is never followed by one that creates a claim only in memory.
+	private async Task<string?> ClaimForThisCodeAsync()
+	{
+		if (!_claimResolved)
+		{
+			_claim = await SonosLinkedProof.PendingClaimAsync(_code);
+			_claimResolved = true;
+		}
+
+		return _claim;
 	}
 
 	private async Task<string?> SubscriptionProofAsync(CancellationToken cancel)
@@ -150,11 +184,11 @@ public partial class SonosLinkPage : ContentPage
 		return proof;
 	}
 
-	private async Task<(HttpStatusCode? Status, string Body)> SendConfirmAsync(string language, string? proof, CancellationToken cancel)
+	private async Task<(HttpStatusCode? Status, string Body)> SendConfirmAsync(string language, string? proof, string? claim, CancellationToken cancel)
 	{
 		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
 		timeout.CancelAfter(CallTimeout);
-		using var content = new StringContent(SonosLink.ConfirmBody(_code, language, proof), Encoding.UTF8, JsonMime);
+		using var content = new StringContent(SonosLink.ConfirmBody(_code, language, proof, claim), Encoding.UTF8, JsonMime);
 		try
 		{
 			using HttpResponseMessage response = await Http.PostAsync(SonosEndpoint, content, timeout.Token);
@@ -169,9 +203,15 @@ public partial class SonosLinkPage : ContentPage
 
 	private async Task HandBackAsync(Uri callback, string language)
 	{
-		SonosLinkedProof.Remember(_sentProof); // C4: later renewals replace this proof at the Worker; a link made without one forgets the old one (review 1, finding 7)
+		await SonosLinkedProof.RememberAsync(_sentProof, _sentClaim); // C4: later renewals replace this proof at the Worker; a link made without one forgets the old one (review 1, finding 7)
 
 		Log($"connected language={language}");
+		if (_proofRefused)
+		{
+			Log("linked free-only, subscription not confirmed: told the grown-up");
+			await DisplayAlertAsync(AppResources.SonosLink_Title, AppResources.SonosLink_FreeOnly, AppResources.Common_Ok);
+		}
+
 		await OpenSonosAsync(callback);
 	}
 

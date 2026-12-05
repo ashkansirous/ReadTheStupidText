@@ -472,4 +472,5 @@
   <data name="SonosLink_Expired" xml:space="preserve"><value>انتهت صلاحية هذا الرابط. ابدأ من جديد من تطبيق Sonos.</value></data>
   <data name="SonosLink_Busy" xml:space="preserve"><value>متجر Dino مشغول الآن. حاول مرة أخرى بعد قليل.</value></data>
   <data name="SonosLink_TryAgain" xml:space="preserve"><value>حاول مرة أخرى</value></data>
+  <data name="SonosLink_FreeOnly" xml:space="preserve"><value>تم الاتصال، لكن الكتب المجانية فقط ستعمل على Sonos. لم يتمكن دينو من تأكيد اشتراكك. افتح دينو مرة أخرى عندما يظهر الاشتراك نشطًا وستلحق به الكتب المدفوعة.</value></data>
 </root>

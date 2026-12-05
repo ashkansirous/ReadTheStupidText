@@ -21,6 +21,7 @@ const LINK_LIFETIME_MS = 3_600_000;
 const DAY_MS = 86_400_000;
 const IDLE_HOME_MS = 400 * DAY_MS;
 const MAX_PENDING_PER_HOME = 3;
+const PREVIOUS_TOKEN_MS = 3_600_000;
 const MAX_HOUSEHOLD_LENGTH = 255;
 const MAX_CALLBACK_LENGTH = 1024;
 const LINK_CODE_PATTERN = /^[0-9a-f]{32}$/;
@@ -126,9 +127,18 @@ function lastAnswer(home: Home, now: number): boolean | null {
   return held !== undefined && held.proof === home.proof && now - held.at < LAST_ANSWER_MS ? held.subscribed : null;
 }
 
-/** What a browse knows about the home's subscription without asking the store (the poll for a changed catalogue uses it): the last real answer, else false. */
-export function subscriptionKnown(home: Home, links: SonosLinks): boolean {
-  return lastAnswer(home, clock(links)) ?? false;
+/**
+ * Slice 466 (items 4 and 5): what the poll for a changed catalogue (getLastUpdate) shows of paid books. It never asks the store and reads no per-isolate or per-home answer, so the token cannot flip on a cold isolate:
+ * a linked home's paid books show as "subscribe" in the token, and only the paid-books switch (read, not the store; an empty proof stops before any store call) moves it, to the unlocked view a browse then shows.
+ */
+export async function paidBooksOff(links: SonosLinks, clientKey: string): Promise<boolean> {
+  if (links.subscription === undefined) return false;
+  try {
+    return (await links.subscription("", clientKey)).kind === SubscriptionAnswerKind.Off;
+  } catch {
+    // no-fallback: the source already reads an unreadable switch as "off" (as the paid gate does), so this catch is only a guard; a transient switch-read error moves the poll token for one poll, as it moves the browse
+    return false;
+  }
 }
 
 /**
@@ -194,6 +204,7 @@ const hashToken = (token: string): Promise<string> => sha256Hex("token", token);
 const hashKey = (key: string): Promise<string> => sha256Hex("key", key);
 const hashCode = (code: string): Promise<string> => sha256Hex("code", code);
 const hashProof = (proof: string): Promise<string> => sha256Hex("proof", proof);
+const hashClaim = (claim: string): Promise<string> => sha256Hex("claim", claim);
 
 /** True for the one kind of URL Sonos hands us to come back to: its own app scheme (`sonos:`, `sonos-xyz:`) or an https URL on sonos.com. */
 export function isSonosCallback(text: string | null): text is string {
@@ -257,31 +268,52 @@ export interface ConfirmBody {
   readonly code: string;
   readonly language: string;
   readonly proof: string | null;
+  /** Slice 466: a random claim the app made for this link (32 hex digits); only its hash is kept. Lets the app attach a proof later to a home linked without one. */
+  readonly claim?: string | null;
+}
+
+/** `claimStored` (Slice 466 review, medium #1): false on a database without the `claim_hash` column, so the app does not remember a claim the Worker never kept. */
+export interface ConfirmedLink {
+  readonly callback: string;
+  readonly proofStored: boolean;
+  readonly claimStored: boolean;
 }
 
 /** The Dino app's answer: saves the language (and the subscription proof, when it has one) on the pending row; returns the Sonos URL to open and whether the proof was kept (review 3, finding 1: a database without the `proof` column keeps none), or null for an unknown or expired code. */
-export async function confirmLink(db: D1Database, body: ConfirmBody, now: number): Promise<{ readonly callback: string; readonly proofStored: boolean } | null> {
+export async function confirmLink(db: D1Database, body: ConfirmBody, now: number): Promise<ConfirmedLink | null> {
   await purgeExpired(db, now);
   const proof = body.proof === null ? null : await hashProof(body.proof);
+  const claim = body.claim == null ? null : await hashClaim(body.claim);
   const codeHash = await hashCode(body.code);
-  let row: { callback: string } | null;
-  let proofStored = body.proof !== null;
+  const base = [codeHash, body.language, proof, now] as const; // ?1..?4, every variant binds these
+  // Slice 466: three steps down, each only on a "no such column" error. With every column the claim is kept; a database with the `proof` column but not `claim_hash` (the Slice 466 ALTERs not run yet) keeps the proof and no
+  // claim; a database with neither (Review 2, finding 1) still links, as a home without a subscription.
   try {
-    row = await db
-      .prepare(`UPDATE ${PENDING_TABLE} SET story_language = ?2, proof_hash = ?3, proof = ?5 WHERE code_hash = ?1 AND expires_at >= ?4 RETURNING callback`)
-      .bind(codeHash, body.language, proof, now, body.proof)
-      .first<{ callback: string }>();
+    return confirmResult(await confirmUpdate(db, `proof = ?5, claim_hash = ?6`, [...base, body.proof, claim]), body, body.proof !== null, claim !== null); // the claim the app sends is the one stored (check-2 #4): the app sends its persisted claim for the code, so a retry is the same claim
   } catch (error) {
     if (!isMissingColumn(error)) throw error;
-    // Review 2, finding 1: a database without the `proof` column still links; the row is written without the proof, so the home links as one without a subscription.
-    console.warn(`${D1_ERROR_LOG} fallback=no-proof-column`);
-    proofStored = false;
-    row = await db
-      .prepare(`UPDATE ${PENDING_TABLE} SET story_language = ?2, proof_hash = ?3 WHERE code_hash = ?1 AND expires_at >= ?4 RETURNING callback`)
-      .bind(codeHash, body.language, proof, now)
-      .first<{ callback: string }>();
   }
-  return row === null ? null : { callback: callbackWithCode(row.callback, body.code), proofStored };
+  try {
+    console.warn(`${D1_ERROR_LOG} fallback=no-claim-column`);
+    return confirmResult(await confirmUpdate(db, `proof = ?5`, [...base, body.proof]), body, body.proof !== null, false);
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+  }
+  console.warn(`${D1_ERROR_LOG} fallback=no-proof-column`);
+  return confirmResult(await confirmUpdate(db, null, [...base]), body, false, false);
+}
+
+/** `bind` is exactly the values for ?1..?n of this statement variant, in order (D1 rejects a binding count that differs from the placeholders). */
+function confirmUpdate(db: D1Database, extra: string | null, bind: readonly (string | number | null)[]): Promise<{ callback: string } | null> {
+  const sets = `story_language = ?2, proof_hash = ?3${extra === null ? "" : `, ${extra}`}`;
+  return db
+    .prepare(`UPDATE ${PENDING_TABLE} SET ${sets} WHERE code_hash = ?1 AND expires_at >= ?4 RETURNING callback`)
+    .bind(...bind)
+    .first<{ callback: string }>();
+}
+
+function confirmResult(row: { callback: string } | null, body: ConfirmBody, proofStored: boolean, claimStored: boolean): ConfirmedLink | null {
+  return row === null ? null : { callback: callbackWithCode(row.callback, body.code), proofStored, claimStored };
 }
 
 interface PendingRow {
@@ -332,25 +364,36 @@ type LinkKey = { readonly codeHash: string; readonly homeHash: string };
 
 // Review 2, finding 1: the batch writes the `proof` column; a database without it (the hand-run ALTER not done yet) gets the same batch without the column, so the link still works (with no proof).
 async function batchLink(db: D1Database, key: LinkKey, tokenHash: string, keyHash: string, now: number): Promise<D1Result[]> {
+  // Slice 466: full columns, then proof without the claim (the Slice 466 ALTERs not run yet), then neither (as Review 2).
   try {
-    return await db.batch(linkStatements(db, key, tokenHash, keyHash, now, true));
+    return await db.batch(linkStatements(db, key, tokenHash, keyHash, now, LinkColumns.WithClaim));
   } catch (error) {
     if (!isMissingColumn(error)) throw error;
-    console.warn(`${D1_ERROR_LOG} fallback=no-proof-column`);
-    return db.batch(linkStatements(db, key, tokenHash, keyHash, now, false));
   }
+  try {
+    console.warn(`${D1_ERROR_LOG} fallback=no-claim-column`);
+    return await db.batch(linkStatements(db, key, tokenHash, keyHash, now, LinkColumns.ProofOnly));
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+  }
+  console.warn(`${D1_ERROR_LOG} fallback=no-proof-column`);
+  return db.batch(linkStatements(db, key, tokenHash, keyHash, now, LinkColumns.Plain));
 }
+
+const LinkColumns = { WithClaim: "claim", ProofOnly: "proof", Plain: "plain" } as const;
+type LinkColumnSet = (typeof LinkColumns)[keyof typeof LinkColumns];
 
 // One home per subscription: a new home with the same proof replaces the old rows (Slice 415 decision 5). The home row is written once per household (a relink keeps `created_at`).
 // A relink without a proof clears the stored proof and its hash (review 2, finding 4: the app forgets it too, so the two sides agree).
 // The statements read the confirmed pending row themselves, so a call that finds none changes nothing; the upsert is always second to last (issueTokens reads its `changes`).
-function linkStatements(db: D1Database, key: LinkKey, tokenHash: string, keyHash: string, now: number, withProof: boolean): D1PreparedStatement[] {
+function linkStatements(db: D1Database, key: LinkKey, tokenHash: string, keyHash: string, now: number, set: LinkColumnSet): D1PreparedStatement[] {
   const confirmed = `code_hash = ?1 AND home_hash = ?2 AND story_language IS NOT NULL AND expires_at >= ?3`;
   const replace = db
     .prepare(`DELETE FROM ${HOME_TABLE} WHERE home_hash <> ?2 AND proof_hash = (SELECT proof_hash FROM ${PENDING_TABLE} WHERE ${confirmed})`)
     .bind(key.codeHash, key.homeHash, now);
-  const columns = withProof ? "proof_hash, proof" : "proof_hash";
-  const updates = withProof ? "proof_hash = excluded.proof_hash, proof = excluded.proof" : "proof_hash = excluded.proof_hash";
+  // Slice 466: the claim travels with the proof column (the hand-run ALTERs add both).
+  const columns = { claim: "proof_hash, proof, claim_hash", proof: "proof_hash, proof", plain: "proof_hash" }[set];
+  const updates = { claim: "proof_hash = excluded.proof_hash, proof = excluded.proof, claim_hash = excluded.claim_hash, prev_token_hash = NULL, prev_token_at = NULL, prev_proof_hash = NULL", proof: "proof_hash = excluded.proof_hash, proof = excluded.proof", plain: "proof_hash = excluded.proof_hash" }[set];
   const upsert = db
     .prepare(
       `INSERT INTO ${HOME_TABLE} (home_hash, story_language, token_hash, key_hash, ${columns}, created_at, last_seen) ` +
@@ -372,9 +415,22 @@ export async function homeFor(db: D1Database, login: LoginToken, now: number): P
 }
 
 /** Slice 439: the home whose Sonos auth token this is (the media file route has no household id, only the token the player sends as `Authorization: Bearer`); null when it is not (or no longer) one. */
-export async function homeForToken(db: D1Database, token: string): Promise<Home | null> {
-  const row = await homeRow(db, "token_hash = ?1", [await hashToken(token)]);
+export async function homeForToken(db: D1Database, token: string, now: number): Promise<Home | null> {
+  const tokenHash = await hashToken(token);
+  const row = await mediaRow(db, tokenHash, now);
   return row === null ? null : { homeHash: row.home_hash, storyLanguage: row.story_language, proof: row.proof };
+}
+
+// Slice 466: the token a refresh just replaced is still taken here for PREVIOUS_TOKEN_MS (a track queued before the refresh must not get 401). Browse and the other SMAPI calls take only the current token.
+// A database without the previous-token columns (the hand-run ALTER not done yet) takes the current token only.
+async function mediaRow(db: D1Database, tokenHash: string, now: number): Promise<HomeRow | null> {
+  try {
+    return await homeRow(db, "(token_hash = ?1 OR (prev_token_hash = ?1 AND prev_token_at >= ?2))", [tokenHash, now - PREVIOUS_TOKEN_MS]);
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+    console.warn(`${D1_ERROR_LOG} fallback=no-previous-token-column`);
+    return homeRow(db, "token_hash = ?1", [tokenHash]);
+  }
 }
 
 interface HomeRow {
@@ -384,15 +440,16 @@ interface HomeRow {
   readonly proof: string | null;
 }
 
+const PREVIOUS_TOKEN_COLUMN = /prev_token/i;
 const MISSING_COLUMN = /no such column|has no column named/i; // a SELECT or UPDATE says the first, an INSERT the second
 
 // Slice 439 (review 1, finding 4): the `proof` column is added by hand (docs/DEPLOYING.md), so a Worker deployed before that step still reads the home: without the column the home has no proof (its paid books
 // play the message) instead of every call faulting. The fallback is reported by one log line, error name only.
-async function homeRow(db: D1Database, condition: string, bindings: readonly string[]): Promise<HomeRow | null> {
+async function homeRow(db: D1Database, condition: string, bindings: readonly (string | number)[]): Promise<HomeRow | null> {
   try {
     return await db.prepare(`SELECT home_hash, story_language, last_seen, proof FROM ${HOME_TABLE} WHERE ${condition}`).bind(...bindings).first<HomeRow>();
   } catch (error) {
-    if (!isMissingColumn(error)) throw error;
+    if (!isMissingColumn(error) || PREVIOUS_TOKEN_COLUMN.test((error as Error).message)) throw error; // a missing prev_token column is mediaRow's to handle, not a missing proof column
     console.warn(`${D1_ERROR_LOG} fallback=no-proof-column`);
     const row = await db.prepare(`SELECT home_hash, story_language, last_seen FROM ${HOME_TABLE} WHERE ${condition}`).bind(...bindings).first<Omit<HomeRow, "proof">>();
     return row === null ? null : { ...row, proof: null };
@@ -405,11 +462,23 @@ export async function refreshTokens(db: D1Database, login: LoginToken, now: numb
   const homeHash = await hashHome(login.householdId);
   const oldToken = await hashToken(login.token);
   const tokens = { authToken: randomHex(TOKEN_BYTES), privateKey: randomHex(TOKEN_BYTES) };
-  const result = await db
-    .prepare(`UPDATE ${HOME_TABLE} SET token_hash = ?4, key_hash = ?5, last_seen = ?6 WHERE home_hash = ?1 AND token_hash = ?2 AND key_hash = ?3`)
-    .bind(homeHash, oldToken, await hashKey(login.key), await hashToken(tokens.authToken), await hashKey(tokens.privateKey), now)
-    .run();
-  return result.meta.changes === 1 ? tokens : null;
+  const bindings = [homeHash, oldToken, await hashKey(login.key), await hashToken(tokens.authToken), await hashKey(tokens.privateKey), now];
+  const changes = await refreshRow(db, bindings);
+  return changes === 1 ? tokens : null;
+}
+
+// Slice 466: the replaced token hash and the time go to prev_token_hash / prev_token_at in the same statement (the media route accepts it for PREVIOUS_TOKEN_MS); without those columns only the new token is written.
+async function refreshRow(db: D1Database, bindings: readonly (string | number)[]): Promise<number> {
+  const where = `WHERE home_hash = ?1 AND token_hash = ?2 AND key_hash = ?3`;
+  try {
+    const kept = await db.prepare(`UPDATE ${HOME_TABLE} SET prev_token_hash = ?2, prev_token_at = ?6, token_hash = ?4, key_hash = ?5, last_seen = ?6 ${where}`).bind(...bindings).run();
+    return kept.meta.changes;
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+    console.warn(`${D1_ERROR_LOG} fallback=no-previous-token-column`);
+    const plain = await db.prepare(`UPDATE ${HOME_TABLE} SET token_hash = ?4, key_hash = ?5, last_seen = ?6 ${where}`).bind(...bindings).run();
+    return plain.meta.changes;
+  }
 }
 
 /** Saves the story language the grown-up picked in Sonos (`setlang:<code>`); false when the home is gone (unlinked meanwhile), so nothing was saved. */
@@ -442,8 +511,49 @@ export async function renewProof(db: D1Database, oldProof: string, newProof: str
   const oldHash = await hashProof(oldProof);
   const newHash = await hashProof(newProof);
   const free = `?1 = ?2 OR NOT EXISTS (SELECT 1 FROM ${HOME_TABLE} WHERE proof_hash = ?2)`;
-  const result = await db.prepare(`UPDATE ${HOME_TABLE} SET proof = ?3, proof_hash = ?2 WHERE proof_hash = ?1 AND (${free})`).bind(oldHash, newHash, newProof).run();
-  return result.meta.changes;
+  return swapProof(db, "proof_hash = ?1", free, [oldHash, newHash, newProof]);
+}
+
+/**
+ * The swap shared by renew and attach (check-2 #1): the home found by `where` gets the new proof and records the hash of the proof it replaces in `prev_proof_hash` (an UPDATE reads the old row, so `prev_proof_hash = proof_hash`
+ * is the replaced hash; swapping a proof for itself keeps the earlier one). A database without that column swaps the same way and records nothing (the repeated-renew answer then falls back to 404, as before).
+ */
+async function swapProof(db: D1Database, where: string, free: string, bindings: readonly string[]): Promise<number> {
+  const statement = (previous: string) => `UPDATE ${HOME_TABLE} SET proof = ?3, proof_hash = ?2${previous} WHERE ${where} AND (${free})`;
+  try {
+    return (await db.prepare(statement(", prev_proof_hash = CASE WHEN proof_hash = ?2 THEN prev_proof_hash ELSE proof_hash END")).bind(...bindings).run()).meta.changes;
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+    console.warn(`${D1_ERROR_LOG} fallback=no-prev-proof-column`);
+    return (await db.prepare(statement("")).bind(...bindings).run()).meta.changes;
+  }
+}
+
+/** Check-2 #1: true only when the home holding `newProof` recorded `oldProof` as the proof it replaced, so "already renewed" needs both proofs and a different home never matches. False without the column. */
+export async function renewedFrom(db: D1Database, oldProof: string, newProof: string): Promise<boolean> {
+  try {
+    return (await db.prepare(`SELECT 1 AS done FROM ${HOME_TABLE} WHERE proof_hash = ?1 AND prev_proof_hash = ?2 LIMIT 1`).bind(await hashProof(newProof), await hashProof(oldProof)).first()) !== null;
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+    console.warn(`${D1_ERROR_LOG} fallback=no-prev-proof-column`);
+    return false;
+  }
+}
+
+/** True when some home holds the link claim whose hash this is (Slice 466). */
+export async function holdsClaim(db: D1Database, claim: string): Promise<boolean> {
+  return (await db.prepare(`SELECT 1 AS held FROM ${HOME_TABLE} WHERE claim_hash = ?1 LIMIT 1`).bind(await hashClaim(claim)).first()) !== null;
+}
+
+/**
+ * Slice 466: attaches (or swaps) the subscription proof of the home that holds this claim, so a home linked without a proof needs no relink when the grown-up subscribes later. As `renewProof`, it changes nothing when another
+ * home already holds the proof (one subscription, one home). Returns how many homes were updated. The caller has checked the proof with the store first.
+ */
+export async function attachProof(db: D1Database, claim: string, proof: string): Promise<number> {
+  const claimHash = await hashClaim(claim);
+  const proofHash = await hashProof(proof);
+  const free = `proof_hash = ?2 OR NOT EXISTS (SELECT 1 FROM ${HOME_TABLE} WHERE proof_hash = ?2)`;
+  return swapProof(db, "claim_hash = ?1", free, [claimHash, proofHash, proof]);
 }
 
 /** The home of a browse request, or the not-logged-in fault Sonos answers with its re-authorize prompt (Client.AuthTokenExpired). */
@@ -519,9 +629,11 @@ function confirmBodyOf(body: unknown): ConfirmBody | null {
   const code = stringField(body, "code");
   const language = stringField(body, "language");
   const proof = stringField(body, "proof");
+  const claim = stringField(body, "claim");
   if (code === null || !LINK_CODE_PATTERN.test(code) || language === null || !STORY_LANGUAGES.includes(language)) return null;
   if (proof !== null && !PROOF_PATTERN.test(proof)) return null;
-  return { code, language, proof };
+  if (claim !== null && !LINK_CODE_PATTERN.test(claim)) return null;
+  return { code, language, proof, claim };
 }
 
 /** The refusal for a proof the store did not confirm as active: 403 for a lapsed or unknown one, 429 over the client's store-call limit, 503 when the store cannot be asked; null for an active one. */
@@ -542,7 +654,7 @@ async function confirmCall(body: unknown, db: D1Database, links: SonosLinks, req
   if (refused !== null) return refused;
   const confirm = check === ProofCheck.Off ? { ...sent, proof: null } : sent;
   const linked = await confirmLink(db, confirm, clock(links));
-  return linked === null ? jsonResponse(404, { error: "unknown_link" }) : jsonResponse(200, { callback: linked.callback, proofStored: linked.proofStored });
+  return linked === null ? jsonResponse(404, { error: "unknown_link" }) : jsonResponse(200, { callback: linked.callback, proofStored: linked.proofStored, claimStored: linked.claimStored });
 }
 
 async function unlinkCall(body: unknown, db: D1Database, now: number): Promise<Response> {
@@ -552,20 +664,54 @@ async function unlinkCall(body: unknown, db: D1Database, now: number): Promise<R
   return jsonResponse(200, { removed: await unlinkProof(db, proof) });
 }
 
+/** Slice 466: the home holding `claim` is found by the claim, not by an old proof, so a home linked without a proof can be given one. Null means the database has no claim column (renewHomeOf then falls back to the old proof, or answers 503). */
+async function holdsClaimSafely(db: D1Database, claim: string): Promise<boolean | null> {
+  try {
+    return await holdsClaim(db, claim);
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+    console.warn(`${D1_ERROR_LOG} fallback=no-claim-column`);
+    return null;
+  }
+}
+
+/** `answer` is what a call finding no home gets; `repeat` says the call named both proofs, so it may be a repeated renew whose swap already happened (renewCall asks the store first, then `renewedFrom`). */
+type RenewHome = { readonly found: true; readonly byClaim: boolean } | { readonly found: false; readonly answer: Response; readonly repeat: boolean };
+
+/**
+ * Review finding 2: the home a renew is for. A claim is tried first; a claim that no home holds, or a database without the claim column, falls back to the old proof when the app sent one (the same home, found the old way),
+ * so a missing column or a claim the Worker never stored never makes the app forget a home that exists. With no old proof to fall back on, a missing column answers 503 (the app tries again) and an unknown claim 404.
+ */
+async function renewHomeOf(db: D1Database, claim: string | null, oldProof: string | null): Promise<RenewHome> {
+  const byClaim = claim === null ? false : await holdsClaimSafely(db, claim);
+  if (byClaim === true) return { found: true, byClaim: true };
+  if (oldProof !== null && (await holdsProof(db, oldProof))) return { found: true, byClaim: false };
+  const repeat = oldProof !== null;
+  if (byClaim === null && !repeat) return { found: false, answer: jsonResponse(503, { error: "unavailable" }), repeat };
+  return { found: false, answer: jsonResponse(404, { error: NO_HOME_ERROR }), repeat };
+}
+
 async function renewCall(body: unknown, db: D1Database, links: SonosLinks, request: Request): Promise<Response> {
   const oldProof = stringField(body, "oldProof");
   const newProof = stringField(body, "newProof");
-  if (oldProof === null || newProof === null || !PROOF_PATTERN.test(oldProof) || !PROOF_PATTERN.test(newProof)) return badRequest();
-  if (!isSubscriptionProof(oldProof) || !isSubscriptionProof(newProof)) return jsonResponse(400, { error: NOT_SUBSCRIPTION_ERROR });
+  const claim = stringField(body, "claim");
+  if (newProof === null || !PROOF_PATTERN.test(newProof) || (claim === null && oldProof === null)) return badRequest();
+  if (claim !== null && !LINK_CODE_PATTERN.test(claim)) return badRequest();
+  if (oldProof !== null && !PROOF_PATTERN.test(oldProof)) return badRequest();
+  if ((oldProof !== null && !isSubscriptionProof(oldProof)) || !isSubscriptionProof(newProof)) return jsonResponse(400, { error: NOT_SUBSCRIPTION_ERROR });
   await purgeExpired(db, clock(links));
-  if (!(await holdsProof(db, oldProof))) return jsonResponse(404, { error: NO_HOME_ERROR });
+  const home = await renewHomeOf(db, claim, oldProof);
+  // Review high #1: a caller with no old proof, or one whose old/new pair never swapped, has nothing to repeat: it gets the 404 without a store call. Only a real repeat goes on to the store check below.
+  if (!home.found && (!home.repeat || !(await renewedFrom(db, oldProof as string, newProof)))) return home.answer;
   // Review 1, finding 1: the stored proof is replaced only by one the store confirms as active; anything else refuses and changes nothing.
   // Review 2, finding 2: with the paid-books switch off there is nothing to swap; the app reads this status as "nothing to do" (never a 503 it would retry).
+  // Check-2 #1 and #2: this runs before any "already renewed" answer, so that answer is throttled by the store-call limit and never hides the paid-books switch.
   const check = await checkProof(newProof, links, clientKeyOf(request));
   if (check === ProofCheck.Off) return jsonResponse(200, { renewed: 0, status: PAID_BOOKS_OFF });
   const unconfirmed = refusalOf(check);
   if (unconfirmed !== null) return unconfirmed;
-  const renewed = await renewProof(db, oldProof, newProof);
+  if (!home.found) return jsonResponse(200, { renewed: 0 }); // a repeat of a swap that already happened (renewedFrom said so above): only a caller who knows both proofs gets "done"
+  const renewed = home.byClaim ? await attachProof(db, claim as string, newProof) : await renewProof(db, oldProof as string, newProof);
   return renewed === 0 ? jsonResponse(409, { error: PROOF_TAKEN_ERROR }) : jsonResponse(200, { renewed });
 }
 
